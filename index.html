@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>구미송림교회</title>
+<style>
+  :root{
+    --navy:#1f3a5f; --gold:#c9a24a; --ink:#222; --muted:#666; --bg:#f7f5f0; --white:#fff; --line:#e4e0d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px}
+  a{color:var(--navy);text-decoration:none}
+  header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{font-weight:700;font-size:20px;color:var(--navy)}
+  .logo span{color:var(--gold)}
+  nav ul{display:flex;gap:22px;list-style:none;flex-wrap:wrap}
+  nav a{color:var(--ink);font-size:15px}
+  nav a:hover{color:var(--gold)}
+  .hero{background:linear-gradient(135deg,var(--navy),#2d5a8c);color:#fff;padding:96px 0;text-align:center}
+  .hero h1{font-size:40px;margin-bottom:14px}
+  .hero p{font-size:18px;opacity:.92}
+  .verse{margin-top:26px;font-size:15px;opacity:.85;font-style:italic}
+  .hero .btn{display:inline-block;margin-top:28px;padding:12px 26px;border:1px solid #fff;border-radius:30px;color:#fff;font-size:15px}
+  .hero .btn:hover{background:#fff;color:var(--navy)}
+  section{padding:72px 0}
+  section.alt{background:var(--white)}
+  h2{font-size:28px;color:var(--navy);margin-bottom:10px}
+  .lead{color:var(--muted);margin-bottom:36px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:28px 24px}
+  .card h3{font-size:19px;color:var(--navy);margin-bottom:10px}
+  .card p, .card li{font-size:15px;color:#444}
+  .card ul{padding-left:18px}
+  .card a.more{display:inline-block;margin-top:14px;color:var(--gold);font-weight:700;font-size:14px}
+  .greeting{max-width:760px;margin:0 auto;font-size:17px}
+  .greeting p{margin-bottom:18px}
+  .greeting .sign{text-align:right;margin-top:30px;font-weight:700;color:var(--navy)}
+  table{width:100%;border-collapse:collapse;background:var(--white);border-radius:12px;overflow:hidden}
+  th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+  th{background:var(--navy);color:#fff;font-weight:500}
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .box{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:28px}
+  .box h3{color:var(--navy);margin-bottom:8px}
+  .photo{height:220px;border-radius:14px;background:repeating-linear-gradient(45deg,#e9e4d8,#e9e4d8 12px,#f2eee4 12px,#f2eee4 24px);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+  footer{background:var(--navy);color:#dfe6f0;padding:40px 0;font-size:14px}
+  footer a{color:#fff}
+  footer .small{margin-top:14px;opacity:.7;font-size:13px}
+  @media (max-width:720px){
+    .hero h1{font-size:28px}
+    .info{grid-template-columns:1fr}
+    nav ul{gap:12px}
+    .topbar{flex-direction:column;height:auto;padding:14px 0;gap:10px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <a class="logo" href="#top">구미<span>송림교회</span></a>
+    <nav>
+      <ul>
+        <li><a href="#about">교회소개</a></li>
+        <li><a href="#worship">예배안내</a></li>
+        <li><a href="#disciple">제자양육</a></li>
+        <li><a href="#school">다음세대</a></li>
+        <li><a href="#mission">선교와 성경</a></li>
+        <li><a href="#news">교회소식</a></li>
+        <li><a href="#location">오시는 길</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div id="top" class="hero">
+  <div class="wrap">
+    <h1>제자되고, 제자 삼는 건강한 교회</h1>
+    <p>예수 제자를 양육하고, 세계를 품고 선교하고, 다음세대를 세우는 교회</p>
+    <p class="verse">“너희는 가서 모든 민족을 제자로 삼아 … 볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라” 마태복음 28:19-20</p>
+    <a class="btn" href="#worship">예배 시간 보기</a>
+  </div>
+</div>
+
+<section id="about" class="alt">
+  <div class="wrap">
+    <h2>교회 소개</h2>
+    <p class="lead">구미송림교회를 소개합니다.</p>
+    <div class="greeting">
+      <p>사랑하는 성도 여러분!</p>
+      <p>저희 송림교회는 대한예수교장로회(합동) 구미노회 소속 교회이며, 1992년 설립된 이래 하나님의 은혜 가운데 건강한 교회로 부흥해 온 교회입니다.</p>
+      <p>2018년에 교회를 송림에서 문성으로 이전하였고, 교회는 더 건강한 교회로 성장하고 있습니다.</p>
+      <p>송림교회는 예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 사역을 감당하는 교회입니다.</p>
+      <p>여러분을 주님의 이름으로 환영합니다.</p>
+      <p class="sign">담임목사 박상길</p>
+    </div>
+    <div class="grid" style="margin-top:48px">
+      <div class="card">
+        <h3>섬기는 사람들</h3>
+        <p>장로, 시무집사, 권사가 함께 교회를 섬기고 있습니다.</p>
+      </div>
+      <div class="card">
+        <h3>우리 교회 연혁</h3>
+        <p>1992년 설립, 2018년 문성으로 이전, 현재까지 걸어온 발자취를 소개합니다.</p>
+      </div>
+      <div class="card">
+        <h3>교회 사진</h3>
+        <div class="photo" style="margin-top:12px;height:140px">교회 사진 넣는 자리</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="worship">
+  <div class="wrap">
+    <h2>예배 안내</h2>
+    <p class="lead">함께 예배드리는 시간입니다.</p>
+    <table>
+      <thead><tr><th>예배</th><th>시간</th><th>장소</th></tr></thead>
+      <tbody>
+        <tr><td>새벽기도회 (월~금)</td><td>오전 5:30</td><td>본당</td></tr>
+        <tr><td>주일 1부 예배</td><td>주일 오전 9:00</td><td>본당</td></tr>
+        <tr><td>주일 2부 예배</td><td>주일 오전 10:30</td><td>본당</td></tr>
+        <tr><td>주일 3부 예배 (청소년~청년부)</td><td>주일 오후 1:00</td><td>본당</td></tr>
+        <tr><td>주일 오후예배</td><td>주일 오후 2:00</td><td>본당</td></tr>
+        <tr><td>수요 예배</td><td>수요일 오후 8:00</td><td>본당</td></tr>
+        <tr><td>세대통합예배</td><td>매달 넷째 주일 오후 2:00</td><td>본당</td></tr>
+        <tr><td>금요성령집회</td><td>매달 둘째 주 금요일 오후 9:00</td><td>본당</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="disciple" class="alt">
+  <div class="wrap">
+    <h2>제자 양육</h2>
+    <p class="lead">모든 성도를 영적으로 성숙하게 하고, 제자 삼는 사역을 감당할 리더를 세우는 과정입니다.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>비정규 과정</h3>
+        <p>새가족이 등록하면 상시 개설됩니다.</p>
+        <ul>
+          <li>새가족반: 4주 동안 섬김이가 1:1로 섬기며 교회에 정착</li>
+          <li>확신반: 신앙의 기초를 세우는 과정</li>
+          <li>성장반: 말씀 안에서 자라 가는 과정</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>정규 과정</h3>
+        <p>봄(3~5월), 가을(9~11월)에 개설됩니다.</p>
+        <ul>
+          <li>제자반: 소그룹 제자 훈련</li>
+          <li>사역자반: 제자 삼는 사역을 감당할 리더 훈련</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>인텐시브 과정</h3>
+        <p>겨울(1~2월), 여름(7~8월)에 성경을 집중적으로 공부합니다.</p>
+        <ul>
+          <li>구약 파노라마</li>
+          <li>신약 파노라마</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="school">
+  <div class="wrap">
+    <h2>다음세대 · 주일학교</h2>
+    <p class="lead">세대마다 말씀 안에서 자라도록 섬깁니다.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>영아부</h3>
+        <p>“예수님을 닮아가요” 말씀 안에서 예수님을 닮아 가는 꼬마 제자로 자라도록 돕습니다.</p>
+        <p style="margin-top:8px">주일 오후 12:30 · 1층 교육관</p>
+      </div>
+      <div class="card">
+        <h3>주일학교</h3>
+        <p>주일 오전 10:20에 교육관에서 예배드립니다.</p>
+      </div>
+      <div class="card">
+        <h3>중고등부</h3>
+        <p>주일 오후 1:00에 본당에서 예배드립니다.</p>
+      </div>
+      <div class="card">
+        <h3>청년부</h3>
+        <p>매일 큐티, 성경 1독, 교회 훈련 프로그램 이수를 실천 목표로 함께 자랍니다.</p>
+        <p style="margin-top:8px">주일 오후 1:00 · 본당</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mission" class="alt">
+  <div class="wrap">
+    <h2>선교와 성경</h2>
+    <p class="lead">세계를 품고, 말씀으로 살아갑니다.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>국내 · 해외 선교</h3>
+        <p>국내 선교 사역과 해외 선교사 후원으로 복음을 전합니다.</p>
+        <a class="more" href="http://www.song-rim.org/main/sub_menu/sub_03_mission1.php">국내 선교 보기 →</a>
+      </div>
+      <div class="card">
+        <h3>오늘의 QT</h3>
+        <p>매일 말씀을 묵상하는 QT 자료를 제공합니다.</p>
+        <a class="more" href="http://www.song-rim.org/main/sub_menu/sub_06_qt_list.php">오늘의 QT 보기 →</a>
+      </div>
+      <div class="card">
+        <h3>성경 읽기</h3>
+        <p>맥체인 성경읽기, 365일 공동체 성경읽기, 20분 성경읽기를 함께합니다.</p>
+        <a class="more" href="http://www.song-rim.org/main/sub_menu/sub_06_mac_bible.php">성경 읽기 보기 →</a>
+      </div>
+      <div class="card">
+        <h3>찬송가 듣기</h3>
+        <p>찬송가를 들으며 말씀을 묵상할 수 있습니다.</p>
+        <a class="more" href="http://www.song-rim.org/libs/main/sub_menu/main_hymn_Listening_Service.php">찬송가 듣기 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="news">
+  <div class="wrap">
+    <h2>교회 소식</h2>
+    <p class="lead">공지, 주보, 앨범은 아래에서 확인하세요.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>공지사항</h3>
+        <p>교회의 주요 소식을 전합니다.</p>
+        <a class="more" href="http://www.song-rim.org/bbs/zboard.php?id=notice">공지 보기 →</a>
+      </div>
+      <div class="card">
+        <h3>이달의 일정</h3>
+        <p>교회의 한 달 일정을 확인하세요.</p>
+        <a class="more" href="http://www.song-rim.org/calendar/sub_calendar_exec.php">일정 보기 →</a>
+      </div>
+      <div class="card">
+        <h3>주보</h3>
+        <p>이번 주 주보를 확인하세요.</p>
+        <a class="more" href="http://www.song-rim.org/bbs/zboard.php?id=jubo">주보 보기 →</a>
+      </div>
+      <div class="card">
+        <h3>교회 앨범</h3>
+        <p>교회 행사와 새가족 사진을 모아 두었습니다.</p>
+        <a class="more" href="http://www.song-rim.org/bbs/zboard.php?id=album1">앨범 보기 →</a>
+      </div>
+      <div class="card">
+        <h3>설교 영상</h3>
+        <p>주일 예배 설교를 다시 보실 수 있습니다.</p>
+        <a class="more" href="http://www.song-rim.org/bbs/zboard.php?id=youtube_sermon">설교 보기 →</a>
+      </div>
+      <div class="card">
+        <h3>자유 게시판</h3>
+        <p>성도들이 함께 나누는 공간입니다.</p>
+        <a class="more" href="http://www.song-rim.org/bbs/zboard.php?id=freeboard">게시판 보기 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="location" class="alt">
+  <div class="wrap">
+    <h2>오시는 길</h2>
+    <p class="lead">찾아오시는 길을 안내합니다.</p>
+    <div class="info">
+      <div class="box">
+        <h3>주소</h3>
+        <p>구미시 고아읍 들성로 9길 4-53 (문성리 1272) (우) 39146</p>
+        <h3 style="margin-top:18px">연락처</h3>
+        <p>사무실 054-454-0176</p>
+      </div>
+      <div class="photo">지도 또는 네이버 지도 링크 넣는 자리</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <strong>구미송림교회</strong><br>
+    대한예수교장로회(합동) 구미노회 · 구미시 고아읍 들성로 9길 4-53 · 사무실 054-454-0176
+    <div class="small">Copyright songrim Presbyterian Church. All rights reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>
