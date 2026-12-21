@@ -25,9 +25,12 @@
   .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
   .logo{font-weight:800;font-size:19px;letter-spacing:-.02em}
   .logo b{background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .menu{display:flex;gap:28px;list-style:none;font-size:15px;font-weight:500;color:var(--sub)}
-  .menu a:hover{color:var(--ink)}
-  .menu-btn{display:none;background:none;border:0;font-size:24px;cursor:pointer;color:var(--ink)}
+  section[id],div[id="top"]{scroll-margin-top:90px}
+  .menu-scroll{flex:1;min-width:0;display:flex;justify-content:flex-end}
+  .menu{display:flex;gap:8px;list-style:none;flex-wrap:nowrap;justify-content:flex-end}
+  .menu a{display:inline-flex;align-items:center;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--sub);background:#f1f5f9;border:1px solid transparent;transition:all .25s;white-space:nowrap}
+  .menu a:hover{color:var(--ink);background:#fff;border-color:var(--line);transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.06)}
+  .menu a.active{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(37,99,235,.25)}
 
   /* 히어로 */
   .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding-top:68px;background:radial-gradient(1200px 600px at 10% -10%,#dbeafe,transparent 60%),radial-gradient(900px 500px at 100% 10%,#ede9fe,transparent 60%),#fff}
@@ -126,9 +129,16 @@
     .hero-inner,.about,.visit,.times{grid-template-columns:1fr}
     .hero-visual{aspect-ratio:16/10}
     section{padding:80px 0}
-    .menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:#fff;padding:20px 24px;border-bottom:1px solid var(--line);gap:18px}
-    .menu.open{display:flex}
-    .menu-btn{display:block}
+    .hero{padding-top:124px;min-height:auto}
+  }
+  @media (max-width:1024px){
+    .nav{flex-wrap:wrap;height:auto;padding:12px 0 0;row-gap:0}
+    .menu-scroll{flex:0 0 100%;order:3;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity;margin:0 -24px;padding:12px 24px 14px;border-top:1px solid var(--line);background:rgba(255,255,255,.96)}
+    .menu-scroll::-webkit-scrollbar{display:none}
+    .menu{justify-content:flex-start;width:max-content;padding-right:8px}
+    .menu a{scroll-snap-align:start}
+    .hero{padding-top:128px}
+    section[id],div[id="top"]{scroll-margin-top:120px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -138,16 +148,17 @@
 <header id="header">
   <div class="wrap nav">
     <a class="logo" href="#top">구미<b>송림교회</b></a>
-    <ul class="menu" id="menu">
-      <li><a href="#about">교회소개</a></li>
-      <li><a href="#worship">예배안내</a></li>
-      <li><a href="#disciple">제자양육</a></li>
-      <li><a href="#next">다음세대</a></li>
-      <li><a href="#mission">선교·말씀</a></li>
-      <li><a href="#news">소식</a></li>
-      <li><a href="#visit">오시는 길</a></li>
-    </ul>
-    <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기">☰</button>
+    <nav class="menu-scroll" aria-label="주요 메뉴">
+      <ul class="menu" id="menu">
+        <li><a href="#about">교회소개</a></li>
+        <li><a href="#worship">예배안내</a></li>
+        <li><a href="#disciple">제자양육</a></li>
+        <li><a href="#next">다음세대</a></li>
+        <li><a href="#mission">선교·말씀</a></li>
+        <li><a href="#news">소식</a></li>
+        <li><a href="#visit">오시는 길</a></li>
+      </ul>
+    </nav>
   </div>
 </header>
 
@@ -338,9 +349,21 @@
 <script>
   const header = document.getElementById('header');
   window.addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 10));
-  const menu = document.getElementById('menu');
-  document.getElementById('menuBtn').addEventListener('click', () => menu.classList.toggle('open'));
-  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+  // 현재 보고 있는 섹션의 메뉴 버튼을 강조하고, 선택된 버튼이 가로 스크롤 영역 안에 보이도록 맞춥니다.
+  const links = [...document.querySelectorAll('.menu a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const link = map.get(e.target.id);
+      if (!link) return;
+      link.classList.add('active');
+      const box = link.parentElement.parentElement;
+      box.scrollTo({left: link.offsetLeft - box.clientWidth / 2 + link.offsetWidth / 2, behavior: 'smooth'});
+    });
+  }, {rootMargin: '-45% 0px -50% 0px'});
+  document.querySelectorAll('section[id]').forEach(s => io.observe(s));
 </script>
 </body>
 </html>
