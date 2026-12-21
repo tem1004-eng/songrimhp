@@ -2,234 +2,399 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>구미송림교회</title>
 <meta name="description" content="구미송림교회 - 예수 제자를 세우고, 세계를 품고, 다음세대를 세우는 교회">
+<meta name="theme-color" content="#10291f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#0f172a; --sub:#475569; --muted:#94a3b8;
-    --bg:#ffffff; --soft:#f5f7fb; --line:#e2e8f0;
-    --brand:#2563eb; --brand2:#7c3aed; --accent:#f59e0b;
-    --radius:20px; --shadow:0 10px 30px rgba(15,23,42,.08);
+    --pine:#10291f; --pine2:#1b4234; --pine3:#2c5e4b;
+    --gold:#c9a45c; --gold2:#e6cf9b;
+    --cream:#f7f4ed; --paper:#fbfaf6; --ink:#1b1f1d; --sub:#5d6661; --line:#e6e1d6;
+    --serif:"Noto Serif KR",serif;
+    --sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    --ease:cubic-bezier(.2,.7,.2,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
   a{color:inherit;text-decoration:none}
-  img{max-width:100%;display:block}
-  .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+  ul{list-style:none}
+  svg{display:block}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  section[id]{scroll-margin-top:64px}
 
-  /* 헤더 */
-  header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line);transition:box-shadow .3s}
-  header.scrolled{box-shadow:var(--shadow)}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
-  .logo{font-weight:800;font-size:19px;letter-spacing:-.02em}
-  .logo b{background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  section[id],div[id="top"]{scroll-margin-top:90px}
-  .menu-scroll{flex:1;min-width:0;display:flex;justify-content:flex-end}
-  .menu{display:flex;gap:8px;list-style:none;flex-wrap:nowrap;justify-content:flex-end}
-  .menu a{display:inline-flex;align-items:center;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--sub);background:#f1f5f9;border:1px solid transparent;transition:all .25s;white-space:nowrap}
-  .menu a:hover{color:var(--ink);background:#fff;border-color:var(--line);transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.06)}
-  .menu a.active{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(37,99,235,.25)}
+  /* ───── 헤더 ───── */
+  header{position:fixed;inset:0 0 auto 0;z-index:60;transition:background .35s,box-shadow .35s,color .35s;color:#fff}
+  header.solid{background:rgba(251,250,246,.92);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);box-shadow:0 1px 0 var(--line);color:var(--ink)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:-.01em}
+  .logo svg{width:26px;height:26px;color:var(--gold)}
+  .menu{display:flex;gap:30px;font-size:15px;font-weight:500}
+  .menu a{position:relative;opacity:.85;transition:opacity .2s}
+  .menu a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s var(--ease)}
+  .menu a:hover,.menu a.active{opacity:1}
+  .menu a:hover::after,.menu a.active::after{transform:scaleX(1)}
+  .burger{display:none;width:44px;height:44px;margin-right:-10px;background:none;border:0;color:inherit;cursor:pointer;place-items:center}
+  .burger span{display:block;width:22px;height:1.5px;background:currentColor;position:relative;transition:background .2s}
+  .burger span::before,.burger span::after{content:"";position:absolute;left:0;width:22px;height:1.5px;background:currentColor;transition:transform .3s var(--ease),top .3s var(--ease)}
+  .burger span::before{top:-7px}.burger span::after{top:7px}
+  body.open .burger span{background:transparent}
+  body.open .burger span::before{top:0;transform:rotate(45deg)}
+  body.open .burger span::after{top:0;transform:rotate(-45deg)}
 
-  /* 히어로 */
-  .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding-top:68px;background:radial-gradient(1200px 600px at 10% -10%,#dbeafe,transparent 60%),radial-gradient(900px 500px at 100% 10%,#ede9fe,transparent 60%),#fff}
-  .hero-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;padding:80px 0}
-  .tag{display:inline-block;padding:6px 14px;border-radius:999px;background:#eef2ff;color:var(--brand2);font-size:14px;font-weight:600;margin-bottom:22px}
-  .hero h1{font-size:clamp(36px,5vw,60px);line-height:1.15;letter-spacing:-.03em;font-weight:800}
-  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p.lead{margin-top:22px;font-size:18px;color:var(--sub);max-width:520px}
-  .cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .2s,box-shadow .2s}
-  .btn-primary{background:var(--ink);color:#fff}
-  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
-  .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-  .verse{margin-top:40px;padding:20px 24px;border-left:3px solid var(--brand);background:rgba(255,255,255,.7);border-radius:12px;font-size:15px;color:var(--sub)}
-  .verse strong{display:block;color:var(--ink);margin-top:6px;font-size:14px}
-  .hero-visual{aspect-ratio:4/5;border-radius:28px;background:linear-gradient(160deg,#1e40af,#7c3aed 60%,#f59e0b);position:relative;overflow:hidden;box-shadow:0 30px 60px rgba(37,99,235,.25)}
-  .hero-visual::after{content:"교회 사진 자리";position:absolute;inset:auto 24px 24px 24px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;backdrop-filter:blur(6px);text-align:center}
+  /* 모바일 전체 메뉴 */
+  .drawer{position:fixed;inset:0;z-index:55;background:var(--pine);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:90px 32px 40px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+  body.open .drawer{opacity:1;visibility:visible}
+  body.open{overflow:hidden}
+  body.open header{background:transparent;box-shadow:none;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .drawer ol{list-style:none;counter-reset:d}
+  .drawer li{overflow:hidden}
+  .drawer a{display:flex;align-items:baseline;gap:16px;padding:11px 0;font-family:var(--serif);font-size:26px;font-weight:600;transform:translateY(100%);transition:transform .5s var(--ease)}
+  .drawer a::before{counter-increment:d;content:"0" counter(d);font-family:var(--sans);font-size:12px;letter-spacing:.1em;color:var(--gold)}
+  body.open .drawer a{transform:none}
+  body.open .drawer li:nth-child(2) a{transition-delay:.04s} body.open .drawer li:nth-child(3) a{transition-delay:.08s}
+  body.open .drawer li:nth-child(4) a{transition-delay:.12s} body.open .drawer li:nth-child(5) a{transition-delay:.16s}
+  body.open .drawer li:nth-child(6) a{transition-delay:.2s}  body.open .drawer li:nth-child(7) a{transition-delay:.24s}
+  .drawer .foot{margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6);line-height:1.9}
+  .drawer .foot a{display:inline;padding:0;font:inherit;color:var(--gold2);transform:none}
+  .drawer .foot a::before{content:none}
 
-  /* 공통 섹션 */
-  section{padding:110px 0}
-  .soft{background:var(--soft)}
-  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand);text-transform:uppercase;margin-bottom:12px}
-  h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.02em;line-height:1.25;font-weight:800}
-  .sec-desc{margin-top:14px;color:var(--sub);max-width:620px;font-size:17px}
+  /* ───── 히어로 ───── */
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;
+    /* 교회 사진이 생기면 아래 url('')에 사진 경로를 넣으세요. 예) url('photo/church.jpg') */
+    background:linear-gradient(180deg,rgba(16,41,31,.35) 0%,rgba(16,41,31,.55) 45%,rgba(16,41,31,.96) 100%),var(--hero-photo,none) center/cover no-repeat,radial-gradient(120% 80% at 80% 0%,#3d7560 0%,#1b4234 45%,#10291f 100%)}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 20%,rgba(230,207,155,.18),transparent 70%);pointer-events:none}
+  .pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;color:#0b1f17;opacity:.9;pointer-events:none}
+  .hero-inner{position:relative;width:100%;padding:120px 22px 56px}
+  .kicker{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.22em;color:var(--gold2);text-transform:uppercase}
+  .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
+  .hero h1{margin-top:22px;font-family:var(--serif);font-weight:600;font-size:clamp(40px,10.5vw,76px);line-height:1.22;letter-spacing:-.03em}
+  .hero h1 em{font-style:normal;color:var(--gold2)}
+  .hero .lead{margin-top:22px;max-width:520px;font-size:16.5px;font-weight:300;color:rgba(255,255,255,.82)}
+  .cta{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;font-size:15px;font-weight:500;transition:transform .25s var(--ease),background .25s,color .25s}
+  .btn svg{width:16px;height:16px}
+  .btn-gold{background:var(--gold);color:var(--pine)}
+  .btn-gold:hover{background:var(--gold2)}
+  .btn-line{border:1px solid rgba(255,255,255,.4);color:#fff}
+  .btn-line:hover{background:rgba(255,255,255,.1)}
+  .btn:active{transform:scale(.97)}
+  .verse{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.16);font-family:var(--serif);font-size:15px;color:rgba(255,255,255,.75);line-height:1.9}
+  .verse cite{display:block;margin-top:6px;font-family:var(--sans);font-style:normal;font-size:12px;letter-spacing:.14em;color:var(--gold)}
+  .scroll-hint{position:absolute;right:22px;bottom:56px;writing-mode:vertical-rl;font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.5)}
+  .scroll-hint::after{content:"";display:block;margin:12px auto 0;width:1px;height:46px;background:linear-gradient(var(--gold),transparent);animation:drip 2.2s infinite}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-  /* 카드 */
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:56px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;transition:transform .3s,box-shadow .3s,border-color .3s}
-  .card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:transparent}
-  .icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#dbeafe,#ede9fe);margin-bottom:18px}
-  .card h3{font-size:19px;margin-bottom:8px;letter-spacing:-.01em}
-  .card p{font-size:15px;color:var(--sub)}
-  .card ul{list-style:none;margin-top:12px;font-size:15px;color:var(--sub)}
-  .card li{padding:6px 0;border-top:1px dashed var(--line)}
-  .card li:first-child{border-top:0}
-  .link{display:inline-flex;margin-top:16px;color:var(--brand);font-weight:600;font-size:15px}
-  .link:hover{text-decoration:underline}
-
-  /* 예배 시간 */
-  .times{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:56px}
-  .time{display:flex;justify-content:space-between;align-items:center;padding:22px 26px;background:#fff;border:1px solid var(--line);border-radius:16px}
-  .time span:first-child{font-weight:700}
-  .time span:last-child{color:var(--sub);font-size:15px;text-align:right}
-  .time.hl{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0}
-  .time.hl span:last-child{color:#e0e7ff}
+  /* ───── 공통 ───── */
+  section{padding:96px 0}
+  .cream{background:var(--cream)}
+  .dark{background:var(--pine);color:#fff}
+  .eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+  .eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+  h2{margin-top:16px;font-family:var(--serif);font-weight:600;font-size:clamp(28px,7.2vw,44px);line-height:1.35;letter-spacing:-.025em}
+  .desc{margin-top:16px;max-width:600px;color:var(--sub);font-size:16px}
+  .dark .desc{color:rgba(255,255,255,.66)}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
 
   /* 소개 */
-  .about{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
-  .pillars{display:grid;gap:14px;margin-top:30px}
-  .pillar{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-  .pillar b{display:grid;place-items:center;min-width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;font-size:15px}
-  .pillar h4{font-size:16px;margin-bottom:2px}
-  .pillar p{font-size:14px;color:var(--sub)}
-  .photo-ph{aspect-ratio:4/3;border-radius:var(--radius);background:linear-gradient(135deg,#e2e8f0,#f1f5f9);display:grid;place-items:center;color:var(--muted);font-size:14px}
+  .about{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+  .about-art{position:relative;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:linear-gradient(160deg,#2c5e4b,#10291f);display:grid;place-items:center}
+  /* 사진을 넣으려면 .about-art 안에 <img src="..." alt="..."> 를 넣으면 됩니다. */
+  .about-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .about-art .mark{width:42%;color:rgba(230,207,155,.85)}
+  .about-art .since{position:absolute;left:24px;bottom:22px;color:#fff;font-family:var(--serif);font-size:14px;letter-spacing:.1em;opacity:.8}
+  .about-art::after{content:"";position:absolute;inset:14px;border:1px solid rgba(230,207,155,.35);pointer-events:none}
+  .pillars{margin-top:34px;border-top:1px solid var(--line)}
+  .pillar{display:grid;grid-template-columns:48px 1fr;gap:6px;padding:22px 0;border-bottom:1px solid var(--line)}
+  .pillar b{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--gold)}
+  .pillar h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .pillar p{margin-top:2px;font-size:15px;color:var(--sub)}
 
   /* 인사말 */
-  .greet{max-width:780px;margin:0 auto;text-align:center}
-  .greet blockquote{margin-top:30px;font-size:19px;color:var(--ink);line-height:1.9}
-  .greet .sig{margin-top:36px;font-weight:700}
-  .greet .sig span{display:block;font-weight:400;color:var(--sub);font-size:14px}
+  .greet{max-width:760px;margin:0 auto;text-align:center}
+  .greet .eyebrow{justify-content:center}
+  .greet .eyebrow::after{content:"";width:22px;height:1px;background:currentColor}
+  .quote-mark{margin:34px auto 0;font-family:var(--serif);font-size:64px;line-height:.6;color:var(--gold);height:30px}
+  .greet blockquote{margin-top:14px;font-family:var(--serif);font-size:clamp(17px,4.4vw,21px);line-height:2;color:var(--ink)}
+  .greet blockquote p+p{margin-top:12px}
+  .sig{margin-top:38px;display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+  .sig small{font-size:13px;color:var(--sub);letter-spacing:.06em}
+  .sig strong{font-family:var(--serif);font-size:20px;font-weight:600}
+
+  /* 예배 */
+  .worship-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:56px}
+  .w-group h3{font-size:12px;font-weight:500;letter-spacing:.24em;color:var(--gold);text-transform:uppercase;padding-bottom:14px;border-bottom:1px solid rgba(230,207,155,.4)}
+  .w-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+  .w-row span{font-size:16px}
+  .w-row small{display:block;font-size:13px;color:rgba(255,255,255,.5);margin-top:2px}
+  .w-row time{flex:none;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--gold2);text-align:right}
+  .w-note{margin-top:40px;font-size:14px;color:rgba(255,255,255,.55)}
+
+  /* 제자 양육 */
+  .path{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:60px;position:relative;counter-reset:s}
+  .path::before{content:"";position:absolute;top:21px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,var(--gold),var(--pine3))}
+  .stage{position:relative;padding:0 14px;text-align:center}
+  .stage::before{counter-increment:s;content:counter(s);position:relative;display:grid;place-items:center;width:44px;height:44px;margin:0 auto 20px;border-radius:50%;background:var(--paper);border:1px solid var(--gold);font-family:var(--serif);font-size:16px;font-weight:600;color:var(--pine)}
+  .stage:last-child::before{background:var(--pine);color:var(--gold2);border-color:var(--pine)}
+  .stage h3{font-family:var(--serif);font-size:19px;font-weight:600}
+  .stage p{margin-top:8px;font-size:14.5px;color:var(--sub)}
+
+  /* 다음세대 */
+  .gen{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+  .gen-card{position:relative;padding:28px 24px;background:#fff;border:1px solid var(--line);border-radius:4px;transition:transform .4s var(--ease),box-shadow .4s,border-color .4s}
+  .gen-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(16,41,31,.25);border-color:transparent}
+  .gen-card .ic{width:40px;height:40px;color:var(--pine3)}
+  .gen-card .age{position:absolute;top:26px;right:22px;font-size:11px;letter-spacing:.16em;color:var(--gold)}
+  .gen-card h3{margin-top:22px;font-family:var(--serif);font-size:20px;font-weight:600}
+  .gen-card p{margin-top:6px;font-size:14.5px;color:var(--sub)}
+  .gen-card .when{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;font-weight:500;color:var(--pine3)}
+
+  /* 선교·말씀 */
+  .list{margin-top:48px;border-top:1px solid var(--line)}
+  .item{display:grid;grid-template-columns:52px 1fr 28px;align-items:center;gap:14px;padding:24px 4px;border-bottom:1px solid var(--line);transition:background .3s,padding .3s var(--ease)}
+  .item:hover{background:var(--cream);padding-left:14px}
+  .item .ic{width:28px;height:28px;color:var(--gold)}
+  .item h3{font-family:var(--serif);font-size:19px;font-weight:600}
+  .item p{font-size:14.5px;color:var(--sub)}
+  .item .arr{width:22px;height:22px;color:var(--pine3);transition:transform .3s var(--ease)}
+  .item:hover .arr{transform:translateX(4px)}
 
   /* 연혁 */
-  .timeline{margin-top:56px;display:grid;gap:0;border-left:2px solid var(--line);padding-left:30px;max-width:720px}
-  .tl{position:relative;padding:0 0 30px}
-  .tl::before{content:"";position:absolute;left:-38px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 5px #dbeafe}
-  .tl b{font-size:14px;color:var(--brand)}
-  .tl p{margin-top:2px;color:var(--sub)}
-
-  /* 양육 단계 */
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:56px;counter-reset:s}
-  .step{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px}
-  .step::before{counter-increment:s;content:"0" counter(s);font-size:13px;font-weight:700;color:var(--brand2);letter-spacing:.1em}
-  .step h3{margin-top:12px;font-size:18px}
-  .step p{margin-top:6px;font-size:14px;color:var(--sub)}
+  .years{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;border-top:1px solid rgba(255,255,255,.14)}
+  .year{padding:28px 22px 6px 0;position:relative}
+  .year::before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .year b{display:block;font-family:var(--serif);font-size:34px;font-weight:600;color:var(--gold2);letter-spacing:-.02em}
+  .year p{margin-top:6px;font-size:15px;color:rgba(255,255,255,.72)}
 
   /* 소식 */
-  .news-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:56px}
-  .news-link{display:flex;justify-content:space-between;align-items:center;padding:24px;border-radius:16px;background:#fff;border:1px solid var(--line);font-weight:600;transition:all .25s}
-  .news-link:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-3px)}
-  .news-link span{font-size:20px}
+  .news{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:48px;background:var(--line);border:1px solid var(--line)}
+  .news a{display:flex;flex-direction:column;justify-content:space-between;min-height:150px;padding:24px;background:var(--paper);transition:background .3s,color .3s}
+  .news a:hover{background:var(--pine);color:#fff}
+  .news .ic{width:26px;height:26px;color:var(--gold)}
+  .news span{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:500}
+  .news span svg{width:18px;height:18px;opacity:.5}
 
-  /* 오시는길 */
-  .visit{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:56px}
-  .visit .box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:34px}
-  .visit h3{font-size:18px;margin-bottom:10px}
-  .visit p{color:var(--sub);font-size:15px}
-  .map-ph{border-radius:var(--radius);background:linear-gradient(135deg,#dbeafe,#ede9fe);min-height:280px;display:grid;place-items:center;color:var(--sub);font-size:15px;text-align:center;padding:20px}
+  /* 오시는 길 */
+  .visit{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;margin-top:48px;align-items:stretch}
+  .info dt{font-size:12px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+  .info dd{margin:8px 0 28px;font-size:17px;line-height:1.7}
+  .info dd small{display:block;font-size:14px;color:var(--sub)}
+  .info dd a{border-bottom:1px solid var(--gold)}
+  .map-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .map-btns a{flex:1;min-width:140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;border:1px solid var(--pine);font-size:15px;font-weight:500;transition:background .25s,color .25s}
+  .map-btns a:first-child{background:var(--pine);color:#fff}
+  .map-btns a:hover{background:var(--pine3);border-color:var(--pine3);color:#fff}
+  .map-btns svg{width:16px;height:16px}
+  .map-art{position:relative;min-height:320px;border-radius:4px;overflow:hidden;background:#e9e4d8}
+  .map-art svg{position:absolute;inset:0;width:100%;height:100%}
+  .map-art .pin{position:absolute;left:50%;top:46%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+  .map-art .pin b{padding:8px 14px;border-radius:999px;background:var(--pine);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;box-shadow:0 10px 24px -8px rgba(16,41,31,.6)}
+  .map-art .pin i{width:2px;height:16px;background:var(--pine)}
+  .map-art .pin i::after{content:"";display:block;width:10px;height:10px;margin:14px 0 0 -4px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(201,164,92,.3)}
 
-  footer{background:var(--ink);color:#cbd5e1;padding:56px 0 40px;font-size:14px}
+  /* 푸터 */
+  footer{background:#0b1f17;color:rgba(255,255,255,.55);padding:64px 0 110px;font-size:14px}
   footer .logo{color:#fff}
-  footer .row{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
-  footer .small{margin-top:30px;padding-top:22px;border-top:1px solid #1e293b;color:#64748b;font-size:13px}
+  footer .row{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
+  footer p{line-height:1.9}
+  footer .copy{margin-top:36px;padding-top:22px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,.35)}
 
-  /* 반응형 */
-  @media (max-width:900px){
-    .hero-inner,.about,.visit,.times{grid-template-columns:1fr}
-    .hero-visual{aspect-ratio:16/10}
+  /* 모바일 하단 빠른 메뉴 */
+  .quick{display:none}
+
+  /* ───── 반응형 ───── */
+  @media (max-width:960px){
+    .menu{display:none}
+    .burger{display:grid}
     section{padding:80px 0}
-    .hero{padding-top:124px;min-height:auto}
+    .about,.visit{grid-template-columns:1fr;gap:44px}
+    .about-art{aspect-ratio:5/4;order:-1}
+    .worship-grid{grid-template-columns:1fr;gap:40px}
+    .path{grid-template-columns:1fr;gap:0;margin-top:44px}
+    .path::before{top:22px;bottom:22px;left:21px;right:auto;width:1px;height:auto;background:linear-gradient(180deg,var(--gold),var(--pine3))}
+    .stage{display:grid;grid-template-columns:44px 1fr;column-gap:20px;padding:0 0 30px;text-align:left}
+    .stage:last-child{padding-bottom:0}
+    .stage::before{margin:0;grid-row:span 2}
+    .stage h3{padding-top:6px}
+    .stage p{margin-top:2px}
+    .gen{grid-template-columns:1fr 1fr;gap:12px}
+    .gen-card{padding:22px 18px}
+    .gen-card .age{top:22px;right:16px}
+    .gen-card h3{font-size:18px;margin-top:18px}
+    .gen-card p{font-size:13.5px}
+    .years{grid-template-columns:1fr;border-top:0;border-left:1px solid rgba(255,255,255,.16);margin-left:3px}
+    .year{padding:0 0 30px 26px}
+    .year::before{top:12px;left:-4px}
+    .year b{font-size:28px;line-height:1.2}
+    .news{grid-template-columns:1fr 1fr}
+    .news a{min-height:124px;padding:20px}
+    .news span{font-size:15px}
+    .quick{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;height:60px;border-radius:18px;background:rgba(16,41,31,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px -10px rgba(0,0,0,.45);color:#fff;transform:translateY(140%);transition:transform .5s var(--ease)}
+    .quick.show{transform:none}
+    .quick a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:rgba(255,255,255,.85)}
+    .quick a+a{border-left:1px solid rgba(255,255,255,.1)}
+    .quick svg{width:20px;height:20px;color:var(--gold2)}
+    .scroll-hint{display:none}
   }
-  @media (max-width:1024px){
-    .nav{flex-wrap:wrap;height:auto;padding:12px 0 0;row-gap:0}
-    .menu-scroll{flex:0 0 100%;order:3;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity;margin:0 -24px;padding:12px 24px 14px;border-top:1px solid var(--line);background:rgba(255,255,255,.96)}
-    .menu-scroll::-webkit-scrollbar{display:none}
-    .menu{justify-content:flex-start;width:max-content;padding-right:8px}
-    .menu a{scroll-snap-align:start}
-    .hero{padding-top:128px}
-    section[id],div[id="top"]{scroll-margin-top:120px}
+  @media (max-width:400px){
+    .wrap{padding:0 20px}
+    .gen-card p{display:none}
   }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
 
+<!-- 아이콘 모음 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pine" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M16 3 9 12h4l-6 8h5l-6 7h20l-6-7h5l-6-8h4z"/><path d="M16 27v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V18"/><path d="M20 22c0-6-4-10-11-10 0 7 4 10 11 10z"/><path d="M20 18c0-5 3-9 10-9 0 6-3 9-10 9z"/><path d="M12 34h16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 11c-3-2-8-3-13-2v21c5-1 10 0 13 2 3-2 8-3 13-2V9c-5-1-10 0-13 2z"/><path d="M20 11v21"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 35c-6 0-10-4-10-10 0-7 7-10 7-18 4 3 6 6 6 10 2-1 3-3 3-5 3 3 4 7 4 13 0 6-4 10-10 10z"/><path d="M20 35c-2.5 0-4-2-4-4.5 0-3 4-5 4-8 2 2 4 4.5 4 8 0 2.5-1.5 4.5-4 4.5z"/></symbol>
+    <symbol id="i-hands" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="11" r="4"/><circle cx="27" cy="11" r="4"/><path d="M5 33v-5a8 8 0 0 1 16 0"/><path d="M19 28a8 8 0 0 1 16 0v5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="14" cy="14" r="11"/><path d="M3 14h22M14 3c3.5 3.5 4.5 7 4.5 11s-1 7.5-4.5 11c-3.5-3.5-4.5-7-4.5-11S10.5 6.5 14 3z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="14" cy="14" r="5"/><path d="M14 3v3M14 22v3M3 14h3M22 14h3M6.2 6.2l2.1 2.1M19.7 19.7l2.1 2.1M6.2 21.8l2.1-2.1M19.7 8.3l2.1-2.1"/></symbol>
+    <symbol id="i-bible" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M7 4h14v20H8a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M6 21a2 2 0 0 1 2-2h13M14 8v7M11 10.5h6"/></symbol>
+    <symbol id="i-music" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M11 20V6l12-2v14"/><circle cx="8" cy="20" r="3"/><circle cx="20" cy="18" r="3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M7 19V12a7 7 0 0 1 14 0v7l2 2H5z"/><path d="M11.5 24a2.5 2.5 0 0 0 5 0"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="4" y="6" width="20" height="18" rx="2"/><path d="M4 11h20M9 3v5M19 3v5"/></symbol>
+    <symbol id="i-paper" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M7 3h10l5 5v17H7z"/><path d="M17 3v5h5M11 14h7M11 18h7"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="3" y="6" width="22" height="17" rx="2"/><circle cx="14" cy="14.5" r="4.5"/><path d="M10 6l1.5-3h5L18 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="3" y="6" width="22" height="16" rx="3"/><path d="M12 10.5v7l6-3.5z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4 6h20v13H11l-5 4v-4H4z"/><path d="M9 11h10M9 15h6"/></symbol>
+  </defs>
+</svg>
+
 <header id="header">
   <div class="wrap nav">
-    <a class="logo" href="#top">구미<b>송림교회</b></a>
-    <nav class="menu-scroll" aria-label="주요 메뉴">
-      <ul class="menu" id="menu">
+    <a class="logo" href="#top"><svg><use href="#i-pine"/></svg>구미송림교회</a>
+    <nav aria-label="주요 메뉴">
+      <ul class="menu">
         <li><a href="#about">교회소개</a></li>
         <li><a href="#worship">예배안내</a></li>
         <li><a href="#disciple">제자양육</a></li>
         <li><a href="#next">다음세대</a></li>
         <li><a href="#mission">선교·말씀</a></li>
-        <li><a href="#news">소식</a></li>
+        <li><a href="#news">교회소식</a></li>
         <li><a href="#visit">오시는 길</a></li>
       </ul>
     </nav>
+    <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer"><span></span></button>
   </div>
 </header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <ol>
+    <li><a href="#about">교회소개</a></li>
+    <li><a href="#worship">예배안내</a></li>
+    <li><a href="#disciple">제자양육</a></li>
+    <li><a href="#next">다음세대</a></li>
+    <li><a href="#mission">선교 · 말씀</a></li>
+    <li><a href="#news">교회소식</a></li>
+    <li><a href="#visit">오시는 길</a></li>
+  </ol>
+  <div class="foot">
+    구미시 고아읍 들성로 9길 4-53<br>
+    사무실 <a href="tel:054-454-0176">054-454-0176</a>
+  </div>
+</div>
 
 <main id="top">
 
 <!-- 히어로 -->
 <div class="hero">
+  <svg class="pines" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="currentColor" opacity=".45" d="M0 200V120l18-30 14 22 20-48 22 40 16-26 20 36 26-58 24 50 16-24 22 38 24-54 22 46 18-28 20 34 26-50 22 44 14-20 16 26 20-36 20 34V200z"/>
+    <path fill="currentColor" d="M0 200v-40l14-24 12 18 18-40 18 34 14-20 16 26 20-46 22 42 12-16 18 26 22-44 20 40 14-20 16 24 22-38 18 34 12-14 14 18 20-30 20 30V200z"/>
+  </svg>
   <div class="wrap hero-inner">
-    <div>
-      <span class="tag">구미 · 고아읍 문성리</span>
-      <h1>제자되고,<br><em>제자 삼는</em> 교회</h1>
-      <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회에 오신 것을 환영합니다.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="#worship">예배 시간 보기 →</a>
-        <a class="btn btn-ghost" href="#visit">오시는 길</a>
-      </div>
-      <div class="verse">
-        “너희는 가서 모든 민족을 제자로 삼아 … 내가 세상 끝날까지 너희와 항상 함께 있으리라”
-        <strong>마태복음 28:19–20</strong>
-      </div>
+    <div class="kicker">Gumi Songrim Church</div>
+    <h1>제자되고,<br><em>제자 삼는</em> 교회</h1>
+    <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회에 오신 것을 환영합니다.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="#worship">예배 시간 보기 <svg><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="#visit">오시는 길</a>
     </div>
-    <div class="hero-visual" role="img" aria-label="교회 사진 자리"></div>
+    <p class="verse">“너희는 가서 모든 민족을 제자로 삼아 … 내가 세상 끝날까지 너희와 항상 함께 있으리라”<cite>MATTHEW 28:19–20</cite></p>
   </div>
+  <div class="scroll-hint">SCROLL</div>
 </div>
 
 <!-- 교회 소개 -->
-<section id="about" class="soft">
+<section id="about">
   <div class="wrap about">
-    <div>
+    <div class="reveal">
       <div class="eyebrow">About Us</div>
       <h2>하나님의 은혜로<br>세워진 건강한 공동체</h2>
-      <p class="sec-desc">1992년에 세워진 구미송림교회는 말씀과 기도 위에 자라 왔습니다. 2018년 문성리로 이전한 뒤에도 더 건강한 교회를 향해 걸어가고 있습니다.</p>
+      <p class="desc">1992년에 세워진 구미송림교회는 말씀과 기도 위에 자라 왔습니다. 2018년 문성리로 이전한 뒤에도 더 건강한 교회를 향해 걸어가고 있습니다.</p>
       <div class="pillars">
-        <div class="pillar"><b>01</b><div><h4>제자를 양육합니다</h4><p>말씀 안에서 신앙이 자라도록 단계별 양육 과정을 운영합니다.</p></div></div>
-        <div class="pillar"><b>02</b><div><h4>세계를 품고 선교합니다</h4><p>국내와 해외의 선교 사역을 함께 감당합니다.</p></div></div>
-        <div class="pillar"><b>03</b><div><h4>다음세대를 세웁니다</h4><p>영아부부터 청년부까지 세대별로 말씀을 나눕니다.</p></div></div>
+        <div class="pillar"><b>01</b><div><h3>제자를 양육합니다</h3><p>말씀 안에서 신앙이 자라도록 단계별 양육 과정을 운영합니다.</p></div></div>
+        <div class="pillar"><b>02</b><div><h3>세계를 품고 선교합니다</h3><p>국내와 해외의 선교 사역을 함께 감당합니다.</p></div></div>
+        <div class="pillar"><b>03</b><div><h3>다음세대를 세웁니다</h3><p>영아부부터 청년부까지 세대별로 말씀을 나눕니다.</p></div></div>
       </div>
     </div>
-    <div class="photo-ph">교회 소개 사진 자리</div>
+    <div class="about-art reveal">
+      <!-- 교회 사진: <img src="photo/about.jpg" alt="구미송림교회 전경"> -->
+      <svg class="mark" aria-hidden="true"><use href="#i-pine"/></svg>
+      <div class="since">SINCE 1992</div>
+    </div>
   </div>
 </section>
 
 <!-- 인사말 -->
-<section>
-  <div class="wrap greet">
+<section class="cream">
+  <div class="wrap greet reveal">
     <div class="eyebrow">Greeting</div>
     <h2>담임목사 인사말</h2>
+    <div class="quote-mark">“</div>
     <blockquote>
-      사랑하는 성도 여러분, 그리고 이곳을 찾아주신 모든 분을 환영합니다.<br>
-      우리 교회는 예수님의 제자를 기르고, 복음을 세상 끝까지 전하며, 다음 세대를 세우는 일에 힘써 왔습니다.<br>
-      여러분과 함께 말씀 안에서 자라 가기를 소망합니다.
+      <p>사랑하는 성도 여러분, 그리고 이곳을 찾아주신 모든 분을 환영합니다.</p>
+      <p>우리 교회는 예수님의 제자를 기르고, 복음을 세상 끝까지 전하며, 다음 세대를 세우는 일에 힘써 왔습니다.</p>
+      <p>여러분과 함께 말씀 안에서 자라 가기를 소망합니다.</p>
     </blockquote>
-    <div class="sig">담임목사 박상길<span>구미송림교회</span></div>
+    <div class="sig"><small>구미송림교회 담임목사</small><strong>박상길</strong></div>
   </div>
 </section>
 
 <!-- 예배 안내 -->
-<section id="worship" class="soft">
+<section id="worship" class="dark">
   <div class="wrap">
-    <div class="eyebrow">Worship</div>
-    <h2>예배 안내</h2>
-    <p class="sec-desc">함께 예배드리는 시간입니다. 모든 예배는 본당에서 드립니다(교육부서 제외).</p>
-    <div class="times">
-      <div class="time hl"><span>주일 1부 예배</span><span>오전 9:00</span></div>
-      <div class="time"><span>주일 2부 예배</span><span>오전 10:30</span></div>
-      <div class="time"><span>주일 3부 (청소년~청년부)</span><span>오후 1:00</span></div>
-      <div class="time"><span>주일 오후예배</span><span>오후 2:00</span></div>
-      <div class="time"><span>수요 예배</span><span>수요일 오후 8:00</span></div>
-      <div class="time"><span>새벽기도회 (월~금)</span><span>오전 5:30</span></div>
-      <div class="time"><span>세대통합예배</span><span>매달 넷째 주일 오후 2:00</span></div>
-      <div class="time"><span>금요성령집회</span><span>매달 둘째 주 금요일 오후 9:00</span></div>
+    <div class="reveal">
+      <div class="eyebrow">Worship</div>
+      <h2>예배 안내</h2>
+      <p class="desc">함께 예배드리는 시간입니다. 모든 예배는 본당에서 드립니다(교육부서 제외).</p>
+    </div>
+    <div class="worship-grid">
+      <div class="w-group reveal">
+        <h3>주일</h3>
+        <div class="w-row"><span>주일 1부 예배</span><time>오전 9:00</time></div>
+        <div class="w-row"><span>주일 2부 예배</span><time>오전 10:30</time></div>
+        <div class="w-row"><span>주일 3부 예배<small>청소년 ~ 청년부</small></span><time>오후 1:00</time></div>
+        <div class="w-row"><span>주일 오후예배</span><time>오후 2:00</time></div>
+      </div>
+      <div class="w-group reveal">
+        <h3>주중</h3>
+        <div class="w-row"><span>수요 예배<small>수요일</small></span><time>오후 8:00</time></div>
+        <div class="w-row"><span>새벽기도회<small>월 ~ 금</small></span><time>오전 5:30</time></div>
+      </div>
+      <div class="w-group reveal">
+        <h3>특별</h3>
+        <div class="w-row"><span>세대통합예배<small>매달 넷째 주일</small></span><time>오후 2:00</time></div>
+        <div class="w-row"><span>금요성령집회<small>매달 둘째 주 금요일</small></span><time>오후 9:00</time></div>
+      </div>
     </div>
   </div>
 </section>
@@ -237,30 +402,34 @@
 <!-- 제자 양육 -->
 <section id="disciple">
   <div class="wrap">
-    <div class="eyebrow">Discipleship</div>
-    <h2>제자 양육</h2>
-    <p class="sec-desc">모든 성도를 영적으로 성숙하게 하고, 제자 삼는 사역을 이끌 리더를 세우는 과정입니다.</p>
-    <div class="steps">
-      <div class="step"><h3>새가족반</h3><p>등록 후 4주 동안 섬김이가 1:1로 함께하며 교회에 정착합니다.</p></div>
-      <div class="step"><h3>확신반</h3><p>신앙의 기초를 튼튼히 세우는 과정입니다.</p></div>
-      <div class="step"><h3>성장반</h3><p>말씀 안에서 더 깊이 자라 가는 과정입니다.</p></div>
-      <div class="step"><h3>제자반</h3><p>봄(3–5월), 가을(9–11월)에 소그룹으로 개설됩니다.</p></div>
-      <div class="step"><h3>사역자반</h3><p>제자 삼는 사역을 감당할 리더를 세우는 과정입니다.</p></div>
+    <div class="reveal">
+      <div class="eyebrow">Discipleship</div>
+      <h2>제자 양육</h2>
+      <p class="desc">모든 성도를 영적으로 성숙하게 하고, 제자 삼는 사역을 이끌 리더를 세우는 과정입니다.</p>
+    </div>
+    <div class="path reveal">
+      <div class="stage"><h3>새가족반</h3><p>등록 후 4주 동안 섬김이가 1:1로 함께하며 교회에 정착합니다.</p></div>
+      <div class="stage"><h3>확신반</h3><p>신앙의 기초를 튼튼히 세우는 과정입니다.</p></div>
+      <div class="stage"><h3>성장반</h3><p>말씀 안에서 더 깊이 자라 가는 과정입니다.</p></div>
+      <div class="stage"><h3>제자반</h3><p>봄(3–5월), 가을(9–11월)에 소그룹으로 개설됩니다.</p></div>
+      <div class="stage"><h3>사역자반</h3><p>제자 삼는 사역을 감당할 리더를 세우는 과정입니다.</p></div>
     </div>
   </div>
 </section>
 
 <!-- 다음세대 -->
-<section id="next" class="soft">
+<section id="next" class="cream">
   <div class="wrap">
-    <div class="eyebrow">Next Generation</div>
-    <h2>다음세대</h2>
-    <p class="sec-desc">세대마다 말씀 안에서 예수님을 닮아 가도록 돕습니다.</p>
-    <div class="cards">
-      <div class="card"><div class="icon">🌱</div><h3>영아부</h3><p>“예수님을 닮아가요”를 표어로 자라납니다.</p><ul><li>주일 오후 12:30 · 교육관</li></ul></div>
-      <div class="card"><div class="icon">📖</div><h3>주일학교</h3><p>말씀과 공동체 안에서 신앙의 기초를 배웁니다.</p><ul><li>주일 오전 10:20 · 교육관</li></ul></div>
-      <div class="card"><div class="icon">🔥</div><h3>중고등부</h3><p>예배와 말씀 나눔으로 신앙을 키워 갑니다.</p><ul><li>주일 오후 1:00 · 본당</li></ul></div>
-      <div class="card"><div class="icon">🙌</div><h3>청년부</h3><p>매일 큐티, 성경 1독, 훈련 프로그램을 함께 실천합니다.</p><ul><li>주일 오후 1:00 · 본당</li></ul></div>
+    <div class="reveal">
+      <div class="eyebrow">Next Generation</div>
+      <h2>다음세대</h2>
+      <p class="desc">세대마다 말씀 안에서 예수님을 닮아 가도록 돕습니다.</p>
+    </div>
+    <div class="gen reveal">
+      <div class="gen-card"><svg class="ic"><use href="#i-sprout"/></svg><span class="age">INFANT</span><h3>영아부</h3><p>“예수님을 닮아가요”를 표어로 자라납니다.</p><div class="when">주일 오후 12:30 · 교육관</div></div>
+      <div class="gen-card"><svg class="ic"><use href="#i-book"/></svg><span class="age">KIDS</span><h3>주일학교</h3><p>말씀과 공동체 안에서 신앙의 기초를 배웁니다.</p><div class="when">주일 오전 10:20 · 교육관</div></div>
+      <div class="gen-card"><svg class="ic"><use href="#i-flame"/></svg><span class="age">YOUTH</span><h3>중고등부</h3><p>예배와 말씀 나눔으로 신앙을 키워 갑니다.</p><div class="when">주일 오후 1:00 · 본당</div></div>
+      <div class="gen-card"><svg class="ic"><use href="#i-hands"/></svg><span class="age">YOUNG ADULT</span><h3>청년부</h3><p>매일 큐티, 성경 1독, 훈련 프로그램을 함께 실천합니다.</p><div class="when">주일 오후 1:00 · 본당</div></div>
     </div>
   </div>
 </section>
@@ -268,28 +437,32 @@
 <!-- 선교와 말씀 -->
 <section id="mission">
   <div class="wrap">
-    <div class="eyebrow">Mission & Word</div>
-    <h2>선교와 말씀</h2>
-    <p class="sec-desc">세계를 품고, 말씀으로 살아갑니다.</p>
-    <div class="cards">
-      <div class="card"><div class="icon">🌏</div><h3>국내 · 해외 선교</h3><p>국내 선교 사역과 해외 선교사 후원으로 복음을 전합니다.</p><a class="link" href="http://www.song-rim.org/main/sub_menu/sub_03_mission1.php">자세히 보기 →</a></div>
-      <div class="card"><div class="icon">☀️</div><h3>오늘의 QT</h3><p>매일 말씀을 묵상하는 자료를 제공합니다.</p><a class="link" href="http://www.song-rim.org/main/sub_menu/sub_06_qt_list.php">QT 보기 →</a></div>
-      <div class="card"><div class="icon">📚</div><h3>성경 읽기</h3><p>맥체인, 365일 공동체, 20분 성경 읽기를 함께합니다.</p><a class="link" href="http://www.song-rim.org/main/sub_menu/sub_06_mac_bible.php">성경 읽기 →</a></div>
-      <div class="card"><div class="icon">🎵</div><h3>찬송가 듣기</h3><p>찬송을 들으며 말씀을 묵상할 수 있습니다.</p><a class="link" href="http://www.song-rim.org/libs/main/sub_menu/main_hymn_Listening_Service.php">찬송 듣기 →</a></div>
+    <div class="reveal">
+      <div class="eyebrow">Mission &amp; Word</div>
+      <h2>선교와 말씀</h2>
+      <p class="desc">세계를 품고, 말씀으로 살아갑니다.</p>
+    </div>
+    <div class="list reveal">
+      <a class="item" href="http://www.song-rim.org/main/sub_menu/sub_03_mission1.php"><svg class="ic"><use href="#i-globe"/></svg><div><h3>국내 · 해외 선교</h3><p>국내 선교 사역과 해외 선교사 후원으로 복음을 전합니다.</p></div><svg class="arr"><use href="#i-arrow"/></svg></a>
+      <a class="item" href="http://www.song-rim.org/main/sub_menu/sub_06_qt_list.php"><svg class="ic"><use href="#i-sun"/></svg><div><h3>오늘의 QT</h3><p>매일 말씀을 묵상하는 자료를 제공합니다.</p></div><svg class="arr"><use href="#i-arrow"/></svg></a>
+      <a class="item" href="http://www.song-rim.org/main/sub_menu/sub_06_mac_bible.php"><svg class="ic"><use href="#i-bible"/></svg><div><h3>성경 읽기</h3><p>맥체인, 365일 공동체, 20분 성경 읽기를 함께합니다.</p></div><svg class="arr"><use href="#i-arrow"/></svg></a>
+      <a class="item" href="http://www.song-rim.org/libs/main/sub_menu/main_hymn_Listening_Service.php"><svg class="ic"><use href="#i-music"/></svg><div><h3>찬송가 듣기</h3><p>찬송을 들으며 말씀을 묵상할 수 있습니다.</p></div><svg class="arr"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>
 
-<!-- 역사 -->
-<section class="soft">
+<!-- 연혁 -->
+<section class="dark">
   <div class="wrap">
-    <div class="eyebrow">History</div>
-    <h2>교회 연혁</h2>
-    <div class="timeline">
-      <div class="tl"><b>1992</b><p>구미송림교회 설립</p></div>
-      <div class="tl"><b>2018</b><p>송림에서 문성리로 교회 이전</p></div>
-      <div class="tl"><b>2020</b><p>주일 낮예배를 1부·2부로 나누어 드림</p></div>
-      <div class="tl"><b>2021</b><p>사택 매입, 현장예배와 온라인 예배 병행</p></div>
+    <div class="reveal">
+      <div class="eyebrow">History</div>
+      <h2>교회 연혁</h2>
+    </div>
+    <div class="years reveal">
+      <div class="year"><b>1992</b><p>구미송림교회 설립</p></div>
+      <div class="year"><b>2018</b><p>송림에서 문성리로 교회 이전</p></div>
+      <div class="year"><b>2020</b><p>주일 낮예배를 1부·2부로 나누어 드림</p></div>
+      <div class="year"><b>2021</b><p>사택 매입, 현장예배와 온라인 예배 병행</p></div>
     </div>
   </div>
 </section>
@@ -297,33 +470,56 @@
 <!-- 소식 -->
 <section id="news">
   <div class="wrap">
-    <div class="eyebrow">News</div>
-    <h2>교회 소식</h2>
-    <p class="sec-desc">공지, 주보, 앨범, 설교는 아래에서 확인하실 수 있습니다.</p>
-    <div class="news-wrap">
-      <a class="news-link" href="http://www.song-rim.org/bbs/zboard.php?id=notice">공지사항 <span>→</span></a>
-      <a class="news-link" href="http://www.song-rim.org/calendar/sub_calendar_exec.php">이달의 일정 <span>→</span></a>
-      <a class="news-link" href="http://www.song-rim.org/bbs/zboard.php?id=jubo">주보 <span>→</span></a>
-      <a class="news-link" href="http://www.song-rim.org/bbs/zboard.php?id=album1">교회 앨범 <span>→</span></a>
-      <a class="news-link" href="http://www.song-rim.org/bbs/zboard.php?id=youtube_sermon">설교 영상 <span>→</span></a>
-      <a class="news-link" href="http://www.song-rim.org/bbs/zboard.php?id=freeboard">자유 게시판 <span>→</span></a>
+    <div class="reveal">
+      <div class="eyebrow">News</div>
+      <h2>교회 소식</h2>
+      <p class="desc">공지, 주보, 앨범, 설교는 아래에서 확인하실 수 있습니다.</p>
+    </div>
+    <div class="news reveal">
+      <a href="http://www.song-rim.org/bbs/zboard.php?id=notice"><svg class="ic"><use href="#i-bell"/></svg><span>공지사항<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="http://www.song-rim.org/calendar/sub_calendar_exec.php"><svg class="ic"><use href="#i-cal"/></svg><span>이달의 일정<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="http://www.song-rim.org/bbs/zboard.php?id=jubo"><svg class="ic"><use href="#i-paper"/></svg><span>주보<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="http://www.song-rim.org/bbs/zboard.php?id=album1"><svg class="ic"><use href="#i-photo"/></svg><span>교회 앨범<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="http://www.song-rim.org/bbs/zboard.php?id=youtube_sermon"><svg class="ic"><use href="#i-play"/></svg><span>설교 영상<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="http://www.song-rim.org/bbs/zboard.php?id=freeboard"><svg class="ic"><use href="#i-chat"/></svg><span>자유 게시판<svg><use href="#i-arrow"/></svg></span></a>
     </div>
   </div>
 </section>
 
 <!-- 오시는 길 -->
-<section id="visit" class="soft">
+<section id="visit" class="cream">
   <div class="wrap">
-    <div class="eyebrow">Visit</div>
-    <h2>오시는 길</h2>
+    <div class="reveal">
+      <div class="eyebrow">Visit</div>
+      <h2>오시는 길</h2>
+    </div>
     <div class="visit">
-      <div class="box">
-        <h3>주소</h3>
-        <p>구미시 고아읍 들성로 9길 4-53 (문성리 1272), 우) 39146</p>
-        <h3 style="margin-top:22px">연락처</h3>
-        <p>사무실 054-454-0176</p>
+      <div class="reveal">
+        <dl class="info">
+          <dt>Address</dt>
+          <dd>경북 구미시 고아읍 들성로 9길 4-53<small>(문성리 1272) · 우편번호 39146</small></dd>
+          <dt>Contact</dt>
+          <dd>사무실 <a href="tel:054-454-0176">054-454-0176</a></dd>
+        </dl>
+        <div class="map-btns">
+          <a href="https://map.naver.com/p/search/%EA%B5%AC%EB%AF%B8%EC%8B%9C%20%EA%B3%A0%EC%95%84%EC%9D%8D%20%EB%93%A4%EC%84%B1%EB%A1%9C9%EA%B8%B8%204-53" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>네이버 지도</a>
+          <a href="https://map.kakao.com/link/search/%EA%B5%AC%EB%AF%B8%EC%8B%9C%20%EA%B3%A0%EC%95%84%EC%9D%8D%20%EB%93%A4%EC%84%B1%EB%A1%9C9%EA%B8%B8%204-53" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>카카오맵</a>
+        </div>
       </div>
-      <div class="map-ph">지도 자리<br>(네이버 지도 링크를 넣어 주세요)</div>
+      <a class="map-art reveal" href="https://map.naver.com/p/search/%EA%B5%AC%EB%AF%B8%EC%8B%9C%20%EA%B3%A0%EC%95%84%EC%9D%8D%20%EB%93%A4%EC%84%B1%EB%A1%9C9%EA%B8%B8%204-53" target="_blank" rel="noopener" aria-label="네이버 지도에서 위치 보기">
+        <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="320" fill="#ebe6da"/>
+          <path d="M-20 250C80 230 140 180 210 170s150 10 220-20" stroke="#cfd9d2" stroke-width="26" fill="none"/>
+          <g stroke="#fff" fill="none" stroke-linecap="round">
+            <path d="M-10 120h420" stroke-width="12"/><path d="M150 -10v340" stroke-width="10"/>
+            <path d="M-10 40 400 200" stroke-width="7"/><path d="M290 -10l-40 340" stroke-width="7"/>
+            <path d="M60 330 120 120" stroke-width="5"/><path d="M150 200h260" stroke-width="5"/>
+          </g>
+          <g fill="#dcd5c4"><rect x="170" y="20" width="60" height="44" rx="3"/><rect x="310" y="40" width="70" height="56" rx="3"/><rect x="20" y="150" width="90" height="50" rx="3"/><rect x="300" y="230" width="80" height="60" rx="3"/><rect x="170" y="215" width="60" height="40" rx="3"/></g>
+          <g fill="#c7d3c4"><circle cx="60" cy="60" r="26"/><circle cx="90" cy="80" r="18"/><circle cx="350" cy="140" r="20"/></g>
+        </svg>
+        <div class="pin"><b>구미송림교회</b><i></i></div>
+      </a>
     </div>
   </div>
 </section>
@@ -334,36 +530,58 @@
   <div class="wrap">
     <div class="row">
       <div>
-        <div class="logo">구미<b>송림교회</b></div>
-        <p style="margin-top:10px">대한예수교장로회(합동) 구미노회</p>
+        <div class="logo"><svg><use href="#i-pine"/></svg>구미송림교회</div>
+        <p style="margin-top:12px">대한예수교장로회(합동) 구미노회</p>
       </div>
-      <div>
-        구미시 고아읍 들성로 9길 4-53 (문성리 1272)<br>
-        사무실 054-454-0176
-      </div>
+      <p>경북 구미시 고아읍 들성로 9길 4-53 (문성리 1272)<br>사무실 054-454-0176</p>
     </div>
-    <div class="small">© Songrim Presbyterian Church. All rights reserved.</div>
+    <div class="copy">© Songrim Presbyterian Church. All rights reserved.</div>
   </div>
 </footer>
 
+<nav class="quick" id="quick" aria-label="빠른 메뉴">
+  <a href="#worship"><svg><use href="#i-clock"/></svg>예배시간</a>
+  <a href="tel:054-454-0176"><svg><use href="#i-phone"/></svg>전화하기</a>
+  <a href="#visit"><svg><use href="#i-pin"/></svg>오시는 길</a>
+</nav>
+
 <script>
-  const header = document.getElementById('header');
-  window.addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 10));
-  // 현재 보고 있는 섹션의 메뉴 버튼을 강조하고, 선택된 버튼이 가로 스크롤 영역 안에 보이도록 맞춥니다.
-  const links = [...document.querySelectorAll('.menu a')];
-  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      links.forEach(l => l.classList.remove('active'));
-      const link = map.get(e.target.id);
-      if (!link) return;
-      link.classList.add('active');
-      const box = link.parentElement.parentElement;
-      box.scrollTo({left: link.offsetLeft - box.clientWidth / 2 + link.offsetWidth / 2, behavior: 'smooth'});
-    });
-  }, {rootMargin: '-45% 0px -50% 0px'});
-  document.querySelectorAll('section[id]').forEach(s => io.observe(s));
+  const body = document.body, header = document.getElementById('header'), quick = document.getElementById('quick');
+  const burger = document.getElementById('burger'), drawer = document.getElementById('drawer');
+
+  // 스크롤하면 헤더 배경을 바꾸고, 하단 빠른 메뉴를 보여 줍니다.
+  const onScroll = () => {
+    const y = scrollY, h = innerHeight;
+    header.classList.toggle('solid', y > h * 0.6);
+    quick.classList.toggle('show', y > h * 0.5 && y + h < document.documentElement.scrollHeight - 160);
+  };
+  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+
+  // 모바일 메뉴 열고 닫기
+  const setMenu = open => {
+    body.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    drawer.setAttribute('aria-hidden', !open);
+  };
+  burger.addEventListener('click', () => setMenu(!body.classList.contains('open')));
+  drawer.querySelectorAll('ol a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
+
+  // 화면에 들어올 때 부드럽게 나타나기
+  const reveal = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); }
+  }), {rootMargin: '0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+
+  // 지금 보고 있는 섹션의 메뉴 강조 (PC)
+  const links = new Map([...document.querySelectorAll('.menu a')].map(a => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(l => l.classList.remove('active'));
+    links.get(e.target.id)?.classList.add('active');
+  }), {rootMargin: '-45% 0px -50% 0px'});
+  document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
 </script>
 </body>
 </html>
