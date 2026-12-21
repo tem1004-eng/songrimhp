@@ -33,35 +33,16 @@
   .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
   .logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:-.01em}
   .logo svg{width:26px;height:26px;color:var(--gold)}
-  .menu{display:flex;gap:30px;font-size:15px;font-weight:500}
-  .menu a{position:relative;opacity:.85;transition:opacity .2s}
-  .menu a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s var(--ease)}
-  .menu a:hover,.menu a.active{opacity:1}
-  .menu a:hover::after,.menu a.active::after{transform:scaleX(1)}
-  .burger{display:none;width:44px;height:44px;margin-right:-10px;background:none;border:0;color:inherit;cursor:pointer;place-items:center}
-  .burger span{display:block;width:22px;height:1.5px;background:currentColor;position:relative;transition:background .2s}
-  .burger span::before,.burger span::after{content:"";position:absolute;left:0;width:22px;height:1.5px;background:currentColor;transition:transform .3s var(--ease),top .3s var(--ease)}
-  .burger span::before{top:-7px}.burger span::after{top:7px}
-  body.open .burger span{background:transparent}
-  body.open .burger span::before{top:0;transform:rotate(45deg)}
-  body.open .burger span::after{top:0;transform:rotate(-45deg)}
-
-  /* 모바일 전체 메뉴 */
-  .drawer{position:fixed;inset:0;z-index:55;background:var(--pine);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:90px 32px 40px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
-  body.open .drawer{opacity:1;visibility:visible}
-  body.open{overflow:hidden}
-  body.open header{background:transparent;box-shadow:none;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
-  .drawer ol{list-style:none;counter-reset:d}
-  .drawer li{overflow:hidden}
-  .drawer a{display:flex;align-items:baseline;gap:16px;padding:11px 0;font-family:var(--serif);font-size:26px;font-weight:600;transform:translateY(100%);transition:transform .5s var(--ease)}
-  .drawer a::before{counter-increment:d;content:"0" counter(d);font-family:var(--sans);font-size:12px;letter-spacing:.1em;color:var(--gold)}
-  body.open .drawer a{transform:none}
-  body.open .drawer li:nth-child(2) a{transition-delay:.04s} body.open .drawer li:nth-child(3) a{transition-delay:.08s}
-  body.open .drawer li:nth-child(4) a{transition-delay:.12s} body.open .drawer li:nth-child(5) a{transition-delay:.16s}
-  body.open .drawer li:nth-child(6) a{transition-delay:.2s}  body.open .drawer li:nth-child(7) a{transition-delay:.24s}
-  .drawer .foot{margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6);line-height:1.9}
-  .drawer .foot a{display:inline;padding:0;font:inherit;color:var(--gold2);transform:none}
-  .drawer .foot a::before{content:none}
+  .nav{gap:20px}
+  .logo{flex:none}
+  .menu-scroll{position:relative;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+  .menu-scroll::-webkit-scrollbar{display:none}
+  .menu{display:flex;gap:8px;width:max-content;margin-left:auto;padding:4px 0}
+  .menu a{display:inline-flex;align-items:center;height:38px;padding:0 17px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;scroll-snap-align:start;color:rgba(255,255,255,.9);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);transition:background .25s,color .25s,border-color .25s}
+  .menu a:hover{background:rgba(255,255,255,.2)}
+  header.solid .menu a{color:var(--sub);background:#efebe1;border-color:transparent}
+  header.solid .menu a:hover{color:var(--ink);background:#e6e0d2}
+  .menu a.active,header.solid .menu a.active{color:var(--pine);background:var(--gold);border-color:var(--gold);font-weight:700}
 
   /* ───── 히어로 ───── */
   .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;
@@ -209,8 +190,12 @@
 
   /* ───── 반응형 ───── */
   @media (max-width:960px){
-    .menu{display:none}
-    .burger{display:grid}
+    .nav{gap:12px}
+    .logo{font-size:16.5px;gap:7px}
+    .logo svg{width:22px;height:22px}
+    .menu-scroll{margin-right:-22px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 28px),transparent)}
+    .menu{margin-left:0;padding:4px 24px 4px 8px;gap:5px}
+    .menu a{height:32px;padding:0 12px;font-size:13px}
     section{padding:80px 0}
     .about,.visit{grid-template-columns:1fr;gap:44px}
     .about-art{aspect-ratio:5/4;order:-1}
@@ -243,6 +228,7 @@
   }
   @media (max-width:400px){
     .wrap{padding:0 20px}
+    .menu-scroll{margin-right:-20px}
     .gen-card p{display:none}
   }
   @media (prefers-reduced-motion:reduce){
@@ -281,7 +267,7 @@
 <header id="header">
   <div class="wrap nav">
     <a class="logo" href="#top"><svg><use href="#i-pine"/></svg>구미송림교회</a>
-    <nav aria-label="주요 메뉴">
+    <nav class="menu-scroll" id="menuScroll" aria-label="주요 메뉴">
       <ul class="menu">
         <li><a href="#about">교회소개</a></li>
         <li><a href="#worship">예배안내</a></li>
@@ -292,25 +278,8 @@
         <li><a href="#visit">오시는 길</a></li>
       </ul>
     </nav>
-    <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer"><span></span></button>
   </div>
 </header>
-
-<div class="drawer" id="drawer" aria-hidden="true">
-  <ol>
-    <li><a href="#about">교회소개</a></li>
-    <li><a href="#worship">예배안내</a></li>
-    <li><a href="#disciple">제자양육</a></li>
-    <li><a href="#next">다음세대</a></li>
-    <li><a href="#mission">선교 · 말씀</a></li>
-    <li><a href="#news">교회소식</a></li>
-    <li><a href="#visit">오시는 길</a></li>
-  </ol>
-  <div class="foot">
-    구미시 고아읍 들성로 9길 4-53<br>
-    사무실 <a href="tel:054-454-0176">054-454-0176</a>
-  </div>
-</div>
 
 <main id="top">
 
@@ -546,8 +515,7 @@
 </nav>
 
 <script>
-  const body = document.body, header = document.getElementById('header'), quick = document.getElementById('quick');
-  const burger = document.getElementById('burger'), drawer = document.getElementById('drawer');
+  const header = document.getElementById('header'), quick = document.getElementById('quick');
 
   // 스크롤하면 헤더 배경을 바꾸고, 하단 빠른 메뉴를 보여 줍니다.
   const onScroll = () => {
@@ -557,29 +525,23 @@
   };
   addEventListener('scroll', onScroll, {passive: true}); onScroll();
 
-  // 모바일 메뉴 열고 닫기
-  const setMenu = open => {
-    body.classList.toggle('open', open);
-    burger.setAttribute('aria-expanded', open);
-    burger.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-    drawer.setAttribute('aria-hidden', !open);
-  };
-  burger.addEventListener('click', () => setMenu(!body.classList.contains('open')));
-  drawer.querySelectorAll('ol a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-  addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
-
   // 화면에 들어올 때 부드럽게 나타나기
   const reveal = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); }
   }), {rootMargin: '0px 0px -8% 0px'});
   document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
 
-  // 지금 보고 있는 섹션의 메뉴 강조 (PC)
+  // 지금 보고 있는 섹션의 메뉴 버튼을 강조하고, 스마트폰에서는 그 버튼이 보이도록 메뉴를 옆으로 밀어 줍니다.
+  const box = document.getElementById('menuScroll');
   const links = new Map([...document.querySelectorAll('.menu a')].map(a => [a.hash.slice(1), a]));
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     links.forEach(l => l.classList.remove('active'));
-    links.get(e.target.id)?.classList.add('active');
+    const link = links.get(e.target.id);
+    if (!link) return;
+    link.classList.add('active');
+    if (box.scrollWidth > box.clientWidth)
+      box.scrollTo({left: link.offsetLeft - box.clientWidth / 2 + link.offsetWidth / 2, behavior: 'smooth'});
   }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
 </script>
