@@ -208,7 +208,7 @@
         </div>`;
       } else if (T === 'file') {
         const f = (p.files || [])[0];
-        media = (imgs[0] ? `<a class="doc-view" href="${esc(imgs[0])}" target="_blank" rel="noopener"><img src="${esc(imgs[0])}" alt="${esc(p.title)} 첫 장"></a>`
+        media = (imgs[0] ? imgs.map((s, k) => `<a class="doc-view" href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="${esc(p.title)} ${k + 1}면" loading="lazy"></a>`).join('')
           : `<div class="doc-none"><svg><use href="#i-paper"/></svg>미리보기가 없습니다.<br>아래에서 파일을 받아 보세요.</div>`)
           + (p.files || []).map(f => `<div class="dl"><a href="${esc(f.url)}" target="_blank" rel="noopener"><svg><use href="#i-arrow"/></svg>파일 받기 <small>${esc(f.name)} · ${size(f.size)}</small></a></div>`).join('');
       } else if (imgs.length) {

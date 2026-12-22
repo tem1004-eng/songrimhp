@@ -306,7 +306,7 @@
   const header = $('header');
   const onScroll = () => header.classList.toggle('solid', scrollY > 60);
   addEventListener('scroll', onScroll, {passive: true}); onScroll();
-  const syncLogin = () => { document.body.classList.toggle('is-admin', isAdmin()); if (calReady) drawCal(); if (mounted.notice) setupImport(); };
+  const syncLogin = () => { document.body.classList.toggle('is-admin', isAdmin()); if (calReady) drawCal(); if (mounted.notice) setupImport(); if (mounted.bulletin) setupJuboImport(); };
   document.addEventListener('sr-login', syncLogin);
 
   /* ───── 목차 ───── */
@@ -328,6 +328,7 @@
       mounted[t] = SRBoard.mount($('p-' + t), Object.assign({ board: t, select: params.get('id') }, BOARDS[t]));
     }
     if (t === 'notice') setupImport();
+    if (t === 'bulletin') setupJuboImport();
     if (t === 'calendar' && !calReady) { calReady = true; initCal(); }
     if (t === 'sermon' && !smReady) { smReady = true; initSermons(); }
     document.title = `${$('toc').querySelector('.on').textContent.trim()} | 구미송림교회`;
@@ -364,6 +365,50 @@
           }
           box.innerHTML = `<p><b>${todo.length}개를 공지사항으로 옮겼습니다.</b><small>첫 화면 교회소식 칸에도 최신 3개가 보입니다.</small></p>`;
           mounted.notice.reload();
+          setTimeout(() => { box.hidden = true; }, 6000);
+        } catch (err) { btn.disabled = false; btn.textContent = '다시 시도'; alert(err.message || '옮기지 못했습니다.'); }
+      };
+    } catch (e) { box.hidden = true; }
+  }
+
+  /* ───── 예전 홈페이지 주보(12월)를 주보 게시판으로 옮기기 ─────
+     관리자로 로그인하면 주보 위에 단추가 보이고, 누르면 import/bulletins.json 의 주보를 오래된 것부터 올립니다.
+     주보 앞·뒷면 그림 2장은 미리보기로, 두 장을 묶은 PDF는 '파일 받기'로 올라갑니다. 같은 제목이 있으면 건너뜁니다. */
+  const toDataURL = url => fetch(url).then(r => { if (!r.ok) throw new Error('파일을 찾지 못했습니다: ' + url); return r.blob(); })
+    .then(b => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); }));
+  async function setupJuboImport() {
+    let box = $('juboImport');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'juboImport'; box.className = 'imp'; box.hidden = true;
+      $('p-bulletin').prepend(box);
+    }
+    if (!isAdmin()) { box.hidden = true; return; }
+    try {
+      const [data, cur] = await Promise.all([fetch('import/bulletins.json').then(r => r.json()), SR.getJSON({ action: 'board', board: 'bulletin' })]);
+      const have = new Set((cur.posts || []).map(p => p.title));
+      const todo = data.bulletins.filter(n => !have.has(n.title));
+      if (!todo.length) { box.hidden = true; return; }
+      box.innerHTML = `<p><b>예전 홈페이지의 12월 주보 ${todo.length}개</b>를 주보 게시판으로 옮길 수 있습니다.<small>${todo.map(n => SR.esc(n.title)).join(' · ')}</small></p><button type="button" class="btn">주보로 가져오기</button>`;
+      box.hidden = false;
+      box.querySelector('button').onclick = async e => {
+        const btn = e.currentTarget; btn.disabled = true;
+        try {
+          for (let i = 0; i < todo.length; i++) {
+            const b = todo[i], A = SR.auth(), step = t => { btn.textContent = `${i + 1} / ${todo.length} · ${t}`; };
+            const images = [];
+            for (const pg of b.pages) {
+              step(`주보 ${images.length + 1}면 올리는 중…`);
+              const up = await SR.postJSON({ action: 'upload', board: 'bulletin', kind: 'image', data: await toDataURL(pg), ...A });
+              if (!up.ok) throw new Error(up.error); images.push(up.url);
+            }
+            step('PDF 파일 올리는 중…');
+            const f = await SR.postJSON({ action: 'upload', board: 'bulletin', kind: 'file', fileName: b.pdfName, data: await toDataURL(b.pdf), ...A });
+            if (!f.ok) throw new Error(f.error);
+            const out = await SR.postJSON({ action: 'post', board: 'bulletin', title: b.title, body: b.body, images, files: [f.file], ...A });
+            if (!out.ok) throw new Error(out.error);
+          }
+          box.innerHTML = `<p><b>주보 ${todo.length}개를 옮겼습니다.</b><small>주보마다 앞·뒷면을 볼 수 있고, PDF로 받을 수 있습니다.</small></p>`;
+          mounted.bulletin.reload();
           setTimeout(() => { box.hidden = true; }, 6000);
         } catch (err) { btn.disabled = false; btn.textContent = '다시 시도'; alert(err.message || '옮기지 못했습니다.'); }
       };

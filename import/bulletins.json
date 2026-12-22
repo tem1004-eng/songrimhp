@@ -1,0 +1,34 @@
+{
+ "bulletins": [
+  {
+   "title": "2026년 12월 6일 주보",
+   "body": "[통권 제34권 제49호] 예전 홈페이지에서 옮겨 온 주보입니다.",
+   "pages": [
+    "import/jubo/2026-12-06-1.png",
+    "import/jubo/2026-12-06-2.png"
+   ],
+   "pdf": "import/jubo/2026-12-06.pdf",
+   "pdfName": "구미송림교회 주보 2026-12-06.pdf"
+  },
+  {
+   "title": "2026년 12월 13일 주보",
+   "body": "[통권 제34권 제50호] 예전 홈페이지에서 옮겨 온 주보입니다.",
+   "pages": [
+    "import/jubo/2026-12-13-1.png",
+    "import/jubo/2026-12-13-2.png"
+   ],
+   "pdf": "import/jubo/2026-12-13.pdf",
+   "pdfName": "구미송림교회 주보 2026-12-13.pdf"
+  },
+  {
+   "title": "2026년 12월 20일 주보",
+   "body": "[통권 제34권 제51호] 예전 홈페이지에서 옮겨 온 주보입니다.",
+   "pages": [
+    "import/jubo/2026-12-20-1.png",
+    "import/jubo/2026-12-20-2.png"
+   ],
+   "pdf": "import/jubo/2026-12-20.pdf",
+   "pdfName": "구미송림교회 주보 2026-12-20.pdf"
+  }
+ ]
+}
