@@ -7,6 +7,7 @@
 .login-pill.out{color:inherit;background:transparent;border-color:rgba(255,255,255,.35);font-weight:500}
 header.solid .login-pill.out{border-color:var(--line)}
 .login-state{display:inline-flex;align-items:center;height:38px;padding:0 6px 0 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.login-state small{margin-left:5px;font-size:.86em;font-weight:500;color:var(--gold)}
 .login-state::before{content:"";width:7px;height:7px;margin-right:7px;border-radius:50%;background:#6fcf97}
 #login-gate{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,22,16,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 #login-gate.show{opacity:1;visibility:visible}

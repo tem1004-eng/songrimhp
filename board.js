@@ -10,7 +10,7 @@
   const fmt = t => { const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
   const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
   const me = () => SR.loginGet();
-  const auth = () => { const u = me() || {}; return { password: u.pw || '', name: u.name || '', adminPassword: u.kind === 'adm' ? u.pw : '' }; };
+  const auth = () => SR.auth();
   const readURL = blob => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
 
   /* 사진 줄이기: 큰 사진도 긴 쪽 1600px 정도로 줄여 jpg 로 */
@@ -122,7 +122,7 @@
     const o = Object.assign({ type: 'post', admin: false, eyebrow: 'Board', title: '게시판', writeLabel: '글쓰기',
       empty: '아직 올라온 글이 없습니다.<br>첫 글을 남겨 주세요.', pageSize: 15 }, opt);
     const T = o.type;
-    let posts = [], shown = o.pageSize, sel = o.select || null, pics = [], cover = null, file = null, idx = 0, busy = false;
+    let posts = [], shown = o.pageSize, sel = o.select || null, pics = [], cover = null, file = null, idx = 0, busy = false, editing = null;
 
     const titleHint = T === 'file' ? nextSundayTitle() : '';
     root.innerHTML = `
@@ -133,7 +133,7 @@
       <form class="bd-write">
         <label><input class="field" name="title" maxlength="100" placeholder="제목" value="${esc(titleHint)}" required></label>
         ${T === 'file' ? `
-          <span class="lab">주보 파일 <small>(한글 hwp·hwpx, PDF, 사진)</small></span>
+          <span class="lab f">주보 파일 <small>(한글 hwp·hwpx, PDF, 사진)</small></span>
           <div class="file-pick"><div class="ph bd-cov">미리보기</div><div class="info bd-finfo"><b>아직 고른 파일이 없습니다</b><small>파일을 고르면 첫 장이 미리보기로 만들어집니다.</small></div></div>
           <label class="pic-add"><svg><use href="#i-paper"/></svg>주보 파일 고르기<input type="file" class="bd-file" accept=".hwp,.hwpx,.pdf,.docx,.doc,image/*"></label>
           <label class="pic-add"><svg><use href="#i-photo"/></svg>미리보기 사진 직접 고르기 <small>(첫 장이 안 나올 때)</small><input type="file" class="bd-cfile" accept="image/*"></label>
@@ -182,7 +182,8 @@
     function renderView() {
       const i = posts.findIndex(p => p.id === sel), p = posts[i], u = me();
       if (!p) return;
-      const canDel = SR.configured && u && (u.kind === 'adm' || (u.name && u.name === p.author));
+      // 쓴 분, 관리자 · 중직자 · 이 게시판 담당자는 고치고 지울 수 있습니다 (최종 판단은 서버가 합니다)
+      const canDel = SR.configured && u && (SR.canModerate(o.board) || (u.kind !== 'adm' && u.name && u.name === p.author));
       const imgs = p.images || [];
       let media = '';
       if (T === 'album' && imgs.length) {
@@ -204,12 +205,12 @@
       }
       q('.bd-view').innerHTML = `
         <h3>${esc(p.title)}</h3>
-        <div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${T === 'album' ? ` · 사진 ${imgs.length}장` : ''}</div>
+        <div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${p.updatedAt ? ' (고침)' : ''}${T === 'album' ? ` · 사진 ${imgs.length}장` : ''}</div>
         ${media}
         ${p.body ? `<p>${esc(p.body)}</p>` : ''}
         <div class="nav-row">
           <button type="button" data-go="${i - 1}" ${i > 0 ? '' : 'disabled'}>← 최근 글</button>
-          ${canDel ? `<button type="button" class="del">삭제</button>` : ''}
+          ${canDel ? `<span class="mod"><button type="button" class="edit">수정</button><button type="button" class="del">삭제</button></span>` : ''}
           <button type="button" data-go="${i + 1}" ${i < posts.length - 1 ? '' : 'disabled'}>지난 글 →</button>
         </div>`;
       const strip = q('.alb-strip .on');
@@ -230,6 +231,14 @@
       if (e.target.closest('.prev')) return showPic(idx - 1);
       if (e.target.closest('.next')) return showPic(idx + 1);
       const k = e.target.closest('[data-k]'); if (k) return showPic(+k.dataset.k);
+      if (e.target.closest('.edit')) {
+        const p = posts.find(x => x.id === sel); if (!p) return;
+        reset(); editing = p.id;
+        wf.classList.add('show', 'editing'); wf.title.value = p.title; if (wf.body) wf.body.value = p.body || '';
+        wf.querySelector('[type="submit"]').textContent = '고친 내용 저장';
+        wf.scrollIntoView({ behavior: 'smooth', block: 'center' }); wf.title.focus({ preventScroll: true });
+        return;
+      }
       if (!e.target.closest('.del') || !confirm('이 글을 삭제할까요?')) return;
       try {
         const out = await SR.postJSON({ action: 'delete', board: o.board, id: sel, ...auth() });
@@ -244,7 +253,7 @@
     root.addEventListener('keydown', e => { if (T === 'album' && e.target.closest('.alb')) { if (e.key === 'ArrowLeft') showPic(idx - 1); if (e.key === 'ArrowRight') showPic(idx + 1); } });
 
     /* 글쓰기 */
-    const reset = () => { wf.reset(); if (titleHint) wf.title.value = nextSundayTitle(); pics = []; cover = null; file = null; drawPics(); drawFile(); msg.textContent = ''; bar.hidden = true; };
+    const reset = () => { editing = null; wf.classList.remove('editing'); wf.querySelector('[type="submit"]').textContent = '올리기'; wf.reset(); if (titleHint) wf.title.value = nextSundayTitle(); pics = []; cover = null; file = null; drawPics(); drawFile(); msg.textContent = ''; bar.hidden = true; };
     function drawPics() {
       const box = q('.bd-pics'); if (!box) return;
       const show = T === 'album' ? pics.slice(0, 23) : pics;
@@ -262,6 +271,7 @@
       if (!SR.configured) { alert('게시판은 준비 중입니다.'); return; }
       if (!me()) { SR.openLogin(); return; }
       if (!canWrite()) { alert('이 게시판은 관리자만 글을 쓸 수 있습니다.'); return; }
+      if (editing) reset();
       wf.classList.add('show'); wf.title.focus();
     });
     q('.bd-cancel').addEventListener('click', () => { if (!busy) { reset(); wf.classList.remove('show'); } });
@@ -295,6 +305,18 @@
       if (busy) return;
       if (!me()) { SR.openLogin(); return; }
       const btn = wf.querySelector('[type="submit"]'), A = auth();
+      if (editing) {   // 글 고치기: 제목과 내용만
+        busy = true; btn.disabled = true; msg.className = 'msg ok'; msg.textContent = '저장하는 중…';
+        try {
+          const out = await SR.postJSON({ action: 'edit', board: o.board, id: editing, title: wf.title.value.trim(), body: (wf.body?.value || '').trim(), ...A });
+          if (!out.ok) throw new Error(out.error);
+          const p = posts.find(x => x.id === editing);
+          if (p) Object.assign(p, { title: out.title, body: out.body, updatedAt: out.updatedAt });
+          sel = editing; reset(); wf.classList.remove('show'); render(); o.onPosts && o.onPosts(posts);
+        } catch (err) { msg.className = 'msg'; msg.textContent = err.message || '저장하지 못했습니다.'; }
+        finally { busy = false; btn.disabled = false; }
+        return;
+      }
       if (T === 'file' && !file) { msg.className = 'msg'; msg.textContent = '주보 파일을 골라 주세요.'; return; }
       if (T === 'album' && !pics.length) { msg.className = 'msg'; msg.textContent = '사진을 골라 주세요.'; return; }
       busy = true; btn.disabled = true; msg.className = 'msg ok';

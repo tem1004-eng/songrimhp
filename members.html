@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>회원 관리 | 구미송림교회</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10291f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="auth.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  .wrap{max-width:1080px}
+  .n-hero{padding:120px 0 40px;color:#fff;background:radial-gradient(120% 140% at 85% 0%,#4a6d3f 0%,#1b4234 45%,#10291f 100%)}
+  .n-hero .kicker{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--gold2);text-transform:uppercase}
+  .n-hero .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
+  .n-hero h1{margin-top:12px;font-family:var(--serif);font-weight:600;font-size:clamp(32px,8vw,48px);letter-spacing:-.03em}
+  .n-hero p{margin-top:8px;color:rgba(255,255,255,.72);font-size:15px}
+  main{padding:40px 0 90px}
+
+  /* 회원 구분 안내 */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tier{padding:16px 18px;border-radius:8px;background:#fff;border:1px solid var(--line)}
+  .tier b{display:flex;align-items:center;gap:8px;font-size:15.5px}
+  .tier b i{display:inline-block;width:9px;height:9px;border-radius:50%}
+  .tier p{margin-top:4px;font-size:13.5px;color:var(--sub);line-height:1.6}
+  .tier .n{margin-left:auto;font-size:13px;font-weight:500;color:var(--sub)}
+
+  /* 회원 목록 */
+  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:34px}
+  .filters{display:flex;flex-wrap:wrap;gap:6px}
+  .filters button{height:38px;padding:0 15px;border:0;border-radius:999px;background:#efebe1;font-size:14px;font-weight:500;color:var(--sub);cursor:pointer}
+  .filters button.on{background:var(--pine);color:#fff}
+  .search{width:min(260px,100%);margin:0}
+  .members{display:grid;gap:10px;margin-top:16px}
+  .mem{display:grid;grid-template-columns:minmax(150px,1fr) auto;gap:10px 18px;align-items:center;padding:16px 18px;border-radius:8px;background:#fff;border:1px solid var(--line)}
+  .mem.dirty{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.14)}
+  .mem .who b{font-size:16.5px}
+  .mem .who .tag{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
+  .mem .who small{display:block;margin-top:2px;font-size:12.5px;color:var(--sub)}
+  .mem .set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+  .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--cream)}
+  .seg button{height:34px;padding:0 14px;border:0;border-radius:999px;background:none;font-size:14px;color:var(--sub);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .pos{width:110px;height:38px;margin:0;padding:0 12px;font-size:14px}
+  .bds{grid-column:1/-1;display:none;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px dashed var(--line)}
+  .mem.mgr .bds{display:flex}
+  .bds span{align-self:center;margin-right:4px;font-size:13px;color:var(--sub)}
+  .bds label{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;cursor:pointer}
+  .bds label:has(input:checked){background:var(--pine);border-color:var(--pine);color:#fff}
+  .bds input{accent-color:var(--gold)}
+  .save{height:38px;padding:0 16px;font-size:14px}
+  .save[hidden]{display:none}
+  .mem .msg{grid-column:1/-1;min-height:0;margin:0;text-align:right}
+  .gate{margin-top:10px;padding:48px 24px;border-radius:8px;background:#fff;border:1px dashed var(--line);text-align:center;color:var(--sub)}
+  .gate .btn{margin-top:16px}
+  @media (max-width:860px){
+    .tiers{grid-template-columns:1fr 1fr}
+    .mem{grid-template-columns:1fr}
+    .mem .set{justify-content:flex-start}
+  }
+  @media (max-width:480px){ .tiers{grid-template-columns:1fr} .search{width:100%} }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pine" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M16 3 9 12h4l-6 8h5l-6 7h20l-6-7h5l-6-8h4z"/><path d="M16 27v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 11c-3-2-8-3-13-2v21c5-1 10 0 13 2 3-2 8-3 13-2V9c-5-1-10 0-13 2z"/><path d="M20 11v21"/></symbol>
+    <symbol id="i-hands" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="11" r="4"/><circle cx="27" cy="11" r="4"/><path d="M5 33v-5a8 8 0 0 1 16 0"/><path d="M19 28a8 8 0 0 1 16 0v5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M7 19V12a7 7 0 0 1 14 0v7l2 2H5z"/><path d="M11.5 24a2.5 2.5 0 0 0 5 0"/></symbol>
+  </defs>
+</svg>
+
+<header id="header">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><svg><use href="#i-pine"/></svg>구미송림교회</a>
+    <nav class="menu-scroll" aria-label="주요 메뉴">
+      <ul class="menu">
+        <li><a href="index.html#about">교회소개</a></li>
+        <li><a href="index.html#worship">예배안내</a></li>
+        <li><a href="index.html#disciple">제자양육</a></li>
+        <li><a href="index.html#next">다음세대</a></li>
+        <li><a href="index.html#mission">선교·말씀</a></li>
+        <li><a href="news.html">교회소식</a></li>
+        <li><a href="index.html#visit">오시는 길</a></li>
+        <li class="login-li" id="loginSlot" hidden></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="n-hero">
+  <div class="wrap">
+    <div class="kicker">Members</div>
+    <h1>회원 관리</h1>
+    <p>관리자만 볼 수 있습니다. 성도님마다 회원 구분을 정해 주세요.</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tiers" id="tiers"></div>
+  <div id="area"></div>
+</main>
+
+<script src="auth.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = SR.esc;
+  const header = $('header');
+  const onScroll = () => header.classList.toggle('solid', scrollY > 60);
+  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+
+  // 회원 구분 (서버 Code.gs 와 같아야 합니다)
+  const TIERS = [
+    { k: 'admin1',  name: '1관리자',  col: '#10291f', desc: 'admin · 모든 글 고치기·지우기, 공지·주보·일정, 회원 관리' },
+    { k: 'admin2',  name: '2관리자',  col: '#2c5e4b', desc: '박상길목사 · 1관리자와 같은 권한' },
+    { k: 'elder',   name: '중직자',   col: '#a07a35', desc: '사모 · 장로 · 다른 분이 올린 글도 고치고 지울 수 있음' },
+    { k: 'manager', name: '담당자',   col: '#3f6fa3', desc: '각 기관·부서 회장·총무·서기 · 맡은 게시판의 글을 고치고 지울 수 있음' },
+    { k: 'member',  name: '성도',     col: '#6b7570', desc: '로그인한 모든 분 · 글쓰기, 자기 글 고치기·지우기' },
+    { k: 'guest',   name: '방문자',   col: '#b9b6ad', desc: '로그인하지 않은 분 · 읽기만' }
+  ];
+  const ROLE = { member: '성도', elder: '중직자', manager: '담당자' };
+  const COL = { member: '#6b7570', elder: '#a07a35', manager: '#3f6fa3' };
+  const POS = { elder: ['사모', '장로'], manager: ['회장', '총무', '서기'] };
+  // 담당자가 맡을 수 있는 게시판 (공지사항·주보는 관리자만 쓰는 게시판이라 빠져 있습니다)
+  const BOARD_NAMES = { infant: '영아부', kids: '주일학교', youth: '중고등부', young: '청년부', album: '교회 앨범', free: '자유 게시판' };
+
+  let members = [], filter = 'all', query = '';
+  const counts = () => { const c = { member: 0, elder: 0, manager: 0 }; members.forEach(m => c[m.role]++); return c; };
+  function drawTiers() {
+    const c = counts();
+    $('tiers').innerHTML = TIERS.map(t => `<div class="tier"><b><i style="background:${t.col}"></i>${t.name}${c[t.k] != null && members.length ? `<span class="n">${c[t.k]}명</span>` : ''}</b><p>${esc(t.desc)}</p></div>`).join('');
+  }
+  drawTiers();
+
+  const isAdmin = () => SR.configured && SR.role() === 'admin';
+  const date = t => { if (!t) return '-'; const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+
+  async function load() {
+    if (!SR.configured) { $('area').innerHTML = '<div class="gate">로그인 기능이 아직 연결되지 않았습니다.</div>'; return; }
+    if (!isAdmin()) {
+      $('area').innerHTML = '<div class="gate">관리자로 로그인해야 회원 목록을 볼 수 있습니다.<br><button type="button" class="btn" id="goLogin">로그인</button></div>';
+      $('goLogin').onclick = SR.openLogin; return;
+    }
+    $('area').innerHTML = '<div class="gate">회원 목록을 불러오는 중…</div>';
+    try {
+      const out = await SR.postJSON({ action: 'members', ...SR.auth() });
+      if (!out.ok) throw new Error(out.error);
+      members = (out.members || []).sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0));
+    } catch (e) { $('area').innerHTML = `<div class="gate">${esc(e.message || '불러오지 못했습니다.')}</div>`; return; }
+    $('area').innerHTML = `
+      <div class="tools">
+        <div class="filters" id="filters">
+          <button type="button" data-f="all" class="on">전체</button>
+          <button type="button" data-f="elder">중직자</button>
+          <button type="button" data-f="manager">담당자</button>
+          <button type="button" data-f="member">성도</button>
+        </div>
+        <input class="field search" id="q" placeholder="이름 찾기" aria-label="이름 찾기">
+      </div>
+      <div class="members" id="list"></div>`;
+    $('filters').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+    $('q').oninput = e => { query = e.target.value.trim(); draw(); };
+    drawTiers(); draw();
+  }
+
+  function card(m) {
+    const posList = POS[m.role] || [];
+    return `<div class="mem${m.role === 'manager' ? ' mgr' : ''}" data-id="${m.id}">
+      <div class="who"><b>${esc(m.name)}</b><span class="tag" style="background:${COL[m.role]}1f;color:${COL[m.role]}">${ROLE[m.role]}${m.position ? ' · ' + esc(m.position) : ''}</span>
+        <small>가입 ${date(m.createdAt)} · 최근 로그인 ${date(m.lastLogin)} · ${m.loginCount}회</small></div>
+      <div class="set">
+        <div class="seg" role="group" aria-label="회원 구분">${Object.entries(ROLE).map(([k, v]) => `<button type="button" data-r="${k}" class="${k === m.role ? 'on' : ''}" aria-pressed="${k === m.role}">${v}</button>`).join('')}</div>
+        <input class="field pos" list="pos-${m.role}" value="${esc(m.position || '')}" placeholder="${m.role === 'elder' ? '사모·장로' : m.role === 'manager' ? '회장·총무·서기' : '직분 (선택)'}" ${m.role === 'member' ? 'hidden' : ''} aria-label="직분">
+        <button type="button" class="btn save" hidden>저장</button>
+      </div>
+      <div class="bds"><span>맡은 게시판</span>${Object.entries(BOARD_NAMES).map(([k, v]) => `<label><input type="checkbox" value="${k}" ${(m.boards || []).includes(k) ? 'checked' : ''}>${v}</label>`).join('')}</div>
+      <div class="msg" role="status"></div>
+    </div>`;
+  }
+  function draw() {
+    const list = members.filter(m => (filter === 'all' || m.role === filter) && (!query || m.name.includes(query)));
+    $('list').innerHTML = list.length ? list.map(card).join('') + `<datalist id="pos-elder">${POS.elder.map(p => `<option value="${p}">`).join('')}</datalist><datalist id="pos-manager">${POS.manager.map(p => `<option value="${p}">`).join('')}</datalist>`
+      : '<div class="gate">해당하는 회원이 없습니다.</div>';
+  }
+
+  // 바꾼 내용 읽기
+  const pending = el => {
+    const role = el.querySelector('.seg .on').dataset.r;
+    return { role, position: role === 'member' ? '' : el.querySelector('.pos').value.trim(), boards: role === 'manager' ? [...el.querySelectorAll('.bds input:checked')].map(x => x.value) : [] };
+  };
+  const markDirty = el => {
+    const m = members.find(x => x.id === +el.dataset.id), p = pending(el);
+    const dirty = p.role !== m.role || p.position !== (m.position || '') || JSON.stringify(p.boards) !== JSON.stringify(m.role === 'manager' ? (m.boards || []) : []);
+    el.classList.toggle('dirty', dirty); el.querySelector('.save').hidden = !dirty;
+  };
+  $('area').addEventListener('click', async e => {
+    const el = e.target.closest('.mem'); if (!el) return;
+    const r = e.target.closest('[data-r]');
+    if (r) {
+      el.querySelectorAll('.seg button').forEach(b => { b.classList.toggle('on', b === r); b.setAttribute('aria-pressed', b === r); });
+      el.classList.toggle('mgr', r.dataset.r === 'manager');
+      const pos = el.querySelector('.pos');
+      pos.hidden = r.dataset.r === 'member'; pos.setAttribute('list', 'pos-' + r.dataset.r);
+      pos.placeholder = r.dataset.r === 'elder' ? '사모·장로' : '회장·총무·서기';
+      if (!POS[r.dataset.r]?.includes(pos.value)) pos.value = '';
+      return markDirty(el);
+    }
+    if (e.target.closest('.save')) {
+      const m = members.find(x => x.id === +el.dataset.id), p = pending(el), msg = el.querySelector('.msg');
+      if (p.role === 'manager' && !p.boards.length) { msg.className = 'msg'; msg.textContent = '담당자는 맡은 게시판을 하나 이상 골라 주세요.'; return; }
+      msg.className = 'msg ok'; msg.textContent = '저장하는 중…';
+      try {
+        const out = await SR.postJSON({ action: 'setrole', id: m.id, memberName: m.name, ...p, ...SR.auth() });
+        if (!out.ok) throw new Error(out.error);
+        Object.assign(m, out.member);
+        el.outerHTML = card(m); drawTiers();
+        const nel = document.querySelector(`.mem[data-id="${m.id}"] .msg`); if (nel) { nel.className = 'msg ok'; nel.textContent = `${m.name}님을 ${ROLE[m.role]}(으)로 저장했습니다.`; }
+      } catch (err) { msg.className = 'msg'; msg.textContent = err.message || '저장하지 못했습니다.'; }
+    }
+  });
+  $('area').addEventListener('input', e => { const el = e.target.closest('.mem'); if (el && !e.target.matches('#q')) markDirty(el); });
+  $('area').addEventListener('change', e => { const el = e.target.closest('.mem'); if (el) markDirty(el); });
+  document.addEventListener('sr-login', load);
+  load();
+</script>
+</body>
+</html>

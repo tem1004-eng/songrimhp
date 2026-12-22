@@ -3,6 +3,12 @@
  *
  * 이 파일 하나로 홈페이지의 아래 기능이 모두 움직입니다.
  *  - 로그인: 휴대폰 뒷자리 4자리 + 처음 한 번 이름 등록 / 관리자 비밀번호
+ *  - 회원 구분: 1관리자 · 2관리자 · 중직자(사모·장로) · 담당자(기관·부서 회장·총무·서기) · 성도 · 방문자
+ *      관리자·중직자 : 모든 게시판의 글을 고치고 지울 수 있음
+ *      담당자       : 맡은 게시판의 글을 고치고 지울 수 있음 (부서 소개도 고칠 수 있음)
+ *      성도         : 로그인한 모든 분. 글을 쓰고, 자기 글을 고치고 지울 수 있음
+ *      방문자       : 로그인하지 않은 분. 읽기만
+ *    중직자·담당자는 관리자가 홈페이지의 '회원 관리' 화면에서 정합니다.
  *  - 게시판: 다음세대 4개 부서, 공지사항, 주보, 교회 앨범, 자유 게시판
  *  - 이달의 일정(목회 달력)
  *  - 부서 소개(목적·올해의 특징·담당)
@@ -41,8 +47,9 @@ const BOARDS = {
 };
 const MAX_IMAGES = { album: 200 };   // 그 밖의 게시판은 4장 (+ 주보 표지 1장)
 
-const MEMBERS = 'members', MEMBER_HEAD = ['key', 'name', 'createdAt', 'lastLogin', 'loginCount'];
-const POSTS = 'posts', POST_HEAD = ['id', 'board', 'title', 'body', 'author', 'authorKey', 'images', 'createdAt', 'files'];
+const MEMBERS = 'members', MEMBER_HEAD = ['key', 'name', 'createdAt', 'lastLogin', 'loginCount', 'role', 'position', 'boards'];
+const ROLES = { member: '성도', elder: '중직자', manager: '담당자' };
+const POSTS = 'posts', POST_HEAD = ['id', 'board', 'title', 'body', 'author', 'authorKey', 'images', 'createdAt', 'files', 'updatedAt'];
 const INFO = 'deptinfo', INFO_HEAD = ['dept', 'purpose', 'features', 'staff', 'updatedAt'];
 const EVENTS = 'events', EVENT_HEAD = ['id', 'start', 'end', 'time', 'title', 'place', 'cat', 'memo', 'createdAt'];
 const TZ = 'Asia/Seoul';
@@ -118,6 +125,10 @@ function doPost(e) {
       case 'upload': return json_(upload_(d));
       case 'post': return json_(createPost_(d));
       case 'delete': return json_(deletePost_(d));
+      case 'edit': return json_(editPost_(d));
+      case 'me': return json_(me_(d));
+      case 'members': return json_(listMembers_(d));
+      case 'setrole': return json_(setRole_(d));
       case 'setinfo': return json_(setInfo_(d));
       case 'setevent': return json_(setEvent_(d));
       case 'delevent': return json_(delEvent_(d));
@@ -133,7 +144,8 @@ function doPost(e) {
 function check_(d) {
   if (tooMany_('adm')) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
   const name = adminName_(d.adminPassword);
-  return { ok: true, admin: !!name, name: name || '' };
+  const rank = name ? safeJSON_(props_().ADMINS).findIndex(x => x.name === name) + 1 : 0;
+  return { ok: true, admin: !!name, name: name || '', rank: rank };
 }
 
 /**
@@ -158,11 +170,11 @@ function login_(d) {
     for (let i = 0; i < rows.length; i++) {
       if (rows[i][0] === key && norm_(rows[i][1]) === norm_(name)) {
         sh.getRange(i + 2, 4, 1, 2).setValues([[now, Number(rows[i][4] || 0) + 1]]);
-        return { ok: true, name: rows[i][1] };
+        return Object.assign({ ok: true, name: rows[i][1] }, roleOf_(rows[i]));
       }
     }
-    sh.appendRow([key, name, now, now, 1]);
-    return { ok: true, name: name };
+    sh.appendRow([key, name, now, now, 1, 'member', '', '[]']);
+    return { ok: true, name: name, role: 'member', position: '', boards: [] };
   });
 }
 
@@ -173,8 +185,45 @@ function whoIs_(d) {
   const pw = String(d.password || '').trim(), name = String(d.name || '').trim();
   if (pw.length < 4 || !name) return null;
   const key = hash_(pw);
-  const hit = rows_(tab_(MEMBERS), 2).find(r => r[0] === key && norm_(r[1]) === norm_(name));
-  return hit ? { admin: false, name: hit[1], key: key + ':' + norm_(hit[1]) } : null;
+  const hit = rows_(tab_(MEMBERS), MEMBER_HEAD.length).find(r => r[0] === key && norm_(r[1]) === norm_(name));
+  return hit ? Object.assign({ admin: false, name: hit[1], key: key + ':' + norm_(hit[1]) }, roleOf_(hit)) : null;
+}
+function roleOf_(r) {
+  const role = ROLES[r[5]] ? String(r[5]) : 'member';
+  return { role: role, position: String(r[6] || ''), boards: role === 'manager' ? safeJSON_(r[7]) : [] };
+}
+/* 다른 분의 글을 고치고 지울 수 있는지: 관리자 · 중직자 · 그 게시판의 담당자 */
+function canModerate_(who, board) {
+  return !!who && (who.admin || who.role === 'elder' || (who.role === 'manager' && who.boards.indexOf(board) >= 0));
+}
+/* 지금 로그인한 분의 등급 다시 확인 */
+function me_(d) {
+  const who = whoIs_(d);
+  if (!who) return { ok: false, error: '다시 로그인해 주세요.' };
+  return { ok: true, name: who.name, role: who.admin ? 'admin' : who.role, position: who.position || '', boards: who.boards || [] };
+}
+
+/* ───────── 회원 관리 (관리자만) ───────── */
+function listMembers_(d) {
+  if (!isAdmin_(d.adminPassword)) return { ok: false, error: '관리자만 볼 수 있습니다.' };
+  const t = v => v instanceof Date ? v.getTime() : (v ? new Date(v).getTime() : 0);
+  const members = rows_(tab_(MEMBERS), MEMBER_HEAD.length).map((r, i) => Object.assign({
+    id: i + 2, name: r[1], createdAt: t(r[2]), lastLogin: t(r[3]), loginCount: Number(r[4] || 0)
+  }, roleOf_(r), { boards: safeJSON_(r[7]) }));
+  return { ok: true, members: members, boards: Object.keys(BOARDS) };
+}
+function setRole_(d) {
+  if (!isAdmin_(d.adminPassword)) return { ok: false, error: '관리자만 바꿀 수 있습니다.' };
+  if (!ROLES[d.role]) return { ok: false, error: '없는 회원 구분입니다.' };
+  const sh = tab_(MEMBERS), r = Number(d.id);
+  return locked_(() => {
+    if (!(r >= 2 && r <= sh.getLastRow())) return { ok: false, error: '회원을 찾지 못했습니다.' };
+    const row = sh.getRange(r, 1, 1, MEMBER_HEAD.length).getValues()[0];
+    if (norm_(row[1]) !== norm_(d.memberName)) return { ok: false, error: '회원 목록이 바뀌었습니다. 새로 고침 해 주세요.' };
+    const boards = d.role === 'manager' ? (Array.isArray(d.boards) ? d.boards : []).filter(b => BOARDS[b]) : [];
+    sh.getRange(r, 6, 1, 3).setValues([[d.role, clip_(d.position, 20), JSON.stringify(boards)]]);
+    return { ok: true, member: { id: r, name: row[1], role: d.role, position: clip_(d.position, 20), boards: boards } };
+  });
 }
 
 function isAdmin_(pw) { return !!adminName_(pw); }
@@ -213,7 +262,8 @@ function listPosts_(board) {
   if (!BOARDS[board]) return { ok: false, error: '없는 게시판입니다.' };
   const posts = rows_(tab_(POSTS), POST_HEAD.length).filter(r => r[1] === board).map(r => ({
     id: String(r[0]), title: r[2], body: r[3], author: r[4],
-    images: safeJSON_(r[6]), files: safeJSON_(r[8]), createdAt: new Date(r[7]).getTime()
+    images: safeJSON_(r[6]), files: safeJSON_(r[8]), createdAt: new Date(r[7]).getTime(),
+    updatedAt: r[9] ? new Date(r[9]).getTime() : 0
   })).sort((a, b) => b.createdAt - a.createdAt);
   return { ok: true, posts: posts };
 }
@@ -243,12 +293,33 @@ function deletePost_(d) {
     const rows = rows_(sh, POST_HEAD.length);
     for (let i = 0; i < rows.length; i++) {
       if (String(rows[i][0]) !== String(d.id) || rows[i][1] !== d.board) continue;
-      if (!who.admin && rows[i][5] !== who.key) return { ok: false, error: '쓴 분이나 관리자만 지울 수 있습니다.' };
+      if (rows[i][5] !== who.key && !canModerate_(who, d.board)) return { ok: false, error: '쓴 분이나 관리자·중직자·담당자만 지울 수 있습니다.' };
       const ids = safeJSON_(rows[i][6]).map(u => (/id=([\w-]+)/.exec(u) || [])[1])
         .concat(safeJSON_(rows[i][8]).map(f => f.id));
       ids.filter(Boolean).forEach(id => { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} });
       sh.deleteRow(i + 2);
       return { ok: true };
+    }
+    return { ok: false, error: '글을 찾지 못했습니다.' };
+  });
+}
+
+/* 글 고치기: 제목과 내용 (쓴 분 · 관리자 · 중직자 · 그 게시판 담당자) */
+function editPost_(d) {
+  const who = whoIs_(d);
+  if (!who) return { ok: false, error: '다시 로그인해 주세요.' };
+  const title = clip_(d.title, 100).trim(), body = clip_(d.body, 10000).trim();
+  if (!title) return { ok: false, error: '제목을 써 주세요.' };
+  const sh = tab_(POSTS);
+  return locked_(() => {
+    const rows = rows_(sh, POST_HEAD.length);
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) !== String(d.id) || rows[i][1] !== d.board) continue;
+      if (rows[i][5] !== who.key && !canModerate_(who, d.board)) return { ok: false, error: '쓴 분이나 관리자·중직자·담당자만 고칠 수 있습니다.' };
+      const now = new Date();
+      sh.getRange(i + 2, 3, 1, 2).setValues([[title, body]]);
+      sh.getRange(i + 2, 10).setValue(now);
+      return { ok: true, title: title, body: body, updatedAt: now.getTime() };
     }
     return { ok: false, error: '글을 찾지 못했습니다.' };
   });
@@ -264,7 +335,8 @@ function getInfo_(dept) {
 
 function setInfo_(d) {
   if (!BOARDS[d.dept]) return { ok: false, error: '없는 부서입니다.' };
-  if (!isAdmin_(d.adminPassword)) return { ok: false, error: '관리자만 고칠 수 있습니다.' };
+  const who = whoIs_(d);
+  if (!(who && (who.admin || (who.role === 'manager' && who.boards.indexOf(d.dept) >= 0)))) return { ok: false, error: '관리자나 이 부서 담당자만 고칠 수 있습니다.' };
   const sh = tab_(INFO), row = findRow_(sh, INFO_HEAD.length, d.dept);
   const cur = row ? { purpose: row.v[1], features: safeJSON_(row.v[2]), staff: row.v[3] } : { purpose: '', features: [], staff: '' };
   if (d.purpose != null) cur.purpose = clip_(d.purpose, 2000);

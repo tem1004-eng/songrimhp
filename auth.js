@@ -47,9 +47,20 @@
     slot.hidden = !configured;
     if (!configured) return;
     slot.innerHTML = cur
-      ? `<span class="login-state">${cur.kind === 'adm' ? esc(cur.name || '관리자') + ' (관리자)' : esc(cur.name || '일반') + '님'}</span><button type="button" class="login-pill out" data-login="out">로그아웃</button>`
+      ? `<span class="login-state">${cur.kind === 'adm' ? esc(cur.name || '관리자') + ` <small>${cur.rank ? cur.rank : ''}관리자</small>` : esc(cur.name || '일반') + '님' + (roleTag(cur) ? ` <small>${esc(roleTag(cur))}</small>` : '')}</span>`
+        + (cur.kind === 'adm' ? `<button type="button" class="login-pill" data-login="members">회원 관리</button>` : '')
+        + `<button type="button" class="login-pill out" data-login="out">로그아웃</button>`
       : `<button type="button" class="login-pill" data-login="open">로그인</button>`;
   }
+  // 회원 구분: admin(관리자) · elder(중직자) · manager(담당자) · member(성도) · 로그인 안 함(방문자)
+  const ROLE_NAMES = { admin: '관리자', elder: '중직자', manager: '담당자', member: '성도' };
+  const role = (u = loginGet()) => !u ? null : u.kind === 'adm' ? 'admin' : (ROLE_NAMES[u.role] ? u.role : 'member');
+  const roleTag = u => { const r = role(u); return r === 'elder' || r === 'manager' ? (u.position || ROLE_NAMES[r]) : ''; };
+  // 다른 분의 글을 고치고 지울 수 있는지 (관리자 · 중직자 · 그 게시판 담당자)
+  const canModerate = board => { const u = loginGet(), r = role(u); return r === 'admin' || r === 'elder' || (r === 'manager' && (u.boards || []).includes(board)); };
+  // 서버에 보낼 로그인 정보
+  const auth = () => { const u = loginGet() || {}; return { password: u.pw || '', name: u.name || '', adminPassword: u.kind === 'adm' ? u.pw : '' }; };
+
   function renderGate() {
     if (loginPending) {
       lgBody.innerHTML = `
@@ -92,7 +103,7 @@
       if (loginKind === 'adm') {
         const out = await postJSON({action: 'check', adminPassword: pw});
         if (!(out.ok && out.admin)) { err.className = 'lg-err'; err.textContent = '관리자 비밀번호가 맞지 않습니다.'; return; }
-        loginSet({kind: 'adm', pw, name: out.name || '관리자'}, false);
+        loginSet({kind: 'adm', pw, name: out.name || '관리자', rank: out.rank || 0}, false);
         return finish();
       }
       const out = await postJSON({action: 'login', password: pw});
@@ -101,7 +112,7 @@
       const dev = readLS(localStorage, DEVICE_KEY);
       if (out.status === 'exists' && dev && dev.k === hashStr(pw) && dev.name) {
         loginSet({kind: 'gen', pw, name: dev.name}, true);
-        return finish();
+        finish(); return refreshRole();
       }
       loginPending = {pw, status: out.status};
       renderGate();
@@ -117,7 +128,7 @@
       const out = await postJSON({action: 'login', password: loginPending.pw, name});
       if (!out.ok) { err.className = 'lg-err'; err.textContent = out.error || '확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'; return; }
       const n = out.name || name;
-      loginSet({kind: 'gen', pw: loginPending.pw, name: n}, true);
+      loginSet({kind: 'gen', pw: loginPending.pw, name: n, role: out.role || 'member', position: out.position || '', boards: out.boards || []}, true);
       try { localStorage.setItem(DEVICE_KEY, JSON.stringify({k: hashStr(loginPending.pw), name: n})); } catch (e) {}
       loginPending = null;
       finish();
@@ -130,6 +141,7 @@
     const a = e.target.closest('[data-login]')?.dataset.login;
     if (a === 'open') openGate();
     else if (a === 'out') { loginSet(null); renderSlot(); changed(); }
+    else if (a === 'members') location.href = 'members.html';
   });
   gate.addEventListener('click', e => {
     if (e.target === gate) return closeGate(true);
@@ -148,7 +160,20 @@
     else if (e.target.matches('[data-role="name"]')) doName();
   });
 
+  // 관리자가 등급을 바꿨을 수 있으니, 성도로 로그인돼 있으면 들어올 때마다 등급을 다시 확인합니다.
+  async function refreshRole() {
+    const u = loginGet();
+    if (!configured || !u || u.kind === 'adm') return;
+    try {
+      const out = await postJSON({ action: 'me', password: u.pw, name: u.name });
+      if (!out.ok) return;
+      const next = Object.assign({}, u, { role: out.role, position: out.position || '', boards: out.boards || [] });
+      if (JSON.stringify(next) !== JSON.stringify(u)) { loginSet(next, true); renderSlot(); changed(); }
+    } catch (e) {}
+  }
+
   renderSlot();
+  refreshRole();
   // 처음 들어온 분께 로그인 창을 한 번 보여 줍니다 ('그냥 둘러보겠습니다'를 누르면 이번 방문 동안은 다시 뜨지 않습니다).
   if (autoGate && configured && !loginGet()) {
     let browsed = false; try { browsed = sessionStorage.getItem(BROWSE_KEY) === '1'; } catch (e) {}
@@ -157,5 +182,5 @@
 
   // 다른 화면(부서 게시판 등)에서 쓰는 공통 기능
   const getJSON = params => fetch(API_URL + '?' + new URLSearchParams(params)).then(r => r.json());
-  window.SR = { configured, loginGet, postJSON, getJSON, openLogin: openGate, esc };
+  window.SR = { configured, loginGet, postJSON, getJSON, openLogin: openGate, esc, role, canModerate, auth, ROLE_NAMES };
 })();

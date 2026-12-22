@@ -46,7 +46,10 @@
 .viewer .nav-row{display:flex;justify-content:space-between;gap:8px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 .viewer .nav-row button{height:38px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:none;font-size:13.5px;cursor:pointer}
 .viewer .nav-row button:disabled{opacity:.35;cursor:default}
-.viewer .del{margin-left:auto;color:#b3402e}
+.viewer .mod{display:flex;gap:6px;margin-left:auto}
+.viewer .edit{color:var(--pine3)}
+.viewer .del{color:#b3402e}
+.bd-write.editing .pics,.bd-write.editing .pic-add,.bd-write.editing .file-pick,.bd-write.editing .lab.f{display:none}
 .empty-note{padding:40px 20px;border-radius:6px;background:#fff;border:1px dashed var(--line);text-align:center;color:var(--sub);font-size:15px}
 .list .empty-note,.viewer .empty-note{border:0}
 
