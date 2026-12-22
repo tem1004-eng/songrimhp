@@ -73,7 +73,7 @@
   }
   function openGate() {
     if (!configured) return;
-    loginPending = null; renderGate();
+    loginPending = null; loginKind = 'gen'; renderGate();
     gate.classList.add('show'); gate.setAttribute('aria-hidden', 'false');
     setTimeout(() => lgBody.querySelector('input')?.focus({preventScroll: true}), 350);
   }

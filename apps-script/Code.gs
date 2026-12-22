@@ -169,13 +169,13 @@ function canWrite_(board, d) {
 }
 
 /* ───────── 파일 올리기 ─────────
- * { board, kind:'image'|'file', data:'data:...;base64,...', name } → { ok, url } 또는 { ok, file }
+ * { board, kind:'image'|'file', data:'data:...;base64,...', fileName } → { ok, url } 또는 { ok, file }
  * 사진이 많은 앨범은 한 장씩 먼저 올리고, 마지막에 post 로 글을 만듭니다. */
 function upload_(d) {
   const c = canWrite_(d.board, d);
   if (c.error) return { ok: false, error: c.error };
   if (d.kind === 'file') {
-    const f = saveFile_(d.data, d.name);
+    const f = saveFile_(d.data, d.fileName);
     return f ? { ok: true, file: f } : { ok: false, error: '파일을 올리지 못했습니다. (25MB까지)' };
   }
   const url = saveImage_(d.data);

@@ -10,38 +10,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="auth.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="board.css">
 <style>
-  :root{
-    --pine:#10291f; --pine2:#1b4234; --pine3:#2c5e4b;
-    --gold:#c9a45c; --gold2:#e6cf9b;
-    --cream:#f7f4ed; --paper:#fbfaf6; --ink:#1b1f1d; --sub:#5d6661; --line:#e6e1d6;
-    --serif:"Noto Serif KR",serif;
-    --sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-    --ease:cubic-bezier(.2,.7,.2,1);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%}
-  body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
-  a{color:inherit;text-decoration:none}
-  ul{list-style:none}
-  svg{display:block}
-  button,input,textarea{font:inherit;color:inherit}
-  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
-
-  /* ───── 헤더 (첫 화면과 같음) ───── */
-  header{position:fixed;inset:0 0 auto 0;z-index:60;transition:background .35s,box-shadow .35s,color .35s;color:#fff}
-  header.solid{background:rgba(251,250,246,.92);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);box-shadow:0 1px 0 var(--line);color:var(--ink)}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px}
-  .logo{flex:none;display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:-.01em}
-  .logo svg{width:26px;height:26px;color:var(--gold)}
-  .menu-scroll{position:relative;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-  .menu-scroll::-webkit-scrollbar{display:none}
-  .menu{display:flex;gap:8px;width:max-content;margin-left:auto;padding:4px 0}
-  .menu a{display:inline-flex;align-items:center;height:38px;padding:0 17px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;color:rgba(255,255,255,.9);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);transition:background .25s,color .25s}
-  .menu a:hover{background:rgba(255,255,255,.2)}
-  header.solid .menu a{color:var(--sub);background:#efebe1;border-color:transparent}
-  .menu a.active,header.solid .menu a.active{color:var(--pine);background:var(--gold);border-color:var(--gold);font-weight:700}
-
+  .wrap{max-width:1000px}
   /* ───── 부서 대표 사진 ───── */
   .d-hero{position:relative;min-height:min(78svh,640px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,#3d7560 0%,#1b4234 45%,#10291f 100%)}
   .d-hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -68,12 +40,6 @@
   .tabs a.on{background:var(--pine);color:#fff;font-weight:700}
   .tabs a.on svg{color:var(--gold2)}
 
-  /* ───── 소개 ───── */
-  section{padding:72px 0}
-  .eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
-  .eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
-  h2{margin-top:14px;font-family:var(--serif);font-weight:600;font-size:clamp(26px,6.4vw,38px);line-height:1.35;letter-spacing:-.025em}
-  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .sec-head .adm-btn{background:var(--pine)}
   .intro{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:34px}
   .box{padding:28px 26px;border-radius:6px;background:#fff;border:1px solid var(--line)}
@@ -95,75 +61,11 @@
   .edit-form label:first-child{margin-top:0}
   .edit-form small{font-weight:400;color:var(--sub)}
 
-  /* 입력칸 · 버튼 공통 */
-  .field{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:15.5px;outline:none;transition:border-color .2s,box-shadow .2s}
-  .field:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,164,92,.16)}
-  textarea.field{min-height:120px;resize:vertical;line-height:1.7}
-  .row-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--pine);background:var(--pine);color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:background .2s}
-  .btn:hover{background:var(--pine3)}
-  .btn.line{background:transparent;color:var(--pine)}
-  .btn.line:hover{background:var(--cream)}
-  .btn:disabled{opacity:.6;cursor:default}
-  .btn svg{width:16px;height:16px}
-  .msg{min-height:22px;margin-top:8px;font-size:14px;color:#b3402e;text-align:right}
-  .msg.ok{color:var(--pine3)}
-
-  /* ───── 게시판 ───── */
   .board-sec{background:var(--cream)}
-  .write{display:none;margin-top:24px;padding:24px;border-radius:6px;background:#fff;border:1px solid var(--line)}
-  .write.show{display:block}
-  .pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .pics .pic{position:relative;width:76px;height:76px;border-radius:6px;overflow:hidden;background:var(--cream)}
-  .pics .pic img{width:100%;height:100%;object-fit:cover}
-  .pics .pic button{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;cursor:pointer}
-  .pic-add{display:inline-flex;align-items:center;gap:6px;height:40px;margin-top:6px;padding:0 16px;border-radius:999px;border:1px dashed var(--gold);font-size:14px;color:var(--pine3);cursor:pointer}
-  .pic-add svg{width:18px;height:18px}
-  .pic-add input{display:none}
-  /* 왼쪽 목록 · 오른쪽 보기 창 */
-  .board{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:16px;margin-top:24px;align-items:start}
-  .list{border-radius:6px;background:#fff;border:1px solid var(--line);overflow:hidden}
-  .list-items{max-height:620px;overflow-y:auto}
-  .li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;transition:background .2s}
-  .li:last-child{border-bottom:0}
-  .li:hover{background:var(--paper)}
-  .li.on{background:var(--pine);color:#fff}
-  .li h3{font-size:15px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .li .meta{margin-top:2px;font-size:12.5px;color:var(--sub)}
-  .li.on .meta{color:rgba(255,255,255,.65)}
-  .li .th{width:48px;height:48px;border-radius:4px;object-fit:cover;background:var(--cream)}
-  .list .more{width:100%;height:44px;border:0;border-top:1px solid var(--line);background:var(--paper);font-size:14px;color:var(--pine3);cursor:pointer}
-  .viewer{position:sticky;top:132px;min-height:360px;padding:28px 28px 26px;border-radius:6px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px -28px rgba(16,41,31,.35)}
-  .viewer h3{font-family:var(--serif);font-size:clamp(21px,5vw,26px);font-weight:600;line-height:1.4;letter-spacing:-.02em}
-  .viewer .meta{margin-top:6px;padding-bottom:16px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--sub)}
-  .viewer .imgs{display:grid;gap:10px;margin-top:18px}
-  .viewer .imgs img{width:100%;border-radius:6px;background:var(--cream)}
-  .viewer p{margin-top:18px;white-space:pre-line;font-size:16px;line-height:1.95}
-  .viewer .nav-row{display:flex;justify-content:space-between;gap:8px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
-  .viewer .nav-row button{height:38px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:none;font-size:13.5px;cursor:pointer}
-  .viewer .nav-row button:disabled{opacity:.35;cursor:default}
-  .viewer .del{margin-left:auto;color:#b3402e}
-  .empty-note{padding:40px 20px;border-radius:6px;background:#fff;border:1px dashed var(--line);text-align:center;color:var(--sub);font-size:15px}
-
-  footer{background:#0b1f17;color:rgba(255,255,255,.55);padding:48px 0 60px;font-size:14px}
-  footer .logo{color:#fff}
-  footer .row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-  footer p{line-height:1.9}
 
   @media (max-width:960px){
-    .nav{gap:10px;padding-right:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-    .nav::-webkit-scrollbar{display:none}
-    .logo{font-size:16.5px;gap:7px}
-    .logo svg{width:22px;height:22px}
-    .menu-scroll{flex:none;overflow:visible}
-    .menu{margin-left:0;padding:4px 24px 4px 4px;gap:5px}
-    .menu a{height:32px;padding:0 12px;font-size:13px}
     .intro{grid-template-columns:1fr;gap:14px}
-    section{padding:56px 0}
     .box{padding:22px 20px}
-    .board{grid-template-columns:1fr}
-    .list-items{max-height:340px}
-    .viewer{position:static;min-height:0;padding:22px 20px}
   }
 </style>
 </head>
@@ -249,26 +151,9 @@
   </div>
 </section>
 
-<!-- 게시판 -->
+<!-- 게시판: 왼쪽 목록 · 오른쪽 보기 창 -->
 <section class="board-sec">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><div class="eyebrow">Board</div><h2 id="boardTitle">게시판</h2></div>
-      <button type="button" class="btn" id="writeBtn"><svg><use href="#i-plus"/></svg>글쓰기</button>
-    </div>
-    <form class="write" id="writeForm">
-      <label><input class="field" name="title" maxlength="100" placeholder="제목" required></label>
-      <label><textarea class="field" name="body" rows="6" maxlength="5000" placeholder="내용을 쓰세요" required></textarea></label>
-      <div class="pics" id="pics"></div>
-      <label class="pic-add"><svg><use href="#i-photo"/></svg>사진 넣기 (4장까지)<input type="file" accept="image/*" multiple id="picInput"></label>
-      <div class="row-btns"><button type="button" class="btn line" id="writeCancel">취소</button><button type="submit" class="btn">올리기</button></div>
-      <div class="msg" id="writeMsg" role="status"></div>
-    </form>
-    <div class="board" id="board">
-      <div class="list"><div class="list-items" id="list"></div><button type="button" class="more" id="moreBtn" hidden>더 보기</button></div>
-      <article class="viewer" id="viewer" aria-live="polite"></article>
-    </div>
-  </div>
+  <div class="wrap" id="deptBoard"></div>
 </section>
 </main>
 
@@ -283,6 +168,7 @@
 </footer>
 
 <script src="auth.js"></script>
+<script src="board.js"></script>
 <script>
   /* ───── 부서 기본 정보 ─────
      목적·올해의 특징·담당은 관리자로 로그인하면 이 화면에서 바로 고칠 수 있습니다.
@@ -321,7 +207,7 @@
     document.title = `${D.name} | 구미송림교회`;
     $('dEn').textContent = D.en; $('dName').textContent = D.name; $('dMotto').textContent = D.motto; $('dWhen').textContent = D.when;
     $('dMark').querySelector('use').setAttribute('href', '#' + D.icon);
-    $('introTitle').textContent = `${D.name} 소개`; $('boardTitle').textContent = `${D.name} 게시판`;
+    $('introTitle').textContent = `${D.name} 소개`;
     const img = $('dPhoto');
     if (info.photo) { img.src = info.photo; img.alt = `${D.name} 대표 사진`; img.hidden = false; $('dMark').classList.add('hide'); }
     else { img.hidden = true; $('dMark').classList.remove('hide'); }
@@ -334,27 +220,8 @@
 
   // 관리자 표시
   const me = () => SR.loginGet();
-  const isAdmin = () => me()?.kind === 'adm';
-  const syncLogin = () => { document.body.classList.toggle('is-admin', SR.configured && isAdmin()); renderPosts(); };
+  const syncLogin = () => document.body.classList.toggle('is-admin', SR.configured && me()?.kind === 'adm');
   document.addEventListener('sr-login', syncLogin);
-
-  // 사진 줄이기: 큰 사진도 가로 1600px 정도로 줄여서 올립니다.
-  const shrink = (file, max = 1600) => new Promise((ok, no) => {
-    const fr = new FileReader();
-    fr.onerror = no;
-    fr.onload = () => {
-      const im = new Image();
-      im.onerror = no;
-      im.onload = () => {
-        const r = Math.min(1, max / Math.max(im.width, im.height));
-        const c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        ok(c.toDataURL('image/jpeg', 0.82));
-      };
-      im.src = fr.result;
-    };
-    fr.readAsDataURL(file);
-  });
 
   // ───── 소개 고치기 (관리자) ─────
   const ef = $('editForm');
@@ -378,114 +245,21 @@
     const ok = await saveInfo({ purpose: ef.purpose.value.trim(), features: ef.features.value.split('\n').map(s => s.trim()).filter(Boolean), staff: ef.staff.value.trim() }, $('editMsg'));
     if (ok) setTimeout(() => ef.classList.remove('show'), 700);
   });
-  // ───── 게시판: 왼쪽 목록 · 오른쪽 보기 창 ─────
-  let posts = [], shown = 15, pics = [], sel = null;
-  const fmt = t => { const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
-  const narrow = () => matchMedia('(max-width:960px)').matches;
-
+  // ───── 게시판 (board.js) ─────
   // 맨 위 대표 사진 = 게시판에 올라온 사진 가운데 가장 최근 사진
-  function pickHeroPhoto() {
+  function pickHeroPhoto(posts) {
     const p = posts.find(x => x.images && x.images.length);
     info.photo = p ? p.images[0] : '';
     renderInfo();
   }
-  function renderPosts(note) {
-    const list = $('list'), view = $('viewer');
-    if (note || !posts.length) {
-      list.innerHTML = `<div class="empty-note" style="border:0">${note || '아직 올라온 글이 없습니다.<br>첫 글을 남겨 주세요.'}</div>`;
-      view.innerHTML = `<div class="empty-note" style="border:0">글을 고르면 이곳에 보입니다.</div>`;
-      $('moreBtn').hidden = true; return;
-    }
-    if (!posts.some(p => p.id === sel)) sel = posts[0].id;
-    list.innerHTML = posts.slice(0, shown).map(p => `
-      <button type="button" class="li${p.id === sel ? ' on' : ''}" data-id="${esc(p.id)}" aria-pressed="${p.id === sel}">
-        <span><h3>${esc(p.title)}</h3><div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}</div></span>
-        ${p.images && p.images.length ? `<img class="th" src="${esc(p.images[0])}" alt="" loading="lazy">` : ''}
-      </button>`).join('');
-    $('moreBtn').hidden = posts.length <= shown;
-    renderViewer();
-  }
-  function renderViewer() {
-    const i = posts.findIndex(p => p.id === sel), p = posts[i], u = me();
-    if (!p) return;
-    const canDel = u && (u.kind === 'adm' || (u.name && u.name === p.author));
-    $('viewer').innerHTML = `
-      <h3>${esc(p.title)}</h3>
-      <div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}</div>
-      ${(p.images || []).length ? `<div class="imgs">${p.images.map(src => `<img src="${esc(src)}" alt="" loading="lazy">`).join('')}</div>` : ''}
-      <p>${esc(p.body)}</p>
-      <div class="nav-row">
-        <button type="button" data-go="${i - 1}" ${i > 0 ? '' : 'disabled'}>← 최근 글</button>
-        ${canDel ? `<button type="button" class="del">삭제</button>` : ''}
-        <button type="button" data-go="${i + 1}" ${i < posts.length - 1 ? '' : 'disabled'}>지난 글 →</button>
-      </div>`;
-  }
-  const choose = id => {
-    sel = id;
-    const idx = posts.findIndex(p => p.id === id);
-    if (idx >= shown) shown = idx + 1;
-    renderPosts();
-    if (narrow()) $('viewer').scrollIntoView({behavior: 'smooth', block: 'start'});
-  };
-  $('list').addEventListener('click', e => { const b = e.target.closest('.li'); if (b) choose(b.dataset.id); });
-  $('viewer').addEventListener('click', async e => {
-    const g = e.target.closest('[data-go]');
-    if (g && !g.disabled) { const p = posts[+g.dataset.go]; if (p) choose(p.id); return; }
-    if (!e.target.closest('.del') || !confirm('이 글을 삭제할까요?')) return;
-    const u = me();
-    try {
-      const out = await SR.postJSON({ action: 'delete', board: K, id: sel, password: u.pw, name: u.name || '', adminPassword: u.kind === 'adm' ? u.pw : '' });
-      if (!out.ok) throw new Error(out.error);
-      posts = posts.filter(p => p.id !== sel); sel = null; renderPosts(); pickHeroPhoto();
-    } catch (err) { alert(err.message || '삭제하지 못했습니다.'); }
-  });
-  $('moreBtn').addEventListener('click', () => { shown += 15; renderPosts(); });
+  SRBoard.mount($('deptBoard'), { board: K, type: 'post', eyebrow: 'Board', title: `${D.name} 게시판`, onPosts: pickHeroPhoto,
+    notReady: '게시판은 준비 중입니다.<br>곧 이곳에서 부서 소식과 사진을 나눌 수 있습니다.' });
 
-  async function loadPosts() {
-    if (!SR.configured) return renderPosts('게시판은 준비 중입니다.<br>곧 이곳에서 부서 소식과 사진을 나눌 수 있습니다.');
-    renderPosts('글을 불러오는 중…');
-    try {
-      const [b, i] = await Promise.all([SR.getJSON({ action: 'board', board: K }), SR.getJSON({ action: 'info', dept: K })]);
-      if (i.ok && i.info) { const {photo, ...rest} = i.info; info = Object.assign(info, rest); renderInfo(); }
-      if (!b.ok) throw new Error();
-      posts = b.posts || []; renderPosts(); pickHeroPhoto();
-    } catch (e) { renderPosts('글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'); }
-  }
-
-  // 글쓰기: 로그인한 분만 쓸 수 있습니다.
-  const wf = $('writeForm');
-  $('writeBtn').addEventListener('click', () => {
-    if (!SR.configured) { alert('게시판은 준비 중입니다.'); return; }
-    if (!me()) { SR.openLogin(); return; }
-    wf.classList.add('show'); wf.title.focus();
-  });
-  $('writeCancel').addEventListener('click', () => { wf.reset(); pics = []; drawPics(); wf.classList.remove('show'); $('writeMsg').textContent = ''; });
-  function drawPics() {
-    $('pics').innerHTML = pics.map((src, i) => `<div class="pic"><img src="${src}" alt=""><button type="button" data-i="${i}" aria-label="사진 빼기">×</button></div>`).join('');
-  }
-  $('pics').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { pics.splice(+b.dataset.i, 1); drawPics(); } });
-  $('picInput').addEventListener('change', async e => {
-    const files = [...e.target.files].slice(0, 4 - pics.length); e.target.value = '';
-    for (const f of files) { try { pics.push(await shrink(f)); } catch (err) {} }
-    drawPics();
-  });
-  wf.addEventListener('submit', async e => {
-    e.preventDefault();
-    const u = me(), msg = $('writeMsg'), btn = wf.querySelector('[type="submit"]');
-    if (!u) { SR.openLogin(); return; }
-    msg.className = 'msg ok'; msg.textContent = pics.length ? '사진과 함께 올리는 중… 잠시만 기다려 주세요.' : '올리는 중…'; btn.disabled = true;
-    try {
-      const out = await SR.postJSON({ action: 'post', board: K, title: wf.title.value.trim(), body: wf.body.value.trim(), images: pics,
-        password: u.pw, name: u.kind === 'adm' ? '관리자' : u.name, adminPassword: u.kind === 'adm' ? u.pw : '' });
-      if (!out.ok) throw new Error(out.error);
-      posts.unshift(out.post); sel = out.post.id; renderPosts(); pickHeroPhoto();
-      wf.reset(); pics = []; drawPics(); wf.classList.remove('show'); msg.textContent = '';
-    } catch (err) { msg.className = 'msg'; msg.textContent = err.message || '올리지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
-    finally { btn.disabled = false; }
-  });
-
+  // 부서 소개 불러오기
+  if (SR.configured) SR.getJSON({ action: 'info', dept: K }).then(i => {
+    if (i.ok && i.info) { const {photo, ...rest} = i.info; info = Object.assign(info, rest); renderInfo(); }
+  }).catch(() => {});
   syncLogin();
-  loadPosts();
 </script>
 </body>
 </html>

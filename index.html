@@ -259,6 +259,12 @@
   .v-card p{margin-top:4px;font-size:13.5px;color:rgba(255,255,255,.75);line-height:1.6}
   .v-card .v-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;font-weight:500;color:var(--gold2)}
   .v-card .v-go svg{width:14px;height:14px}
+  .v-notice{margin-top:8px;display:grid;gap:2px}
+  .v-notice li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.14);font-size:13.5px;line-height:1.45}
+  .v-notice li:first-child{border-top:0}
+  .v-notice li::before{content:"";flex:none;width:4px;height:4px;margin-bottom:3px;border-radius:50%;background:var(--gold2);align-self:center}
+  .v-notice b{flex:1;min-width:0;font-weight:500;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v-notice small{flex:none;font-size:11.5px;color:rgba(255,255,255,.55)}
   .v-card.video{justify-content:flex-start;padding-top:0}
   .v-card.video .v-player{position:relative;margin:0 -20px 14px;aspect-ratio:16/9;background:#000;border-bottom:1px solid rgba(230,207,155,.28)}
   .v-card.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -334,7 +340,7 @@
     <div class="v-track" id="vTrack" aria-label="바로 보기" aria-roledescription="carousel">
       <a class="v-card" href="#disciple" style="--bg:linear-gradient(150deg,#2c5e4b,#10291f)"><span class="v-no">01</span><svg class="v-ic"><use href="#i-book"/></svg><h3>제자양육</h3><p>새가족반부터 사역자반까지, 5단계로 함께 자라 갑니다</p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
       <a class="v-card" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p>영아부 · 주일학교 · 중고등부 · 청년부</p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="v-card" href="#news" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p>공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card news-card" href="news.html?t=notice" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p class="v-notice-def">공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><ul class="v-notice" hidden></ul><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
       <div class="v-card video" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)">
         <!-- 구미송림교회 유튜브 채널(UCmUaO671PLcRWQmWs-qhLdg)의 업로드 목록: 새 설교가 올라오면 자동으로 맨 앞에 나옵니다 -->
         <div class="v-player"><iframe src="https://www.youtube.com/embed/videoseries?list=UUmUaO671PLcRWQmWs-qhLdg&amp;rel=0&amp;playsinline=1" title="구미송림교회 예배영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
@@ -501,12 +507,12 @@
       <p class="desc">공지, 주보, 앨범, 설교는 아래에서 확인하실 수 있습니다.</p>
     </div>
     <div class="news reveal">
-      <a href="http://www.song-rim.org/bbs/zboard.php?id=notice"><svg class="ic"><use href="#i-bell"/></svg><span>공지사항<svg><use href="#i-arrow"/></svg></span></a>
-      <a href="http://www.song-rim.org/calendar/sub_calendar_exec.php"><svg class="ic"><use href="#i-cal"/></svg><span>이달의 일정<svg><use href="#i-arrow"/></svg></span></a>
-      <a href="http://www.song-rim.org/bbs/zboard.php?id=jubo"><svg class="ic"><use href="#i-paper"/></svg><span>주보<svg><use href="#i-arrow"/></svg></span></a>
-      <a href="http://www.song-rim.org/bbs/zboard.php?id=album1"><svg class="ic"><use href="#i-photo"/></svg><span>교회 앨범<svg><use href="#i-arrow"/></svg></span></a>
-      <a href="http://www.song-rim.org/bbs/zboard.php?id=youtube_sermon"><svg class="ic"><use href="#i-play"/></svg><span>설교 영상<svg><use href="#i-arrow"/></svg></span></a>
-      <a href="http://www.song-rim.org/bbs/zboard.php?id=freeboard"><svg class="ic"><use href="#i-chat"/></svg><span>자유 게시판<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="news.html?t=notice"><svg class="ic"><use href="#i-bell"/></svg><span>공지사항<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="news.html?t=calendar"><svg class="ic"><use href="#i-cal"/></svg><span>이달의 일정<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="news.html?t=bulletin"><svg class="ic"><use href="#i-paper"/></svg><span>주보<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="news.html?t=album"><svg class="ic"><use href="#i-photo"/></svg><span>교회 앨범<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="news.html?t=sermon"><svg class="ic"><use href="#i-play"/></svg><span>설교 영상<svg><use href="#i-arrow"/></svg></span></a>
+      <a href="news.html?t=free"><svg class="ic"><use href="#i-chat"/></svg><span>자유 게시판<svg><use href="#i-arrow"/></svg></span></a>
     </div>
   </div>
 </section>
@@ -671,5 +677,25 @@
   })();
 </script>
 <script src="auth.js" data-gate="auto"></script>
+<script>
+  /* 가운데 뷰어 '교회소식' 칸: 공지사항 최근 3개 (복사본 카드까지 모두 채웁니다) */
+  (function () {
+    if (!window.SR || !SR.configured) return;
+    SR.getJSON({ action: 'board', board: 'notice' }).then(out => {
+      const list = (out.ok && out.posts || []).slice(0, 3);
+      if (!list.length) return;
+      const html = list.map(p => { const d = new Date(p.createdAt); return `<li data-id="${SR.esc(p.id)}"><b>${SR.esc(p.title)}</b><small>${d.getMonth() + 1}.${d.getDate()}</small></li>`; }).join('');
+      document.querySelectorAll('.v-card.news-card').forEach(c => {
+        c.querySelector('.v-notice').innerHTML = html; c.querySelector('.v-notice').hidden = false;
+        c.querySelector('.v-notice-def').hidden = true; c.querySelector('.v-go').firstChild.textContent = '공지 모두 보기';
+      });
+    }).catch(() => {});
+    // 공지 한 줄을 누르면 그 공지로 바로 갑니다
+    document.addEventListener('click', e => {
+      const li = e.target.closest('.v-card.news-card .v-notice li');
+      if (li && !e.defaultPrevented) { e.preventDefault(); location.href = 'news.html?t=notice&id=' + encodeURIComponent(li.dataset.id); }
+    });
+  })();
+</script>
 </body>
 </html>
