@@ -51,7 +51,7 @@
     background:linear-gradient(180deg,rgba(16,41,31,.35) 0%,rgba(16,41,31,.55) 45%,rgba(16,41,31,.96) 100%),var(--hero-photo,none) center/cover no-repeat,radial-gradient(120% 80% at 80% 0%,#3d7560 0%,#1b4234 45%,#10291f 100%)}
   .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 20%,rgba(230,207,155,.18),transparent 70%);pointer-events:none}
   .pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;color:#0b1f17;opacity:.9;pointer-events:none}
-  .hero .hero-inner{position:relative;width:100%;padding:56px 22px 56px}
+  .hero .hero-inner{position:relative;width:100%;padding:128px 22px 8px}
   .kicker{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.22em;color:var(--gold2);text-transform:uppercase}
   .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
   .hero h1{margin-top:22px;font-family:var(--serif);font-weight:600;font-size:clamp(40px,10.5vw,76px);line-height:1.22;letter-spacing:-.03em}
@@ -255,7 +255,7 @@
     .gen-card p{display:none}
   }
   /* ───── 뷰어창 4개 (오른쪽에서 왼쪽으로 돌아가며 보입니다) ───── */
-  .viewer{position:relative;z-index:2;width:100%;max-width:1120px;margin:96px auto 0;padding:0 22px}
+  .viewer{position:relative;z-index:2;width:100%;max-width:1120px;margin:48px auto 64px;padding:0 22px}
   .viewer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
   .viewer-head .kicker{font-size:12px}
   .v-dots{display:flex;gap:6px}
@@ -284,7 +284,8 @@
   .v-card.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .v-card.video .v-no{display:none}
   @media (max-width:960px){
-    .viewer{margin-top:84px}
+    .viewer{margin-top:36px;margin-bottom:48px}
+    .hero .hero-inner{padding-top:104px}
     .v-card{flex-basis:78%;min-height:180px}
     .v-track{margin:0 -22px;padding:0 22px}
   }
@@ -348,6 +349,16 @@
     <path fill="currentColor" opacity=".45" d="M0 200V120l18-30 14 22 20-48 22 40 16-26 20 36 26-58 24 50 16-24 22 38 24-54 22 46 18-28 20 34 26-50 22 44 14-20 16 26 20-36 20 34V200z"/>
     <path fill="currentColor" d="M0 200v-40l14-24 12 18 18-40 18 34 14-20 16 26 20-46 22 42 12-16 18 26 22-44 20 40 14-20 16 24 22-38 18 34 12-14 14 18 20-30 20 30V200z"/>
   </svg>
+  <div class="wrap hero-inner">
+    <div class="kicker">Gumi Songrim Church</div>
+    <h1>사마리아를 넘어<br><em>땅 끝까지</em></h1>
+    <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회에 오신 것을 환영합니다.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="#worship">예배 시간 보기 <svg><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="#visit">오시는 길</a>
+    </div>
+    <p class="verse">“너희는 가서 모든 민족을 제자로 삼아 … 내가 세상 끝날까지 너희와 항상 함께 있으리라”<cite>MATTHEW 28:19–20</cite></p>
+  </div>
   <!-- 뷰어창: 제자양육 · 다음세대 · 교회소식 · 예배영상 -->
   <div class="viewer" id="viewer">
     <div class="viewer-head"><div class="kicker">Songrim Today</div><div class="v-dots" id="vDots"></div></div>
@@ -364,16 +375,6 @@
         <a class="v-go" href="https://www.youtube.com/channel/UCmUaO671PLcRWQmWs-qhLdg/videos" target="_blank" rel="noopener">유튜브 채널에서 보기<svg><use href="#i-arrow"/></svg></a>
       </div>
     </div>
-  </div>
-  <div class="wrap hero-inner">
-    <div class="kicker">Gumi Songrim Church</div>
-    <h1>사마리아를 넘어<br><em>땅 끝까지</em></h1>
-    <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회에 오신 것을 환영합니다.</p>
-    <div class="cta">
-      <a class="btn btn-gold" href="#worship">예배 시간 보기 <svg><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-line" href="#visit">오시는 길</a>
-    </div>
-    <p class="verse">“너희는 가서 모든 민족을 제자로 삼아 … 내가 세상 끝날까지 너희와 항상 함께 있으리라”<cite>MATTHEW 28:19–20</cite></p>
   </div>
   <div class="scroll-hint">SCROLL</div>
 </div>
