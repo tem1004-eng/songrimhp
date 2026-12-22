@@ -86,6 +86,12 @@
   .ev-grid label{font-size:13.5px;font-weight:700}
   .ev-grid .w2{grid-column:span 2}
   .ev-grid .w3{grid-column:1/-1}
+  /* 예전 홈페이지 소식 가져오기 (관리자만) */
+  .imp{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:22px;padding:18px 20px;border-radius:8px;background:#fff;border:1px dashed var(--gold)}
+  .imp[hidden]{display:none}
+  .imp p{flex:1;min-width:220px;font-size:14.5px;line-height:1.7}
+  .imp p small{display:block;color:var(--sub);font-size:13px}
+  .imp .btn{height:42px;padding:0 18px;font-size:14px}
   .adm-only{display:none}
   body.is-admin .adm-only{display:inline-flex}
   .cal-note{margin-top:10px;font-size:13.5px;color:var(--sub)}
@@ -300,7 +306,7 @@
   const header = $('header');
   const onScroll = () => header.classList.toggle('solid', scrollY > 60);
   addEventListener('scroll', onScroll, {passive: true}); onScroll();
-  const syncLogin = () => { document.body.classList.toggle('is-admin', isAdmin()); if (calReady) drawCal(); };
+  const syncLogin = () => { document.body.classList.toggle('is-admin', isAdmin()); if (calReady) drawCal(); if (mounted.notice) setupImport(); };
   document.addEventListener('sr-login', syncLogin);
 
   /* ───── 목차 ───── */
@@ -321,6 +327,7 @@
     if (BOARDS[t] && !mounted[t]) {
       mounted[t] = SRBoard.mount($('p-' + t), Object.assign({ board: t, select: params.get('id') }, BOARDS[t]));
     }
+    if (t === 'notice') setupImport();
     if (t === 'calendar' && !calReady) { calReady = true; initCal(); }
     if (t === 'sermon' && !smReady) { smReady = true; initSermons(); }
     document.title = `${$('toc').querySelector('.on').textContent.trim()} | 구미송림교회`;
@@ -330,6 +337,39 @@
       if (scrollY > top) scrollTo({ top, behavior: 'smooth' });
     }
   }
+  /* ───── 예전 홈페이지(주보 소식/나눔)를 공지사항으로 옮기기 ─────
+     관리자로 로그인하면 공지사항 위에 단추가 보이고, 누르면 import/notices.json 의 글을 오래된 것부터 올립니다.
+     이미 같은 제목의 공지가 있으면 건너뛰고, 모두 옮기면 단추가 사라집니다. */
+  async function setupImport() {
+    let box = $('oldImport');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'oldImport'; box.className = 'imp'; box.hidden = true;
+      $('p-notice').prepend(box);
+    }
+    if (!isAdmin()) { box.hidden = true; return; }
+    try {
+      const [data, cur] = await Promise.all([fetch('import/notices.json').then(r => r.json()), SR.getJSON({ action: 'board', board: 'notice' })]);
+      const have = new Set((cur.posts || []).map(p => p.title));
+      const todo = data.notices.filter(n => !have.has(n.title));
+      if (!todo.length) { box.hidden = true; return; }
+      box.innerHTML = `<p><b>예전 홈페이지 주보의 교회 소식 ${todo.length}개</b>를 공지사항으로 옮길 수 있습니다.<small>${todo.map(n => SR.esc(n.title)).join(' · ')}</small></p><button type="button" class="btn">공지사항으로 가져오기</button>`;
+      box.hidden = false;
+      box.querySelector('button').onclick = async e => {
+        const btn = e.currentTarget; btn.disabled = true;
+        try {
+          for (let i = 0; i < todo.length; i++) {
+            btn.textContent = `옮기는 중… ${i + 1} / ${todo.length}`;
+            const out = await SR.postJSON({ action: 'post', board: 'notice', title: todo[i].title, body: todo[i].body, images: [], files: [], ...SR.auth() });
+            if (!out.ok) throw new Error(out.error);
+          }
+          box.innerHTML = `<p><b>${todo.length}개를 공지사항으로 옮겼습니다.</b><small>첫 화면 교회소식 칸에도 최신 3개가 보입니다.</small></p>`;
+          mounted.notice.reload();
+          setTimeout(() => { box.hidden = true; }, 6000);
+        } catch (err) { btn.disabled = false; btn.textContent = '다시 시도'; alert(err.message || '옮기지 못했습니다.'); }
+      };
+    } catch (e) { box.hidden = true; }
+  }
+
   $('toc').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); params.delete('id'); open(a.dataset.t, true); });
   addEventListener('popstate', () => open(new URLSearchParams(location.search).get('t') || 'notice'));
 
