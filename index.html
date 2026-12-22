@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#10291f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="auth.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -134,6 +135,13 @@
   .gen-card h3{margin-top:22px;font-family:var(--serif);font-size:20px;font-weight:600}
   .gen-card p{margin-top:6px;font-size:14.5px;color:var(--sub)}
   .gen-card .when{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;font-weight:500;color:var(--pine3)}
+  a.gen-card{display:flex;flex-direction:column;cursor:pointer}
+  a.gen-card .when{margin-top:auto}
+  a.gen-card p{margin-bottom:18px}
+  .gen-card .go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13.5px;font-weight:700;color:var(--gold)}
+  .gen-card .go svg{width:15px;height:15px;transition:transform .3s var(--ease)}
+  a.gen-card:hover .go svg{transform:translateX(4px)}
+  a.gen-card:active{transform:scale(.98)}
 
   /* 선교·말씀 */
   .list{margin-top:48px;border-top:1px solid var(--line)}
@@ -259,40 +267,6 @@
     .viewer{margin-top:84px}
     .v-card{flex-basis:78%;min-height:180px}
     .v-track{margin:0 -22px;padding:0 22px}
-  }
-  /* ───── 로그인 (구미은혜로교회 방식: 휴대폰 뒷자리 4자리 + 처음 한 번 이름) ───── */
-  .menu .login-li{display:flex;align-items:center;gap:4px}
-  .menu .login-li[hidden]{display:none}
-  .login-pill{font-family:inherit;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 17px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--pine);background:var(--gold2);border:1px solid var(--gold2);transition:background .25s}
-  .login-pill:hover{background:var(--gold)}
-  .login-pill.out{color:inherit;background:transparent;border-color:rgba(255,255,255,.35);font-weight:500}
-  header.solid .login-pill.out{border-color:var(--line)}
-  .login-state{display:inline-flex;align-items:center;height:38px;padding:0 6px 0 10px;font-size:14px;font-weight:700;white-space:nowrap}
-  .login-state::before{content:"";width:7px;height:7px;margin-right:7px;border-radius:50%;background:#6fcf97}
-  #login-gate{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,22,16,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
-  #login-gate.show{opacity:1;visibility:visible}
-  .lg-card{position:relative;width:100%;max-width:400px;padding:34px 26px 22px;border-radius:6px;background:var(--paper);color:var(--ink);text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);transform:translateY(16px);transition:transform .4s var(--ease)}
-  #login-gate.show .lg-card{transform:none}
-  .lg-card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,164,92,.35);border-radius:3px;pointer-events:none}
-  .lg-card .mark{width:34px;height:34px;margin:0 auto;color:var(--gold)}
-  .lg-title{margin-top:12px;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.5}
-  .lg-guide{margin:14px 0 18px;padding:10px 12px;border-radius:4px;background:var(--cream);font-size:14px;color:var(--sub);line-height:1.6}
-  .lg-guide b{color:var(--pine)}
-  .lg-kind{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--cream);margin-bottom:10px}
-  .lg-kind button{height:38px;border:0;border-radius:999px;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--sub);cursor:pointer}
-  .lg-kind button.on{background:var(--pine);color:#fff;font-weight:700}
-  .lg-field{display:block;width:100%;height:52px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:17px;text-align:center;letter-spacing:.08em;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
-  .lg-field:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,164,92,.18)}
-  .lg-go{display:block;width:100%;height:52px;margin-top:10px;border:0;border-radius:999px;background:var(--pine);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:background .2s}
-  .lg-go:hover{background:var(--pine3)}
-  .lg-go:disabled{opacity:.6;cursor:default}
-  .lg-err{min-height:22px;margin-top:8px;font-size:13.5px;color:#b3402e}
-  .lg-err.ok{color:var(--pine3)}
-  .lg-browse{margin-top:4px;padding:10px 14px;border:0;background:none;font:inherit;font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-  .lg-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;background:none;font-size:22px;line-height:1;color:var(--sub);cursor:pointer}
-  @media (max-width:960px){
-    .login-pill{height:32px;padding:0 12px;font-size:13px}
-    .login-state{height:32px;font-size:13px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -477,10 +451,10 @@
       <p class="desc">세대마다 말씀 안에서 예수님을 닮아 가도록 돕습니다.</p>
     </div>
     <div class="gen reveal">
-      <div class="gen-card"><svg class="ic"><use href="#i-sprout"/></svg><span class="age">INFANT</span><h3>영아부</h3><p>“예수님을 닮아가요”를 표어로 자라납니다.</p><div class="when">주일 오후 12:30 · 교육관</div></div>
-      <div class="gen-card"><svg class="ic"><use href="#i-book"/></svg><span class="age">KIDS</span><h3>주일학교</h3><p>말씀과 공동체 안에서 신앙의 기초를 배웁니다.</p><div class="when">주일 오전 10:20 · 교육관</div></div>
-      <div class="gen-card"><svg class="ic"><use href="#i-flame"/></svg><span class="age">YOUTH</span><h3>중고등부</h3><p>예배와 말씀 나눔으로 신앙을 키워 갑니다.</p><div class="when">주일 오후 1:00 · 본당</div></div>
-      <div class="gen-card"><svg class="ic"><use href="#i-hands"/></svg><span class="age">YOUNG ADULT</span><h3>청년부</h3><p>매일 큐티, 성경 1독, 훈련 프로그램을 함께 실천합니다.</p><div class="when">주일 오후 1:00 · 본당</div></div>
+      <a class="gen-card" href="dept.html?d=infant" aria-label="영아부 페이지로 가기"><svg class="ic"><use href="#i-sprout"/></svg><span class="age">INFANT</span><h3>영아부</h3><p>“예수님을 닮아가요”를 표어로 자라납니다.</p><div class="when">주일 오후 12:30 · 교육관</div><span class="go">들어가기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="gen-card" href="dept.html?d=kids" aria-label="주일학교 페이지로 가기"><svg class="ic"><use href="#i-book"/></svg><span class="age">KIDS</span><h3>주일학교</h3><p>말씀과 공동체 안에서 신앙의 기초를 배웁니다.</p><div class="when">주일 오전 10:20 · 교육관</div><span class="go">들어가기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="gen-card" href="dept.html?d=youth" aria-label="중고등부 페이지로 가기"><svg class="ic"><use href="#i-flame"/></svg><span class="age">YOUTH</span><h3>중고등부</h3><p>예배와 말씀 나눔으로 신앙을 키워 갑니다.</p><div class="when">주일 오후 1:00 · 본당</div><span class="go">들어가기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="gen-card" href="dept.html?d=young" aria-label="청년부 페이지로 가기"><svg class="ic"><use href="#i-hands"/></svg><span class="age">YOUNG ADULT</span><h3>청년부</h3><p>매일 큐티, 성경 1독, 훈련 프로그램을 함께 실천합니다.</p><div class="when">주일 오후 1:00 · 본당</div><span class="go">들어가기<svg><use href="#i-arrow"/></svg></span></a>
     </div>
   </div>
 </section>
@@ -590,17 +564,6 @@
   </div>
 </footer>
 
-<!-- 로그인 창: 처음 들어온 분께 한 번 보여 주고, 상단 '로그인' 버튼으로 다시 열 수 있습니다 -->
-<div id="login-gate" aria-hidden="true">
-  <div class="lg-card" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
-    <button type="button" class="lg-x" data-login="close" aria-label="닫기">×</button>
-    <svg class="mark" aria-hidden="true"><use href="#i-pine"/></svg>
-    <p class="lg-title" id="lgTitle">구미송림교회에 오신 것을<br>환영합니다</p>
-    <div id="lgBody"></div>
-    <button type="button" class="lg-browse" data-login="browse">그냥 둘러보겠습니다</button>
-  </div>
-</div>
-
 <nav class="quick" id="quick" aria-label="빠른 메뉴">
   <a href="#worship"><svg><use href="#i-clock"/></svg>예배시간</a>
   <a href="tel:054-454-0176"><svg><use href="#i-phone"/></svg>전화하기</a>
@@ -706,146 +669,7 @@
     addEventListener('resize', () => { pos = setW() + (pos % setW()); wrap(); });
     requestAnimationFrame(frame);
   })();
-  /* ───── 로그인 ─────
-     구미은혜로교회(gmgc.kr)와 같은 방식입니다.
-     - 비밀번호: 휴대폰 뒷자리 4자리 (일반) / 관리자 비밀번호 (관리자)
-     - 처음 쓰는 비밀번호면 이름을 한 번 묻고, 이 기기에서는 다음부터 바로 로그인됩니다.
-     - 일반 로그인은 이 기기에 계속 기억되고(로그아웃 전까지), 관리자 로그인은 이 창을 닫으면 풀립니다.
-     회원 정보는 구글 Apps Script(apps-script/Code.gs)에 저장됩니다. 설치 후 아래 API_URL에 웹 앱 주소를 넣으세요.
-     주소를 넣기 전에는 로그인 기능이 화면에 나타나지 않습니다. */
-  const API_URL = 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE';
-  const configured = !!API_URL && !API_URL.startsWith('PASTE_');
-  const LOGIN_KEY = 'srLogin', DEVICE_KEY = 'srDevice', BROWSE_KEY = 'srBrowse';
-  const readLS = (st, k) => { try { return JSON.parse(st.getItem(k) || 'null'); } catch (e) { return null; } };
-  const loginGet = () => readLS(sessionStorage, LOGIN_KEY) || readLS(localStorage, LOGIN_KEY);
-  const loginSet = (v, remember) => {
-    try {
-      sessionStorage.removeItem(LOGIN_KEY); localStorage.removeItem(LOGIN_KEY);
-      if (v) (remember ? localStorage : sessionStorage).setItem(LOGIN_KEY, JSON.stringify(v));
-    } catch (e) {}
-  };
-  const hashStr = str => { let h = 5381; for (const ch of str) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
-  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const postJSON = payload => fetch(API_URL, {
-    method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload)
-  }).then(r => r.json());
-
-  const gate = document.getElementById('login-gate'), lgBody = document.getElementById('lgBody');
-  const slot = document.getElementById('loginSlot');
-  let loginKind = 'gen', loginPending = null;   // loginPending: 비밀번호 확인 후 이름을 기다리는 중 {pw, status}
-
-  function renderSlot() {
-    const cur = loginGet();
-    slot.hidden = !configured;
-    if (!configured) return;
-    slot.innerHTML = cur
-      ? `<span class="login-state">${cur.kind === 'adm' ? '관리자' : esc(cur.name || '일반')} 로그인 중</span><button type="button" class="login-pill out" data-login="out">로그아웃</button>`
-      : `<button type="button" class="login-pill" data-login="open">로그인</button>`;
-  }
-  function renderGate() {
-    if (loginPending) {
-      lgBody.innerHTML = `
-        <div class="lg-guide">✍️ <b>이름을 쓰세요</b><br>${loginPending.status === 'new' ? '처음 쓰시는 비밀번호입니다.' : '처음 등록하신 이름을 써 주세요.'}</div>
-        <input class="lg-field" data-role="name" placeholder="이름" maxlength="40" aria-label="이름" autocomplete="name">
-        <button type="button" class="lg-go" data-login="name">확인</button>
-        <button type="button" class="lg-browse" data-login="cancel">이전으로</button>
-        <div class="lg-err" data-role="err" role="status"></div>`;
-      return;
-    }
-    const adm = loginKind === 'adm';
-    lgBody.innerHTML = `
-      <div class="lg-guide">🔐 비밀번호: ${adm ? '<b>관리자 비밀번호</b>를 넣으세요' : '<b>휴대폰 뒷자리 네 자리</b>를 넣으세요<br>처음 오신 분도 네 자리를 넣고 로그인하시면 됩니다'}</div>
-      <div class="lg-kind" role="group" aria-label="로그인 종류">
-        <button type="button" data-kind="gen" class="${adm ? '' : 'on'}" aria-pressed="${!adm}">일반</button>
-        <button type="button" data-kind="adm" class="${adm ? 'on' : ''}" aria-pressed="${adm}">관리자</button>
-      </div>
-      <input class="lg-field" data-role="pw" type="password" ${adm ? '' : 'inputmode="numeric"'} maxlength="30" placeholder="${adm ? '관리자 비밀번호' : '휴대폰 뒷자리 4자리'}" aria-label="비밀번호" autocomplete="off">
-      <button type="button" class="lg-go" data-login="in">로그인</button>
-      <div class="lg-err" data-role="err" role="status"></div>`;
-  }
-  function openGate() {
-    if (!configured) return;
-    loginPending = null; renderGate();
-    gate.classList.add('show'); gate.setAttribute('aria-hidden', 'false');
-    setTimeout(() => lgBody.querySelector('input')?.focus({preventScroll: true}), 350);
-  }
-  function closeGate(browse) {
-    gate.classList.remove('show'); gate.setAttribute('aria-hidden', 'true');
-    if (browse) try { sessionStorage.setItem(BROWSE_KEY, '1'); } catch (e) {}
-  }
-  const errBox = () => lgBody.querySelector('[data-role="err"]');
-  const busy = on => lgBody.querySelectorAll('.lg-go').forEach(b => b.disabled = on);
-
-  async function doLogin() {
-    const pw = lgBody.querySelector('[data-role="pw"]').value.trim(), err = errBox();
-    if (pw.length < 4) { err.textContent = '비밀번호는 4자 이상 입력해 주세요.'; return; }
-    err.className = 'lg-err ok'; err.textContent = '확인 중…'; busy(true);
-    try {
-      if (loginKind === 'adm') {
-        const out = await postJSON({action: 'check', adminPassword: pw});
-        if (!(out.ok && out.admin)) { err.className = 'lg-err'; err.textContent = '관리자 비밀번호가 맞지 않습니다.'; return; }
-        loginSet({kind: 'adm', pw}, false);
-        return finish();
-      }
-      const out = await postJSON({action: 'login', password: pw});
-      if (!out.ok) { err.className = 'lg-err'; err.textContent = out.error || '확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'; return; }
-      // 이 기기에서 등록했던 비밀번호라면 이름을 다시 묻지 않습니다.
-      const dev = readLS(localStorage, DEVICE_KEY);
-      if (out.status === 'exists' && dev && dev.k === hashStr(pw) && dev.name) {
-        loginSet({kind: 'gen', pw, name: dev.name}, true);
-        return finish();
-      }
-      loginPending = {pw, status: out.status};
-      renderGate();
-      lgBody.querySelector('input')?.focus();
-    } catch (e) { err.className = 'lg-err'; err.textContent = '확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
-    finally { busy(false); }
-  }
-  async function doName() {
-    const name = lgBody.querySelector('[data-role="name"]').value.trim(), err = errBox();
-    if (!name) { err.className = 'lg-err'; err.textContent = '이름을 넣어 주세요.'; return; }
-    err.className = 'lg-err ok'; err.textContent = '확인 중…'; busy(true);
-    try {
-      const out = await postJSON({action: 'login', password: loginPending.pw, name});
-      if (!out.ok) { err.className = 'lg-err'; err.textContent = out.error || '확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'; return; }
-      const n = out.name || name;
-      loginSet({kind: 'gen', pw: loginPending.pw, name: n}, true);
-      try { localStorage.setItem(DEVICE_KEY, JSON.stringify({k: hashStr(loginPending.pw), name: n})); } catch (e) {}
-      loginPending = null;
-      finish();
-    } catch (e) { err.className = 'lg-err'; err.textContent = '확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
-    finally { busy(false); }
-  }
-  function finish() { closeGate(false); renderSlot(); }
-
-  slot.addEventListener('click', e => {
-    const a = e.target.closest('[data-login]')?.dataset.login;
-    if (a === 'open') openGate();
-    else if (a === 'out') { loginSet(null); renderSlot(); }
-  });
-  gate.addEventListener('click', e => {
-    if (e.target === gate) return closeGate(true);
-    const k = e.target.closest('[data-kind]');
-    if (k) { loginKind = k.dataset.kind; renderGate(); lgBody.querySelector('input')?.focus(); return; }
-    const a = e.target.closest('[data-login]')?.dataset.login;
-    if (a === 'in') doLogin();
-    else if (a === 'name') doName();
-    else if (a === 'cancel') { loginPending = null; renderGate(); }
-    else if (a === 'browse' || a === 'close') closeGate(true);
-  });
-  gate.addEventListener('keydown', e => {
-    if (e.key === 'Escape') return closeGate(true);
-    if (e.key !== 'Enter') return;
-    if (e.target.matches('[data-role="pw"]')) doLogin();
-    else if (e.target.matches('[data-role="name"]')) doName();
-  });
-
-  renderSlot();
-  // 처음 들어온 분께 로그인 창을 한 번 보여 줍니다 ('그냥 둘러보겠습니다'를 누르면 이번 방문 동안은 다시 뜨지 않습니다).
-  if (configured && !loginGet()) {
-    let browsed = false; try { browsed = sessionStorage.getItem(BROWSE_KEY) === '1'; } catch (e) {}
-    if (!browsed) setTimeout(openGate, 600);
-  }
 </script>
+<script src="auth.js" data-gate="auto"></script>
 </body>
 </html>
