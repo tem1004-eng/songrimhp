@@ -251,7 +251,10 @@
   .v-card p{margin-top:4px;font-size:13.5px;color:rgba(255,255,255,.75);line-height:1.6}
   .v-card .v-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;font-weight:500;color:var(--gold2)}
   .v-card .v-go svg{width:14px;height:14px}
-  .v-card.play .v-ic{width:58px;height:58px;padding:16px;border-radius:50%;background:rgba(201,164,92,.9);color:var(--pine)}
+  .v-card.video{justify-content:flex-start;padding-top:0}
+  .v-card.video .v-player{position:relative;margin:0 -20px 14px;aspect-ratio:16/9;background:#000;border-bottom:1px solid rgba(230,207,155,.28)}
+  .v-card.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .v-card.video .v-no{display:none}
   @media (max-width:960px){
     .viewer{margin-top:84px}
     .v-card{flex-basis:78%;min-height:180px}
@@ -358,7 +361,14 @@
       <a class="v-card" href="#disciple" style="--bg:linear-gradient(150deg,#2c5e4b,#10291f)"><span class="v-no">01</span><svg class="v-ic"><use href="#i-book"/></svg><h3>제자양육</h3><p>새가족반부터 사역자반까지, 5단계로 함께 자라 갑니다</p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
       <a class="v-card" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p>영아부 · 주일학교 · 중고등부 · 청년부</p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
       <a class="v-card" href="#news" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p>공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="v-card play" href="http://www.song-rim.org/bbs/zboard.php?id=youtube_sermon" target="_blank" rel="noopener" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)"><span class="v-no">04</span><svg class="v-ic"><use href="#i-playfill"/></svg><h3>예배영상</h3><p>주일 설교 영상을 다시 볼 수 있습니다</p><span class="v-go">영상 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <div class="v-card video" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)">
+        <!-- 구미송림교회 유튜브 채널(UCmUaO671PLcRWQmWs-qhLdg)의 업로드 목록: 새 설교가 올라오면 자동으로 맨 앞에 나옵니다 -->
+        <div class="v-player"><iframe src="https://www.youtube.com/embed/videoseries?list=UUmUaO671PLcRWQmWs-qhLdg&amp;rel=0&amp;playsinline=1" title="구미송림교회 예배영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <span class="v-no">04</span>
+        <h3>예배영상</h3>
+        <p>최신 주일 설교부터 차례로 이어서 볼 수 있습니다</p>
+        <a class="v-go" href="https://www.youtube.com/channel/UCmUaO671PLcRWQmWs-qhLdg/videos" target="_blank" rel="noopener">유튜브 채널에서 보기<svg><use href="#i-arrow"/></svg></a>
+      </div>
     </div>
   </div>
   <div class="wrap hero-inner">
@@ -629,7 +639,7 @@
     const track = document.getElementById('vTrack'), dotsBox = document.getElementById('vDots');
     const cards = [...track.children];
     // 끝에서 처음으로 자연스럽게 이어지도록 카드를 한 벌 더 붙입니다.
-    cards.forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1; track.appendChild(k); });
+    cards.forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1; k.querySelectorAll('a,iframe').forEach(x => x.tabIndex = -1); track.appendChild(k); });
     const all = [...track.children], n = cards.length;
     const step = () => all[1].offsetLeft - all[0].offsetLeft;
     const cur = () => Math.round(track.scrollLeft / step());
@@ -647,6 +657,10 @@
     track.addEventListener('scroll', () => { mark(); clearTimeout(track._t); track._t = setTimeout(wrapBack, 250); }, {passive: true});
     ['mouseenter', 'touchstart', 'focusin'].forEach(e => track.addEventListener(e, () => paused = true, {passive: true}));
     ['mouseleave', 'touchend', 'focusout'].forEach(e => track.addEventListener(e, () => { paused = false; restart(); }, {passive: true}));
+    // 예배영상을 누르면(재생 화면으로 포커스가 옮겨 가면) 뷰어창이 넘어가지 않도록 멈춥니다.
+    addEventListener('blur', () => setTimeout(() => {
+      if (document.activeElement && document.activeElement.tagName === 'IFRAME' && track.contains(document.activeElement)) { paused = true; clearInterval(timer); }
+    }));
     mark(); restart();
   })();
   /* ───── 로그인 ─────
