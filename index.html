@@ -239,9 +239,9 @@
   .v-dots{display:flex;gap:6px}
   .v-dots button{width:7px;height:7px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.3);cursor:pointer;transition:width .35s var(--ease),background .35s}
   .v-dots button.on{width:22px;background:var(--gold)}
-  .v-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .v-track{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .v-track::-webkit-scrollbar{display:none}
-  .v-card{position:relative;isolation:isolate;flex:0 0 calc((100% - 42px)/4);min-height:200px;padding:22px 20px 20px;border-radius:6px;overflow:hidden;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;border:1px solid rgba(230,207,155,.28);box-shadow:0 20px 40px -24px rgba(0,0,0,.6);transition:border-color .4s}
+  .v-card{position:relative;isolation:isolate;flex:0 0 calc((100% - 42px)/4);min-height:200px;padding:22px 20px 20px;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;border:1px solid rgba(230,207,155,.28);box-shadow:0 20px 40px -24px rgba(0,0,0,.6);transition:border-color .4s}
   .v-card:hover{border-color:rgba(230,207,155,.6)}
   .v-card::before{content:"";position:absolute;inset:0;background:var(--bg);z-index:-1}
   .v-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,16,11,.55));z-index:-1}
@@ -258,7 +258,7 @@
   @media (max-width:960px){
     .viewer{margin-top:84px}
     .v-card{flex-basis:78%;min-height:180px}
-    .v-track{margin:0 -22px;padding:0 22px;scroll-padding:0 22px}
+    .v-track{margin:0 -22px;padding:0 22px}
   }
   /* ───── 로그인 (구미은혜로교회 방식: 휴대폰 뒷자리 4자리 + 처음 한 번 이름) ───── */
   .menu .login-li{display:flex;align-items:center;gap:4px}
@@ -634,34 +634,77 @@
     link.classList.add('active');
   }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
-  /* 뷰어창: 오른쪽에서 왼쪽으로 한 칸씩 돌아갑니다. 손가락으로 밀거나 마우스를 올리면 잠시 멈춥니다. */
+  /* 뷰어창: 오른쪽에서 왼쪽으로 천천히 계속 흘러갑니다.
+     스마트폰·태블릿에서는 손가락으로 잡고 좌우로 움직이면 그대로 따라오고, 손을 떼면 다시 흐르기 시작합니다.
+     PC에서는 마우스를 올리면 멈춥니다. 예배영상을 누르면 영상을 보는 동안 멈춥니다. */
   (() => {
     const track = document.getElementById('vTrack'), dotsBox = document.getElementById('vDots');
-    const cards = [...track.children];
-    // 끝에서 처음으로 자연스럽게 이어지도록 카드를 한 벌 더 붙입니다.
-    cards.forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1; k.querySelectorAll('a,iframe').forEach(x => x.tabIndex = -1); track.appendChild(k); });
-    const all = [...track.children], n = cards.length;
-    const step = () => all[1].offsetLeft - all[0].offsetLeft;
-    const cur = () => Math.round(track.scrollLeft / step());
-    const go = i => track.scrollTo({left: i * step(), behavior: 'smooth'});
-    const wrapBack = () => { if (cur() >= n) track.scrollTo({left: (cur() - n) * step(), behavior: 'instant'}); };
+    const cards = [...track.children], n = cards.length;
+    // 어느 쪽으로 밀어도 끝이 없도록 앞뒤에 카드를 한 벌씩 더 붙입니다. (앞 복사본 | 원래 카드 | 뒤 복사본)
+    const copy = () => cards.map(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1; k.querySelectorAll('a,iframe').forEach(x => x.tabIndex = -1); return k; });
+    copy().reverse().forEach(k => track.prepend(k));
+    copy().forEach(k => track.append(k));
+    const all = [...track.children];
+    const SPEED = 32;                          // 1초에 움직이는 거리(px)
+    const setW = () => all[n].offsetLeft - all[0].offsetLeft;   // 카드 한 벌의 너비
+    const stepW = () => all[1].offsetLeft - all[0].offsetLeft;  // 카드 한 장 + 간격
+    let pos = 0, holding = false, hover = false, watching = false, idleUntil = 0, last = 0;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 가운데 벌을 벗어나면 같은 모습의 자리로 몰래 옮겨 끝없이 이어지게 합니다.
+    const wrap = () => {
+      const w = setW();
+      if (pos < w * 0.5) pos += w; else if (pos > w * 1.5) pos -= w;
+      track.scrollLeft = pos;
+    };
     const dots = cards.map((_, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${i + 1}번째 보기`);
-      b.addEventListener('click', () => { go(i); restart(); }); dotsBox.appendChild(b); return b;
+      b.addEventListener('click', () => {
+        idleUntil = performance.now() + 2500;
+        track.scrollTo({left: setW() + i * stepW(), behavior: 'smooth'});
+      });
+      dotsBox.appendChild(b); return b;
     });
-    const mark = () => { const i = cur() % n; dots.forEach((d, j) => d.classList.toggle('on', j === i)); };
-    const next = () => { wrapBack(); go(cur() + 1); };
-    let timer = null, paused = false;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const restart = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!paused && !document.hidden) next(); }, 3500); };
-    track.addEventListener('scroll', () => { mark(); clearTimeout(track._t); track._t = setTimeout(wrapBack, 250); }, {passive: true});
-    ['mouseenter', 'touchstart', 'focusin'].forEach(e => track.addEventListener(e, () => paused = true, {passive: true}));
-    ['mouseleave', 'touchend', 'focusout'].forEach(e => track.addEventListener(e, () => { paused = false; restart(); }, {passive: true}));
-    // 예배영상을 누르면(재생 화면으로 포커스가 옮겨 가면) 뷰어창이 넘어가지 않도록 멈춥니다.
+    const mark = () => {
+      const i = ((Math.round(track.scrollLeft / stepW()) % n) + n) % n;
+      dots.forEach((d, j) => d.classList.toggle('on', j === i));
+    };
+
+    const frame = t => {
+      const dt = last ? Math.min(t - last, 64) : 0; last = t;
+      const moving = !reduce && !holding && !hover && !watching && !document.hidden && t > idleUntil;
+      if (moving) { pos += SPEED * dt / 1000; wrap(); }
+      requestAnimationFrame(frame);
+    };
+
+    // 손가락이나 마우스로 직접 움직이는 동안에는 자동 흐름을 멈추고, 손을 떼고 미끄러짐이 끝나면 다시 흐릅니다.
+    track.addEventListener('scroll', () => {
+      if (Math.abs(track.scrollLeft - pos) > 1) {   // 사람이 움직인 경우
+        pos = track.scrollLeft;
+        idleUntil = performance.now() + 900;
+        if (!holding) wrap();
+      }
+      mark();
+    }, {passive: true});
+    track.addEventListener('touchstart', () => { holding = true; }, {passive: true});
+    const release = () => { holding = false; pos = track.scrollLeft; idleUntil = performance.now() + 900; };
+    track.addEventListener('touchend', release, {passive: true});
+    track.addEventListener('touchcancel', release, {passive: true});
+    track.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) hover = true; });
+    track.addEventListener('mouseleave', () => { hover = false; });
+
+    // 예배영상을 누르면(재생 화면으로 포커스가 옮겨 가면) 흐름을 멈추고, 다른 곳을 누르면 다시 흐릅니다.
     addEventListener('blur', () => setTimeout(() => {
-      if (document.activeElement && document.activeElement.tagName === 'IFRAME' && track.contains(document.activeElement)) { paused = true; clearInterval(timer); }
+      const a = document.activeElement;
+      if (a && a.tagName === 'IFRAME' && track.contains(a)) watching = true;
     }));
-    mark(); restart();
+    addEventListener('focus', () => { watching = false; });
+    document.addEventListener('pointerdown', e => { if (!track.contains(e.target)) watching = false; });
+
+    const start = () => { pos = setW(); track.scrollLeft = pos; mark(); };
+    start();
+    addEventListener('resize', () => { pos = setW() + (pos % setW()); wrap(); });
+    requestAnimationFrame(frame);
   })();
   /* ───── 로그인 ─────
      구미은혜로교회(gmgc.kr)와 같은 방식입니다.
