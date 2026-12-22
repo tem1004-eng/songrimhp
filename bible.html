@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>성경읽기 | 구미송림교회</title>
+<meta name="description" content="구미송림교회 성경읽기 - 성경 본문 읽기, 소리로 듣기, 각장 통독표, 이어읽기">
+<meta name="theme-color" content="#10291f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="auth.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=swap&text=%EA%B5%AC%EB%AF%B8%EC%86%A1%EB%A6%BC%EA%B5%90%ED%9A%8C" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="board.css">
+<style>
+/* ───── 성경읽기 (구미은혜로교회 gmgc.kr 성경읽기를 그대로 옮김) ───── */
+#bible{--ink:#2b2a27;--muted:#6f6a60;--line:#e5dfd3;--card:#ffffff;--accent:#7a5c2e;--accent-soft:#f1e9da;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);line-height:1.7}
+body{background:#fbf9f4}
+.page{padding:calc(var(--navH,76px) + 26px) 0 80px;min-height:70vh}
+#bible .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+#bible .page-head{margin-bottom:22px}
+#bible h2{font-size:1.7rem;margin:0 0 6px;letter-spacing:-.02em;position:relative;padding-left:14px;font-weight:700}
+#bible h2::before{content:"";position:absolute;left:0;top:.25em;bottom:.25em;width:4px;border-radius:2px;background:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:auto;padding:12px 24px;border-radius:999px;background:linear-gradient(135deg,#7a5c2e,#b08a4f);color:#fff;text-decoration:none;font-weight:600;border:0;cursor:pointer;font-size:.95rem;font-family:inherit;box-shadow:0 6px 18px rgba(122,92,46,.30);transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{background:linear-gradient(135deg,#7a5c2e,#b08a4f);transform:translateY(-2px);box-shadow:0 10px 24px rgba(122,92,46,.38);color:#fff}
+.mini{padding:4px 10px;border:1px solid var(--line,#e5dfd3);background:#fff;border-radius:8px;font:inherit;font-size:.82rem;cursor:pointer;color:var(--muted,#6f6a60);text-decoration:none;display:inline-block;white-space:nowrap;line-height:1.4}
+.mini:hover{border-color:#7a5c2e;color:#7a5c2e}
+#bible .empty{color:var(--muted);font-size:.95rem;padding:10px 0}
+/* 로그인 안내 (송림 로그인 창을 엽니다) */
+.bb-login-slot .sr-bb-login{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;padding:14px 16px;border:2px solid #b08a4f;border-radius:18px;background:#fff;box-shadow:0 6px 18px rgba(40,30,10,.12),0 0 0 3px rgba(255,215,120,.45);font-weight:700;color:#5a4426}
+.bb-login-slot .sr-bb-login .btn{padding:9px 20px}
+footer{margin-bottom:var(--barH,0px)}
+
+.mark{width:46px;height:46px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid rgba(255,255,255,.6);box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;flex:0 0 auto;position:relative;z-index:1}
+.mark img{width:100%;height:100%;object-fit:contain;padding:3px}
+.mark.nofile img{display:none}
+.mark.nofile .mark-fb{display:flex}
+.dict-pop{position:fixed;z-index:200;max-width:300px;background:#fffdf7;border:1px solid #d9cba9;border-radius:14px;box-shadow:0 12px 30px rgba(40,30,10,.25);padding:12px 14px 10px;font-size:.95rem;line-height:1.6;color:#2b2418}
+.dict-pop[hidden]{display:none}
+.dict-pop .dp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.dict-pop .dp-word{font-weight:800;font-size:1.05rem;color:#6b4a1e}
+.dict-pop .dp-x{border:0;background:#f4efe4;width:28px;height:28px;border-radius:50%;cursor:pointer;color:#444;flex:0 0 auto}
+.dict-pop .dp-text{margin:0 0 6px}
+.dict-pop .dp-more{font-size:.85rem}
+.bible-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.bible-tabs .btn:not(.on){background:#8a8f7a}
+.bible-tabs .btn.on{background:var(--accent)}
+.bible-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.bible-bar select,.bible-tts select,.plan-head input{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.bible-tts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;padding:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.85rem;line-height:1.3}
+.bible-tts label{display:inline-flex;align-items:center;gap:4px}
+.fz-group{display:inline-flex;align-items:center;gap:6px}
+.fz-group .mini:disabled{opacity:.4;cursor:default}
+.bb-fixed .bb-sel .fz-group .mini{padding:6px 8px;font-size:.78rem;min-height:34px}
+.tts-note{color:var(--muted);font-size:.85rem}
+.bible-text{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;line-height:2;font-size:var(--bb-fz,1.05rem);min-height:300px;max-height:calc(100vh - 230px);max-height:calc(100svh - 230px);overflow:auto}
+.bible-text .bb-h{margin:0 0 10px;font-size:1.2rem}
+.bible-text .sec{display:block;font-weight:700;color:var(--accent);margin:14px 0 4px}
+.bible-text .vs{display:block;padding:2px 6px;border-radius:6px;cursor:pointer}
+.bible-text.bold,.bible-text.bold .vs{font-weight:700}
+.bible-text.bb-pinned{position:fixed;z-index:3;margin:0;max-height:none;box-sizing:border-box;box-shadow:0 6px 18px rgba(40,30,10,.10)}
+.bb-wrap{position:relative}
+#bb-progress{position:fixed;right:6px;top:70px;height:300px;width:14px;border-radius:8px;background:rgba(90,70,40,.16);z-index:5;pointer-events:none}
+#bb-progress[hidden]{display:none}
+#bb-progress .fill{position:absolute;left:0;top:0;width:100%;height:0;border-radius:6px;background:linear-gradient(#d9a441,#7a5b1f);transition:height .4s ease}
+#bb-progress .mark{position:absolute;left:50%;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#d7261e;border:3px solid #fff;box-shadow:0 0 0 4px rgba(215,38,30,.22),0 2px 6px rgba(0,0,0,.35);transition:top .4s ease}
+#bb-progress .lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:-24px;white-space:nowrap;font-size:.72rem;font-weight:700;color:#6b4f1d;background:rgba(255,253,247,.95);border-radius:8px;padding:1px 6px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+@media (max-width:640px){
+  #bb-progress{right:4px;width:12px}
+}
+.bible-text .vs:hover{background:#f6f1e6}
+.bible-text .vs b{color:var(--accent);margin-right:8px;font-size:.8em}
+.bible-text .vs.seen{background:#e4e4e4}
+.bible-text .vs.picked{background:#cfe6ff}
+.bible-text .vs.now{background:#fff3c4}
+.bible-text .vs{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sel-bar{position:fixed;right:12px;bottom:96px;z-index:70;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;background:#fffdf7;border:1px solid var(--line);box-shadow:0 10px 26px rgba(40,30,10,.22)}
+.sel-bar[hidden]{display:none}
+.sel-bar span{font-size:.85rem;color:var(--muted);margin-right:4px}
+.plan-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:10px}
+.plan-head label{display:inline-flex;gap:8px;align-items:center}
+.plan-count{font-weight:700;color:var(--accent)}
+.plan-help{font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+.plan-bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.plan-bar i{display:block;height:100%;background:var(--accent)}
+.plan-table{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.plan-row.done .txt{text-decoration:line-through;color:var(--muted)}
+.bb-login-hint{margin:0 0 4px;color:var(--muted);font-size:.82rem;line-height:1.3}
+.plan-row .mark{color:var(--accent);font-weight:700}
+.ch-book-head{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.ch-book.all .ch-book-head b::after{content:' ✔';color:var(--accent)}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.ch-cell.done{background:var(--accent);color:#fff;border-color:var(--accent)}
+.resume-box{position:sticky;top:calc(var(--navH,64px) + 4px);z-index:4;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:8px 14px;margin-bottom:6px;background:#fff8e1;border:1px solid #e8d48a;border-radius:12px}
+.bb-resume-hint{font-size:1em;color:#7a5a12;font-weight:400}
+.celeb-test{display:none;margin-left:12px;vertical-align:middle;font:inherit;font-size:.85rem;font-weight:700;padding:6px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#9a1f1f,#cc3b3b);color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(154,31,31,.3)}
+body.admin-login .celeb-test{display:inline-flex;align-items:center}
+.bb-next{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;font-size:.92rem;padding:7px 14px}
+.bb-rate{display:inline-flex;align-items:center;gap:4px;font-size:.85rem}
+.bb-start-ready{animation:bbBlink 1s ease-in-out infinite;box-shadow:0 0 0 3px #ffd54a}
+.bb-next.bb-ready{animation:bbBlink 1s ease-in-out infinite;box-shadow:0 0 0 3px #ffd54a}
+.bb-fixed{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px 10px;background:#fffdf7;border-top:2px solid var(--accent);box-shadow:0 -6px 18px rgba(40,30,10,.18)}
+.bb-fixed .bb-sel{display:flex;gap:6px}
+.bb-fixed select{padding:6px 8px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.bb-fixed .bb-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bb-fold{display:none}
+.bb-fixed .bb-btns .bb-fold{display:none}
+.bible-pane[data-pane="read"]{padding-bottom:calc(var(--barH,100px) + 8px)}
+@media (max-width:640px){
+  .bb-fixed{gap:4px;padding:6px 6px}
+  .bb-fixed .bb-sel{display:none}
+  .bb-fixed.bb-open .bb-sel{display:flex;width:100%;justify-content:center}
+  .bb-fixed .bb-btns .mini,.bb-fixed .bb-btns .btn{padding:7px 8px;font-size:.8rem;min-height:36px}
+  .bb-fold{display:inline-block;padding:7px 9px;font-size:.8rem;min-height:36px}
+  .bb-fixed .bb-btns .bb-fold{display:inline-block}
+  .bible-tts{display:none}
+}
+.voice-read-badge{display:inline-flex;align-items:center;vertical-align:middle;margin-left:8px;padding:5px 12px;border-radius:999px;background:#e07a1f;color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;cursor:pointer;animation:voiceBlink 1.1s ease-in-out infinite}
+.voice-read-badge[hidden]{display:none}
+.voice-toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:400;max-width:min(92vw,460px);padding:12px 18px;border-radius:12px;background:#2b2a27;color:#fff;font-weight:700;font-size:.95rem;line-height:1.5;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.3);word-break:keep-all}
+.voice-toast[hidden]{display:none}
+.bb-help-btn{vertical-align:middle;font:inherit;font-size:.8rem;font-weight:700;padding:5px 12px;border:1px solid #7a5c2e;border-radius:999px;background:#fff;color:#7a5c2e;cursor:pointer;white-space:nowrap}
+.bb-help-btn:hover{background:#fbf6ea}
+.bb-memo{position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.bb-memo[hidden]{display:none}
+.bb-memo-box{width:min(92vw,560px);max-height:82vh;display:flex;flex-direction:column;background:#fffbe8;border:1px solid #e6d9a8;border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.3);overflow:hidden}
+.bb-memo-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #e6d9a8;background:#fff3c4}
+.bb-memo-x{border:0;background:transparent;font-size:1.1rem;cursor:pointer;color:#555;padding:2px 6px}
+.bb-memo-body{overflow:auto;padding:14px 18px 18px;line-height:1.7;font-size:.95rem;word-break:keep-all}
+.bb-memo-body p{margin:0 0 10px}
+.bible-lib-btn{display:none;align-items:center;vertical-align:middle;margin-left:8px;padding:5px 12px;border-radius:999px;background:#7a5c2e;color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;text-decoration:none}
+body.logged-in .bible-lib-btn{display:inline-flex}
+.eye-btn{width:86px;height:86px;border-radius:50%;border:3px solid #7a5c2e;background:#fff;color:#7a5c2e;font:inherit;font-size:.8rem;font-weight:700;line-height:1.3;cursor:pointer;box-shadow:0 4px 12px rgba(40,30,10,.18);transition:background .2s,color .2s;flex:0 0 auto}
+.eye-btn:hover{background:#fbf6ea}
+.eye-btn.on{background:#7a5c2e;color:#fff}
+.bible-tabs .eye-top{margin-left:auto;width:74px;height:74px;font-size:.74rem;align-self:center}
+#celebrate{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden;animation:celebOut .7s ease 9.3s forwards}
+#celebrate canvas{position:absolute;inset:0;width:100%;height:100%}
+.celeb-flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,250,220,.85),rgba(255,255,255,0) 70%);opacity:0}
+.celeb-flash.on{animation:celebFlash .45s ease-out}
+.celeb-msg{position:absolute;left:50%;top:18%;transform:translate(-50%,-50%);background:rgba(255,253,245,.95);border:3px solid #e7c98a;border-radius:18px;padding:14px 24px;font-size:clamp(1.05rem,4.4vw,1.8rem);font-weight:800;color:#7a5c2e;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap;animation:celebPop .6s cubic-bezier(.2,1.4,.4,1) both}
+.celeb-msg span{display:inline-block;animation:celebBounce 1s ease-in-out infinite}
+[data-view="bible"].page, .page[data-view="bible"]{padding-top:10px}
+[data-view="bible"] .page-head{margin-bottom:6px}
+.copy-btn.done{background:var(--c);color:#fff}
+#intro.done{opacity:0;pointer-events:none}
+.login-box.login-spot{animation:loginSpot 1.2s ease-in-out infinite}
+.bb-login-slot{margin:0 0 4px;max-width:100%;overflow:hidden}
+.bb-login-slot[hidden]{display:none}
+.bb-login-slot .login-box{display:flex;width:100%;max-width:100%;box-sizing:border-box;margin:0;justify-content:center}
+#login-gate{position:fixed;inset:0;z-index:700;background:rgba(40,30,10,.45);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#login-gate[hidden]{display:none}
+
+@keyframes bbBlink{0%,100%{background:var(--accent);transform:scale(1)}50%{background:#e8891d;transform:scale(1.08)}}
+
+@keyframes voiceBlink{0%,100%{opacity:1}50%{opacity:.25}}
+
+@keyframes celebFlash{0%{opacity:.9}100%{opacity:0}}
+
+@keyframes celebPop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+
+@keyframes celebBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px);color:#e74c3c}}
+
+@keyframes celebOut{to{opacity:0}}
+
+@keyframes loginSpot{0%,100%{box-shadow:0 6px 18px rgba(40,30,10,.18),0 0 0 3px rgba(215,38,30,.15)}50%{box-shadow:0 6px 18px rgba(40,30,10,.18),0 0 0 6px rgba(215,38,30,.75)}}
+.ch-book{margin-bottom:16px}
+.ch-book-head{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.ch-book.all .ch-book-head b::after{content:' ✔';color:var(--accent)}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.ch-cell{position:relative;padding:9px 0;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;cursor:pointer}
+.ch-cell.done{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ch-cell i{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:.7rem;background:#fff;color:var(--accent);border-radius:999px;padding:0 3px;line-height:1.3}
+/* 송림 홈페이지는 윗메뉴가 화면 위에 고정되어 있으므로 그 높이만큼 띄웁니다 */
+section#bible.page{padding-top:calc(var(--navH,64px) + 22px)}
+</style>
+</head>
+<body>
+
+<header id="header" class="solid">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><img class="logo-mark" src="img/logo-mark.svg" alt=""><span class="logo-name">구미송림교회</span></a>
+    <nav class="menu-scroll" aria-label="주요 메뉴">
+      <ul class="menu">
+        <li><a href="index.html#about">교회소개</a></li>
+        <li><a href="index.html#worship">예배안내</a></li>
+        <li><a href="index.html#disciple">제자양육</a></li>
+        <li><a href="index.html#next">다음세대</a></li>
+        <li><a class="active" href="index.html#mission">선교·말씀</a></li>
+        <li><a href="index.html#news">교회소식</a></li>
+        <li><a href="index.html#visit">오시는 길</a></li>
+        <li class="login-li" id="loginSlot" hidden></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="view page active" data-view="bible" id="bible">
+  <div class="wrap">
+    <div class="page-head">
+      <h2>성경읽기 <button type="button" class="bb-help-btn" id="bb-help-btn">📖 설명보기</button> <span class="voice-read-badge" id="bb-voice-badge" hidden>🎤 음성명령 실행중</span> <button type="button" class="celeb-test" id="celeb-test">🎺 팡파레 테스트</button> <button type="button" class="celeb-test" id="song-test">🎶 신구약 읽은 후 팡파레</button></h2>
+      <div class="bb-memo" id="bb-memo" hidden role="dialog" aria-modal="true" aria-labelledby="bb-memo-title"><div class="bb-memo-box"><div class="bb-memo-head"><b id="bb-memo-title">📝 성경읽기 설명</b><button type="button" class="bb-memo-x" id="bb-memo-close" aria-label="닫기">✕</button></div><div class="bb-memo-body"><p>ㅇ 눈으로 성경읽기: 본문 위의 동그란 <b>눈으로 성경읽기</b> 버튼을 누르면 시작됩니다. 버튼을 누르지 않으면 화면을 움직여도 기록되지 않습니다.</p><p>ㅇ 컴퓨터: 마우스를 절 위로 지나가면 그 절이 회색으로 바뀝니다.</p><p>ㅇ 스마트폰: 화면을 손가락으로 위로 밀어 올리면 지나간 절이 회색으로 바뀝니다.</p><p>모든 절을 지나 화면 끝까지 내려가면 다음 버튼이 깜박입니다. 다시 누르면 꺼집니다.</p><p>ㅇ 절 복사: 컴퓨터는 절을 클릭하고 Shift+클릭으로 범위를 넓힌 뒤 오른쪽 버튼을 누르면 복사됩니다. 휴대폰은 절을 길게 누르면 복사 선택 모드가 되고, 절을 눌러 범위를 정한 뒤 📋 복사를 누릅니다.</p><p>ㅇ 음성으로 성경읽기: 🎤 음성명령을 켜고 "읽기시작", "이어읽기", "정지"라고 말하면 소리로 읽고 멈춥니다. 장을 끝까지 읽으면 각장 통독표에 자동으로 체크됩니다.</p></div></div></div>
+    </div>
+    <div class="bb-login-slot" id="bb-login-slot" hidden></div>
+    <div class="resume-box" id="bb-resume" hidden></div>
+    <div class="bible-tabs">
+      <button class="btn on" type="button" data-btab="read">📖 성경 읽기</button>
+      <button class="btn" type="button" data-cont>⏩ 성경 이어읽기</button>
+      <button class="btn" type="button" data-btab="plan">✅ 각장 통독표</button>
+      <button class="eye-btn eye-top" type="button" id="eye-btn" aria-pressed="false">눈으로<br>성경읽기</button>
+    </div>
+    <div class="bible-pane" data-pane="read">
+      <p class="bb-login-hint" id="bb-login-hint"></p>
+      <div class="bb-bar-slot" data-bb-bar="top"></div>
+      <div class="bb-wrap">
+        <div class="bible-text" id="bb-text"><div class="empty">성경 본문을 불러오는 중…</div></div>
+        <div id="bb-progress" hidden title="0% 읽음"><div class="fill"></div><div class="mark"></div><div class="lbl"></div></div>
+      </div>
+      <div class="bb-bar-slot" data-bb-bar="bottom"></div>
+      <div class="sel-bar" id="sel-bar" hidden><span data-role="cnt"></span><button class="btn" type="button" data-sel="copy">📋 복사</button><button class="mini" type="button" data-sel="cancel">✕ 취소</button></div>
+    </div>
+    <div class="bible-pane" data-pane="plan" hidden>
+      <div class="plan-head"><span class="plan-count" id="plan-count"></span></div>
+      <p class="plan-help" id="plan-help">장을 누르면 읽음 ↔ 안 읽음이 바로 바뀌고 자동으로 저장됩니다.</p>
+      <div class="plan-bar"><i id="plan-fill" style="width:0%"></i></div>
+      <div class="plan-table" id="plan-table"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <a class="logo" href="index.html"><img class="logo-mark" src="img/logo-mark.svg" alt=""><span class="logo-name">구미송림교회</span></a>
+      <p style="margin-top:12px">대한예수교장로회(합동) 구미노회</p>
+    </div>
+    <p>경북 구미시 고아읍 들성로 9길 4-53 (문성리 1272)<br>사무실 054-454-0176</p>
+  </div>
+</footer>
+
+<script src="auth.js"></script>
+<script>
+/* 성경읽기: 구미은혜로교회(gmgc.kr) 성경읽기 코드를 그대로 옮기고, 로그인·기록 저장만 송림 홈페이지에 연결했습니다.
+   읽은 기록은 이 기기에 저장되고, 로그인하면 서버(Code.gs의 bibleSave/bibleGet)에 맞춰져 다른 기기에서도 이어집니다. */
+(() => {
+  const SRA = window.SR;
+  const configured = SRA.configured, loginGet = SRA.loginGet, postJSON = SRA.postJSON;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const route_current = 'bible';
+  function copyText(text){
+    if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); }catch(e){ reject(e); } finally { ta.remove(); }
+    });
+  }
+  /* ---------- 성경읽기 · 성경통독표 · 소리 듣기 · 통독 기록 ---------- */
+  const BOOK_NAMES = ["창세기", "출애굽기", "레위기", "민수기", "신명기", "여호수아", "사사기", "룻기", "사무엘상", "사무엘하", "열왕기상", "열왕기하", "역대상", "역대하", "에스라", "느헤미야", "에스더", "욥기", "시편", "잠언", "전도서", "아가", "이사야", "예레미야", "예레미야애가", "에스겔", "다니엘", "호세아", "요엘", "아모스", "오바댜", "요나", "미가", "나훔", "하박국", "스바냐", "학개", "스가랴", "말라기", "마태복음", "마가복음", "누가복음", "요한복음", "사도행전", "로마서", "고린도전서", "고린도후서", "갈라디아서", "에베소서", "빌립보서", "골로새서", "데살로니가전서", "데살로니가후서", "디모데전서", "디모데후서", "디도서", "빌레몬서", "히브리서", "야고보서", "베드로전서", "베드로후서", "요한일서", "요한이서", "요한삼서", "유다서", "요한계시록"];
+  const BOOK_CH = [50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22];
+  const BIBLE_CHAPTERS = (() => { const out = []; BOOK_CH.forEach((n, bi) => { for(let c = 1; c <= n; c++) out.push([bi, c]); }); return out; })();
+  const PLAN_DAYS = 365;
+  const planRange = k => [Math.floor(k * BIBLE_CHAPTERS.length / PLAN_DAYS), Math.floor((k + 1) * BIBLE_CHAPTERS.length / PLAN_DAYS)];
+  const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+  const addDaysYMD = (ymd, n) => new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+  const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } };
+  const lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+  const hashStr = str => { let h = 5381; for(const ch of str) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+
+  /* 통독 기록: 로그인 비밀번호별로 저장됩니다 */
+  const REC_KEY = () => { const l = loginGet(); return l ? 'bibleRec:' + hashStr(l.pw + ':' + (l.name || '')) : null; };
+  // 읽음 기록의 책 번호를 새 순서로 옮깁니다 (기록마다 한 번만)
+  const BIBLE_ORDER_V = 2;
+  const remapBi = bi => bi === 1 ? 12 : (bi >= 2 && bi <= 12 ? bi - 1 : bi);
+  const remapKey = k => { const m = /^(\d+)-(\d+)$/.exec(k); return m ? remapBi(Number(m[1])) + '-' + m[2] : k; };
+  function migrateRecOrder(r){
+    if(!r || (Number(r.v) || 1) >= BIBLE_ORDER_V) return r;
+    const out = { read: {}, resume: null, off: {}, v: BIBLE_ORDER_V };
+    Object.keys(r.read || {}).forEach(k => { out.read[remapKey(k)] = r.read[k]; });
+    Object.keys(r.off || {}).forEach(k => { out.off[remapKey(k)] = r.off[k]; });
+    if(r.resume) out.resume = Object.assign({}, r.resume, { bi: remapBi(Number(r.resume.bi)) });
+    return out;
+  }
+  function recGet(){
+    const k = REC_KEY(); if(!k) return null;
+    try{
+      let r = JSON.parse(lsGet(k, 'null'));
+      if(r && r.read && (Number(r.v) || 1) < BIBLE_ORDER_V){ r = migrateRecOrder(r); lsSet(k, JSON.stringify(r)); }
+      return r && r.read ? r : { read: {}, resume: null };
+    }catch(e){ return { read: {}, resume: null }; }
+  }
+  function recSet(r){ const k = REC_KEY(); if(k){ lsSet(k, JSON.stringify(r)); scheduleRecPush(); } }
+  /* 여러 기기 기록 맞추기: 같은 비밀번호의 기록을 서버에 저장하고 합칩니다 */
+  let pushTimer = null;
+  function scheduleRecPush(){ clearTimeout(pushTimer); pushTimer = setTimeout(pushRec, 1000); }
+  async function pushRec(){
+    const l = loginGet(); const rec = recGet();
+    if(!configured || !l || !rec) return;
+    try{
+      const out = await postJSON(Object.assign({ action:'bibleSave', data: rec }, SRA.auth()));
+      if(!out || !out.ok) throw new Error('save');
+    }catch(e){ clearTimeout(pushTimer); pushTimer = setTimeout(pushRec, 30000); }
+  }
+  // 권별 마지막 읽은 절: 두 기록 가운데 나중에 읽은 쪽을 남깁니다
+  const mergePos = (a, b) => { const out = Object.assign({}, a || {}); Object.keys(b || {}).forEach(k => { if(!out[k] || (Number(b[k].t) || 0) > (Number(out[k].t) || 0)) out[k] = b[k]; }); return out; };
+  const pickResume = (a, b) => { if(!a) return b || null; if(!b) return a; return (Number(b.t) || 0) > (Number(a.t) || 0) ? b : a; };
+  // 두 기록을 합칩니다. 날짜가 있으면 먼저 읽은 날을 남깁니다.
+  function mergeRead(a, b){
+    const out = Object.assign({}, a || {});
+    Object.keys(b || {}).forEach(k => {
+      const x = Number(out[k]) || 0, y = Number(b[k]) || 0;
+      if(!x) out[k] = b[k];
+      else if(!y) out[k] = out[k];
+      else out[k] = (x > 1e11 && y > 1e11) ? Math.min(x, y) : Math.max(x, y);
+    });
+    return out;
+  }
+  async function syncRec(){
+    const l = loginGet();
+    if(!configured || !l || !REC_KEY()) return;
+    try{
+      const out = await postJSON(Object.assign({ action:'bibleGet' }, SRA.auth()));
+      if(!out || !out.ok) return;
+      const srvRaw = (out.data && out.data.read) ? out.data : { read:{}, resume:null };
+      const srv = migrateRecOrder(srvRaw);
+      const local = recGet() || { read:{}, resume:null };
+      const read = mergeRead(srv.read, local.read);
+      const off = Object.assign({}, srv.off || {});
+      Object.keys(local.off || {}).forEach(k => { off[k] = Math.max(Number(off[k]) || 0, Number(local.off[k]) || 0); });
+      // 안 읽음 표시와 읽음 표시 중 더 나중에 한 쪽을 따릅니다
+      Object.keys(off).forEach(k => {
+        const rt = Number(read[k]) || 0;
+        if(rt > off[k]) delete off[k];
+        else delete read[k];
+      });
+      // 관리자가 기록을 되돌렸으면(rv가 새로우면) 이 기기의 기록은 버리고 서버 기록을 그대로 따릅니다
+      const srvRv = Number(srv.rv) || 0, locRv = Number(local.rv) || 0;
+      if(srvRv > locRv){
+        const adopt = { read: Object.assign({}, srv.read || {}), resume: srv.resume || null, off: Object.assign({}, srv.off || {}), pos: Object.assign({}, srv.pos || {}), v: BIBLE_ORDER_V, rv: srvRv };
+        lsSet(REC_KEY(), JSON.stringify(adopt));
+        bbRefresh();
+        return;
+      }
+      const merged = { read, resume: pickResume(local.resume, srv.resume), off, pos: mergePos(local.pos, srv.pos), v: BIBLE_ORDER_V, rv: Math.max(srvRv, locRv) };
+      if(merged.resume && merged.read[merged.resume.bi + '-' + merged.resume.c]) merged.resume = null;
+      lsSet(REC_KEY(), JSON.stringify(merged));
+      if(JSON.stringify(merged) !== JSON.stringify({ read: srvRaw.read, resume: srvRaw.resume, off: srvRaw.off || {}, pos: srvRaw.pos || {}, v: srvRaw.v || 0, rv: srvRv })) scheduleRecPush();
+      bbRefresh();
+    }catch(e){ /* 연결이 안 되면 이 기기의 기록을 그대로 씁니다 */ }
+  }
+
+  let BIBLE = null, bibleLoading = null, bibleLoadFailed = false, pendingPos = null, pendingContinue = false, endMarkedKey = '';
+  // 성경 순서: 창세기 다음 출애굽기 (역대상은 열왕기하 다음). 예전 순서의 파일이면 여기서 맞춥니다.
+  function fixBookOrder(arr){
+    if(!Array.isArray(arr) || !arr[1] || !arr[2] || arr[1].book_name !== '대상' || arr[2].book_name !== '출') return arr;
+    const a = arr.slice(); const [dae] = a.splice(1, 1); a.splice(12, 0, dae);
+    return a;
+  }
+  function loadBible(){
+    if(BIBLE || bibleLoading || bibleLoadFailed) return;
+    const getJSON = name => fetch(name).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+    bibleLoading = getJSON('bible.json').catch(() => getJSON('Bible.json'))
+      .then(data => {
+        BIBLE = fixBookOrder(data); bibleLoading = null;
+        bbSetup();
+        if(pendingPos){ const [bi, c] = pendingPos; pendingPos = null; bbSetPos(bi, c, false); }
+        else renderChapter();
+        if(pendingContinue){ pendingContinue = false; continueReading(); }
+        bbRefresh();
+        if(typeof placeBibleLogin === 'function') placeBibleLogin();
+      })
+      .catch(err => {
+        console.error(err); bibleLoading = null; bibleLoadFailed = true;
+        const t = document.getElementById('bb-text');
+        if(t) t.innerHTML = '<div class="empty">성경 본문(bible.json)을 불러오지 못했습니다. 잠시 후 새로 고침 해 주세요.</div>';
+      });
+  }
+
+  const bbAll = name => [...document.querySelectorAll(`[data-bb="${name}"]`)];
+  const bbFirst = name => document.querySelector(`[data-bb="${name}"]`);
+  const bbPos = () => [Number(bbFirst('book').value), Number(bbFirst('ch').value)];
+  const bbTextEl = () => document.getElementById('bb-text');
+  const hasTTS = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  function bbNote(t){ bbAll('note').forEach(n => { n.textContent = t; }); }
+  function barHTML(compact){
+    if(compact) return `
+      <div class="bb-fixed" data-bb-fixed>
+        <div class="bb-sel">
+          <select data-bb="book" aria-label="책"></select>
+          <select data-bb="ch" aria-label="장"></select>
+          <span class="fz-group"><button class="mini" type="button" data-bb="fzdown" aria-label="글자 더작게">가−</button><button class="mini" type="button" data-bb="fzup" aria-label="글자 더크게">가+</button><button class="mini" type="button" data-bb="bold" aria-pressed="false">굵게</button></span>
+        </div>
+        <div class="bb-btns">
+          <button class="mini" type="button" data-bb="prev">‹ 이전</button>
+          <button class="mini bb-next" type="button" data-bb="next">다음 ›</button>
+          <label class="bb-rate">속도 <select data-bb="rate"><option value="0.8">느리게</option><option value="1" selected>보통</option><option value="1.3">빠르게</option></select></label>
+          <button class="btn" type="button" data-bb="play">🔊 읽기 시작</button>
+          <button class="btn" type="button" data-bb="stop">⏹ 정지</button>
+          <button class="mini" type="button" data-bb="done">✔ 다 읽음</button>
+          <button class="mini" type="button" data-bb="mic">🎤 음성명령</button>
+          <button class="mini bb-fold" type="button" data-bb-fold>📖 메뉴 ▴</button>
+        </div>
+      </div>`;
+    return `
+      <div class="bible-bar">
+        <select data-bb="book" aria-label="책"></select>
+        <select data-bb="ch" aria-label="장"></select>
+        <button class="mini" type="button" data-bb="prev">‹ 이전 장</button>
+        <button class="mini bb-next" type="button" data-bb="next">다음 장 ›</button>
+        <span class="fz-group"><button class="mini" type="button" data-bb="fzdown" aria-label="글자 더작게">가 더작게</button><button class="mini" type="button" data-bb="fzup" aria-label="글자 더크게">가 더크게</button><button class="mini" type="button" data-bb="bold" aria-pressed="false">굵게</button></span>
+        <button class="mini" type="button" data-bb="copybook">📋 본문 복사</button>
+      </div>
+      <div class="bible-tts">
+        <button class="btn" type="button" data-bb="play">🔊 읽기 시작</button>
+        <button class="btn" type="button" data-bb="stop">⏹ 정지</button>
+        <button class="mini" type="button" data-bb="done">✔ 이 장 다 읽었어요</button>
+        <button class="mini" type="button" data-bb="mic">🎤 음성명령</button>
+        <label>속도 <select data-bb="rate"><option value="0.8">느리게</option><option value="1" selected>보통</option><option value="1.3">빠르게</option></select></label>
+        <label>목소리 <select data-bb="voice"></select></label>
+        <span class="tts-note" data-bb="note"></span>
+      </div>`;
+  }
+  function fillChapters(bi, c){
+    const html = Array.from({length: BOOK_CH[bi]}, (_, i) => `<option value="${i + 1}">${i + 1}장</option>`).join('');
+    bbAll('ch').forEach(s => { s.innerHTML = html; s.value = String(c); });
+  }
+  // 이 기기에 남겨 둔 마지막 절 (로그인이 풀려 있어도 이어 읽을 수 있도록)
+  function lastPosGet(){
+    try{ const r = JSON.parse(localStorage.getItem('bibleLastPos') || 'null'); return (r && Number.isInteger(r.bi) && Number.isInteger(r.c) && Number.isInteger(r.v)) ? r : null; }catch(e){ return null; }
+  }
+  function lastPosSet(p){ try{ if(p) localStorage.setItem('bibleLastPos', JSON.stringify(p)); else localStorage.removeItem('bibleLastPos'); }catch(e){} }
+  // 사용자가 직접 다른 장을 고르면 예전 '이어서 읽기' 자리는 지나간 것으로 보고 지웁니다
+  function bbForgetOldResume(bi, c){
+    const lp = lastPosGet(); if(lp && !(lp.bi === bi && lp.c === c)) lastPosSet(null);
+    const rr = recGet();
+    if(rr && rr.resume && !(rr.resume.bi === bi && rr.resume.c === c)){ rr.resume = null; recSet(rr); }
+  }
+  function bbSetPos(bi, c, play, quiet){
+    if(typeof selClear === 'function') selClear();
+    bbAll('book').forEach(s => { s.value = String(bi); });
+    fillChapters(bi, c);
+    renderChapter();
+    setTimeout(() => { updateBbProgress(); bbCheckEnd(); }, 50);
+    // 다음 장·이전 장·장 선택으로 자리를 옮기면 노란 박스도 그 장을 가리키도록 바로 바꿉니다
+    if(!quiet && !readingNow){ const box = document.getElementById('bb-resume'); if(box && BIBLE) paintIdleBox(box); }
+    if(typeof placeBibleLogin === 'function') placeBibleLogin();
+    if(play) ttsPlayFrom(0);
+  }
+  const FZ_STEPS = [0.9, 1, 1.05, 1.2, 1.35, 1.5, 1.7, 1.9, 2.1, 2.3];   // 성경 본문 글자 크기(rem)
+  let fzIdx = 2;                                           // 기본값 1.05rem
+  let bbBold = false;                                      // 굵은 글씨로 보기
+  function fzLoad(){
+    try{ const raw = localStorage.getItem('bibleFz'); const v = raw === null ? NaN : Number(raw); if(Number.isInteger(v) && v >= 0 && v < FZ_STEPS.length) fzIdx = v; }catch(e){}
+    try{ bbBold = localStorage.getItem('bibleBold') === '1'; }catch(e){}
+  }
+  function fzApply(){
+    document.documentElement.style.setProperty('--bb-fz', FZ_STEPS[fzIdx] + 'rem');
+    const bt = document.getElementById('bb-text'); if(bt) bt.classList.toggle('bold', bbBold);
+    document.querySelectorAll('[data-bb="bold"]').forEach(b => { b.textContent = bbBold ? '보통글씨' : '굵게'; b.setAttribute('aria-pressed', String(bbBold)); });
+    document.querySelectorAll('[data-bb="fzdown"]').forEach(b => { b.disabled = fzIdx === 0; });
+    document.querySelectorAll('[data-bb="fzup"]').forEach(b => { b.disabled = fzIdx === FZ_STEPS.length - 1; });
+  }
+  function bbCopyChapter(){
+    if(!BIBLE) return;
+    const [bi, c] = bbPos();
+    const verses = (BIBLE[bi] && BIBLE[bi].chapters[c - 1]) || [];
+    const lines = verses.map((v, i) => `${i + 1} ${String(v).replace(/^<[^>]+>\s*/, '')}`);
+    const text = `${BOOK_NAMES[bi]} ${c}장\n` + lines.join('\n');
+    copyText(text)
+      .then(() => bbNote('이 장의 본문을 복사했습니다. 원하는 곳에 붙여넣으세요.'))
+      .catch(() => bbNote('복사하지 못했습니다. 본문을 길게 눌러 직접 복사해 주세요.'));
+  }
+  function bbToggleBold(){
+    bbBold = !bbBold;
+    try{ localStorage.setItem('bibleBold', bbBold ? '1' : '0'); }catch(e){}
+    fzApply();
+  }
+  function bbFontStep(d){
+    fzIdx = Math.min(FZ_STEPS.length - 1, Math.max(0, fzIdx + d));
+    try{ localStorage.setItem('bibleFz', String(fzIdx)); }catch(e){}
+    fzApply();
+  }
+  let bbReady = false;
+  function bbSetup(){
+    fzLoad();
+    fzApply();
+    if(bbReady) return;
+    const slots = document.querySelectorAll('[data-bb-bar]');
+    if(!slots.length) return;
+    bbReady = true;
+    slots.forEach(s => { s.innerHTML = barHTML(s.dataset.bbBar === 'bottom'); });
+    setNavH();
+    const opts = BOOK_NAMES.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    bbAll('book').forEach(s => { s.innerHTML = opts; });
+    fillChapters(0, 1);
+    ttsVoices();
+    bbNote('절을 더블클릭하면 그 절부터 들립니다. 절을 눌러 선택하고 오른쪽 버튼으로 복사하세요.');
+    renderLoginHint();
+    document.addEventListener('click', bbClick);
+    document.addEventListener('change', bbChange);
+  }
+  // 본문 창을 노란 글박스 바로 아래부터 아래 메뉴바 바로 위까지 고정합니다.
+  let fitRaf = 0;
+  // 소리 읽기 중에는 본문 창을 메인메뉴 아래부터 아래 메뉴바 위까지 넓게 펼칩니다 (정지하면 원래대로 돌아갑니다)
+  let bbReading = false;
+  function fitBibleText(){
+    fitRaf = 0;
+    const t = bbTextEl(), wrap = document.querySelector('.bb-wrap');
+    const pane = wrap && wrap.closest('.bible-pane');
+    const res = document.getElementById('bb-resume');
+    const brand = document.getElementById('header');
+    const navBottom = brand ? brand.getBoundingClientRect().bottom : 0;
+    if(!t || !wrap || !pane || pane.hidden || !pane.offsetParent){
+      if(t){ t.classList.remove('bb-pinned'); t.style.cssText = ''; }
+      if(wrap) wrap.style.minHeight = '';
+      if(res) res.style.cssText = '';
+      return;
+    }
+    const bar = document.querySelector('[data-bb-fixed]');
+    const wr = wrap.getBoundingClientRect();
+    const barTop = bar ? bar.getBoundingClientRect().top : innerHeight;
+    let top, resH = 0;
+    if(bbReading){
+      // 소리 읽기 중: 노란 글박스를 메인메뉴 바로 아래에 붙이고, 본문 창은 그 아래부터 메뉴바 위까지 씁니다.
+      if(res && !res.hidden){
+        res.style.cssText = `position:fixed;top:${navBottom + 4}px;left:${wr.left}px;width:${wr.width}px;z-index:4;margin:0`;
+        resH = res.offsetHeight;
+      }
+      top = navBottom + 4 + resH + 8;
+    } else {
+      if(res) res.style.cssText = '';
+      const yb = (res && !res.hidden) ? res.getBoundingClientRect().bottom : 0;
+      // 본문 창은 노란 글박스 아래로 올라가되, 그 위의 메뉴(탭·읽기 줄)는 가리지 않습니다.
+      top = Math.max(Math.max(0, yb) + 8, wr.top);
+    }
+    const h = Math.max(160, barTop - 8 - top);
+    t.classList.add('bb-pinned');
+    t.style.top = top + 'px';
+    t.style.left = wr.left + 'px';
+    t.style.width = wr.width + 'px';
+    t.style.height = h + 'px';
+    wrap.style.minHeight = (h + 4) + 'px';   // 고정된 창이 빠진 만큼 페이지 길이를 유지합니다
+  }
+  function fitBibleTextSoon(){ if(!fitRaf) fitRaf = requestAnimationFrame(fitBibleText); }
+  window.addEventListener('scroll', fitBibleTextSoon, {passive: true});
+  window.addEventListener('resize', fitBibleTextSoon);
+  window.addEventListener('hashchange', () => setTimeout(fitBibleTextSoon, 50));
+  document.addEventListener('click', () => setTimeout(fitBibleTextSoon, 60));
+  { const mo = new MutationObserver(fitBibleTextSoon);
+    const ob = () => { const a = document.getElementById('bb-text'), b = document.getElementById('bb-resume'), c = document.querySelector('[data-bb-fixed]');
+      [a, b, c].forEach(n => n && mo.observe(n, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden']}));
+      if(window.ResizeObserver && c) new ResizeObserver(fitBibleTextSoon).observe(c);
+    };
+    setTimeout(ob, 0); }
+  function renderLoginHint(){
+    const h = document.getElementById('bb-login-hint');
+    if(h) h.textContent = REC_KEY() ? '로그인 중이라 통독 기록이 저장됩니다.' : '로그인하면 통독 기록이 저장되고, 읽던 곳을 이어서 읽을 수 있습니다.';
+  }
+  // 읽은 정도 막대: 이 장에서 화면에 한 번이라도 나온 가장 뒤 절까지를 읽은 것으로 봅니다.
+  // 위아래로 다시 내려도 줄지 않고, 장이 바뀌면 처음부터 다시 셉니다. (본문을 스크롤해도 채우는 양은 같습니다)
+  let bbSeen = { key: '', max: -1 };
+  function bbSeenReset(){
+    const [bi, c] = bbPos();
+    const key = bi + '-' + c;
+    if(bbSeen.key !== key){ bbSeen = { key, max: -1 }; }
+    return bbSeen;
+  }
+  function bbMarkSeen(k){ const sn = bbSeenReset(); if(k > sn.max) sn.max = k; }
+  function updateBbProgress(){
+    const bar = document.getElementById('bb-progress'); if(!bar) return;
+    const pane = document.querySelector('[data-view="bible"].active');
+    bar.hidden = !pane;
+    const t = document.getElementById('bb-text');
+    if(!pane || !t) return;
+    const sn = bbSeenReset();
+    const verses = t.querySelectorAll('.vs');
+    const box = t.getBoundingClientRect();
+    const lo = Math.max(box.top, 0), hi = Math.min(box.bottom, window.innerHeight);
+    verses.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      if(r.bottom > lo && r.top < hi && i > sn.max) sn.max = i;
+    });
+    // 막대는 화면 위쪽 메뉴 아래부터 아래쪽 메뉴바 위까지 항상 다 보이도록 놓습니다
+    const hd = document.getElementById('header');
+    const topB = Math.max(8, (hd ? hd.getBoundingClientRect().bottom : 0) + 6);
+    const fx = document.querySelector('.bb-fixed');
+    const fxTop = fx && fx.offsetHeight ? fx.getBoundingClientRect().top : window.innerHeight;
+    const botB = Math.max(topB + 40, Math.min(window.innerHeight, fxTop) - 34);
+    bar.style.top = topB + 'px';
+    bar.style.height = (botB - topB) + 'px';
+    const p = verses.length ? Math.min(1, Math.max(0, (sn.max + 1) / verses.length)) : 0;
+    bar.querySelector('.fill').style.height = (p * 100).toFixed(1) + '%';
+    bar.querySelector('.mark').style.top = (p * 100).toFixed(1) + '%';
+    bar.title = Math.round(p * 100) + '% 읽음';
+    bar.querySelector('.lbl').textContent = verses.length + '절';
+  }
+  document.addEventListener('scroll', updateBbProgress, { capture: true, passive: true });
+  window.addEventListener('resize', updateBbProgress);
+  function renderChapter(){
+    bbAll('next').forEach(b => b.classList.remove('bb-ready'));
+    const box = bbTextEl();
+    if(!box || !bbReady) return;
+    if(!BIBLE){ box.innerHTML = bibleLoadFailed ? '' : '<div class="empty">성경 본문을 불러오는 중…</div>'; return; }
+    const [bi, c] = bbPos();
+    const verses = (BIBLE[bi] && BIBLE[bi].chapters[c - 1]) || [];
+    let html = `<h3 class="bb-h">${esc(BOOK_NAMES[bi])} ${c}장</h3>`;
+    verses.forEach((v, i) => {
+      let txt = String(v), head = '';
+      const m = txt.match(/^<([^>]+)>\s*/);
+      if(m){ head = `<span class="sec">${esc(m[1])}</span>`; txt = txt.slice(m[0].length); }
+      html += `${head}<span class="vs" data-v="${i}" data-t="${esc(txt)}"><b>${i + 1}</b>${esc(txt)}</span>`;
+    });
+    box.innerHTML = html;
+    box.scrollTop = 0;
+    endMarkedKey = '';
+    box.onscroll = checkChapterEnd;
+    checkChapterEnd();
+    ttsState.run++; ttsState.paused = false; ttsState.idx = 0;
+    if(hasTTS()) speechSynthesis.cancel();
+    bbNote('절을 더블클릭하면 그 절부터 들립니다. 절을 눌러 선택하고 오른쪽 버튼으로 복사하세요.');
+  }
+  /* 장을 끝까지 읽으면(또는 한 화면에 다 보이면) 읽은 장으로 기록합니다 */
+  function checkChapterEnd(){
+    const box = bbTextEl();
+    if(!box || !BIBLE || !box.clientHeight) return;
+    const [bi, c] = bbPos();
+    const key = bi + '-' + c;
+    if(endMarkedKey === key) return;
+    if(box.scrollHeight - box.clientHeight <= 4 || box.scrollTop + box.clientHeight >= box.scrollHeight - 24){
+      endMarkedKey = key;
+      if(REC_KEY()) markChapterRead(bi, c);
+    }
+  }
+  /* 성경 이어읽기: 멈춘 절 다음부터 읽고, 기록이 없으면 다음에 읽을 장을 펼칩니다 */
+  function continueReading(){
+    if(!REC_KEY()){
+      showBibleTab('read');
+      bbNote('이어 읽기는 로그인한 뒤에 쓸 수 있습니다. 같은 비밀번호로 로그인하면 읽은 기록이 이어집니다.');
+      return;
+    }
+    if(!BIBLE){ pendingContinue = true; showBibleTab('read'); loadBible(); return; }
+    showBibleTab('read');
+    contStart();
+  }
+  /* 이어 읽기 시작 자리:
+     · 통독표 순서로 가장 뒤에 체크한 장의 다음 장을 찾습니다. 체크가 하나도 없으면 창세기 1장부터입니다.
+     · 하루 중 처음 누르면 그 장의 1절부터 읽습니다.
+     · 같은 날 다시 누르면, 그 장에서 읽다가 멈춘 절 다음 절부터 읽습니다. */
+  function contStart(){
+    const rec = recGet() || { read: {}, resume: null, pos: {} };
+    let last = -1;
+    BIBLE_CHAPTERS.forEach(([b, c], idx) => {
+      if(rec.read[b + '-' + c]) last = idx;   // 통독표 순서로 가장 뒤에 체크된 장
+    });
+    const [nb, nc] = BIBLE_CHAPTERS[last < 0 ? 0 : Math.min(last + 1, BIBLE_CHAPTERS.length - 1)];
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+    let firstToday = true;
+    try{
+      firstToday = localStorage.getItem('bibleContDay') !== today;
+      localStorage.setItem('bibleContDay', today);
+    }catch(e){}
+    let v = 0;
+    if(!firstToday){
+      const p = (rec.pos && rec.pos[nb]) || (rec.resume && rec.resume.bi === nb ? rec.resume : null);
+      const n = ((BIBLE && BIBLE[nb] && BIBLE[nb].chapters[nc - 1]) || []).length;
+      if(p && p.c === nc && p.v + 1 < n) v = p.v + 1;
+    }
+    bbSetPos(nb, nc, false);
+    ttsPlayFrom(v);
+    setTimeout(updateBbProgress, 50);
+  }
+  /* 이어 읽기 후보는 권별로 정합니다 (통독표 순서).
+     · 읽다 멈춘 권은 멈춘 절 다음 절
+     · 읽기 시작한 권(일부만 읽은 권)은 그 권에서 처음 안 읽은 장
+     · 아직 시작하지 않은 권은 통독표에서 처음 안 읽은 권 하나만 */
+  let bbPickList = [];
+  function readCandidates(){
+    const out = [];
+    const rec = recGet() || { read: {}, resume: null };
+    const add = (bi, c, v, why) => {
+      if(!BIBLE || !BIBLE[bi] || !BIBLE[bi].chapters[c - 1]) return;
+      if(out.some(x => x.bi === bi && x.c === c && x.v === v)) return;
+      out.push({ bi, c, v, why });
+    };
+    const chCount = (bi, c) => ((BIBLE && BIBLE[bi] && BIBLE[bi].chapters[c - 1]) || []).length;
+    const books = [...new Set(BIBLE_CHAPTERS.map(x => x[0]))];
+    let unstartedTaken = false;
+    books.forEach(bi => {
+      const chs = BIBLE_CHAPTERS.filter(x => x[0] === bi).map(x => x[1]);
+      const done = chs.filter(c => rec.read[bi + '-' + c]).length;
+      if(done === chs.length) return;               // 다 읽은 권은 건너뜁니다
+      const p = (rec.pos && rec.pos[bi]) || (rec.resume && rec.resume.bi === bi ? rec.resume : null);
+      const started = done > 0 || !!p;
+      if(!started){
+        if(unstartedTaken) return;                  // 시작 안 한 권은 첫 권 하나만
+        unstartedTaken = true;
+      }
+      if(p && p.c && !rec.read[bi + '-' + p.c] && p.v + 1 < chCount(bi, p.c)){
+        add(bi, p.c, p.v + 1, `${BOOK_NAMES[bi]} ${p.c}장 ${p.v + 2}절부터 이어서 읽을 차례`);
+        return;
+      }
+      const c = chs.find(x => !rec.read[bi + '-' + x]);
+      if(c !== undefined) add(bi, c, 0, `${BOOK_NAMES[bi]} ${c}장을 읽을 차례`);
+    });
+    return out;
+  }
+  // 후보가 하나면 바로 시작하고, 여러 개면 고르는 버튼을 보여 줍니다
+  function startFromCandidates(title){
+    const cands = readCandidates();
+    if(!cands.length) return;
+    // 고르는 창은 두지 않고, 가장 먼저 읽을 자리(첫 번째 후보)부터 바로 읽습니다
+    bbSetPos(cands[0].bi, cands[0].c, false);
+    ttsPlayFrom(cands[0].v);
+  }
+  function showReadChoice(list, title){
+    bbPickList = list;
+    const box = document.getElementById('bb-resume');
+    if(!box) return;
+    box.hidden = false;
+    box.innerHTML = `<div class="bb-resume-txt"><b>${esc(title)}</b></div><div class="bb-resume-btns">` +
+      list.map((x, i) => `<button class="btn" type="button" data-bb-pick="${i}">${esc(x.why)}</button>`).join('') +
+      `<button class="mini" type="button" data-bb-pick="-1">취소</button></div>`;
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function bbPickChoice(i){
+    const box = document.getElementById('bb-resume'); if(box) box.hidden = true;
+    const x = bbPickList[i]; bbPickList = [];
+    if(!x) return;
+    bbSetPos(x.bi, x.c, false);
+    ttsPlayFrom(x.v);
+  }
+  // 듣기 버튼: 처음 듣는 상태(멈춤·재생 중 아님)에서 후보가 여러 개면 고르게 합니다
+  function ttsPlayOrChoose(){
+    ttsPlay();
+  }
+  function bbMove(dir, keepSpeaking){
+    if(!BIBLE){ loadBible(); return; }
+    const [bi, c] = bbPos();
+    const pos = BIBLE_CHAPTERS.findIndex(x => x[0] === bi && x[1] === c) + dir;
+    if(pos < 0 || pos >= BIBLE_CHAPTERS.length) return;
+    const [nb, nc] = BIBLE_CHAPTERS[pos];
+    // 다음 장으로 넘어가면 지금 장을 읽은 것으로 기록합니다 (눈으로 읽었든, 말로 '다음'이라고 했든)
+    if(dir > 0){ try { markChapterRead(bi, c, true); } catch(err){ console.warn('markChapterRead', err); } }
+    // 눈으로 읽다가 손으로 누른 '다음'은 소리 없이 다음 장을 엽니다. 소리로 읽는 중이거나 말로 '다음'을 한 경우에만 이어서 읽습니다
+    const speaking = hasTTS() && (speechSynthesis.speaking || speechSynthesis.pending);
+    // 소리로 장을 끝까지 읽고 나서 '다음'을 누르면 다음 장도 이어서 읽습니다 (눈으로 읽기로 바꾸기 전까지)
+    bbSetPos(nb, nc, dir > 0 && (!!keepSpeaking || speaking || readFlow));
+  }
+
+  // 눈으로 읽을 때: 지나간 절은 회색으로 바뀌고, 모든 절을 지나면 다음 버튼이 깜박입니다
+  let eyeOn = false;   // 눈으로 성경읽기 버튼을 누른 동안에만 읽은 절을 기록합니다
+  function bbCheckEnd(){
+    if(!eyeOn) return;
+    const el = bbTextEl(); if(!el || !el.isConnected) return;
+    const box = el.getBoundingClientRect();
+    const line = Math.max(box.top, 0) + 8;   // 화면 위쪽 끝을 지나간 절
+    el.querySelectorAll('.vs:not(.seen)').forEach(v => { if(v.getBoundingClientRect().bottom < line) v.classList.add('seen'); });
+    // 본문을 끝까지 내려서 볼 수 있으면 남은 절도 모두 지나간 것으로 봅니다
+    const scrollable = el.scrollHeight > el.clientHeight + 4;
+    const atEnd = scrollable ? (el.scrollHeight - el.scrollTop - el.clientHeight < 24) : (box.bottom <= window.innerHeight);
+    if(atEnd) el.querySelectorAll('.vs').forEach(v => v.classList.add('seen'));
+    const vs = el.querySelectorAll('.vs');
+    const allSeen = vs.length > 0 && el.querySelectorAll('.vs:not(.seen)').length === 0;
+    if(allSeen) bbAll('next').forEach(b => b.classList.add('bb-ready'));
+    else if(!(hasTTS() && speechSynthesis.speaking)) bbAll('next').forEach(b => b.classList.remove('bb-ready'));
+  }
+  document.addEventListener('scroll', bbCheckEnd, true);
+  // 눈으로 성경읽기 버튼: 누르면 켜지고, 다시 누르면 꺼집니다
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#eye-btn');
+    if(!b) return;
+    eyeOn = !eyeOn;
+    if(eyeOn) readFlow = false;   // 눈으로 읽기를 켜면 자동 이어 읽기는 멈춥니다
+    b.classList.toggle('on', eyeOn);
+    b.setAttribute('aria-pressed', String(eyeOn));
+    if(eyeOn) bbCheckEnd();
+    else if(!(hasTTS() && speechSynthesis.speaking)) bbAll('next').forEach(x => x.classList.remove('bb-ready'));
+  });
+  // 컴퓨터: 마우스가 절 위를 지나가면 그 절을 지나간 것으로 봅니다
+  document.addEventListener('mouseover', e => {
+    const v = e.target.closest && e.target.closest('#bb-text .vs');
+    if(v && eyeOn){ v.classList.add('seen'); bbCheckEnd(); }
+  });
+  /* 통독 기록 */
+  function markVerseDone(bi, c, i){
+    lastPosSet({ bi, c, v: i, t: Date.now() });   // 로그인 여부와 관계없이 이 기기에 마지막 절을 남깁니다
+    const rec = recGet(); if(!rec) return;
+    rec.resume = { bi, c, v: i, t: Date.now() };
+    rec.pos = Object.assign({}, rec.pos || {}, { [bi]: { c, v: i, t: Date.now() } });
+    recSet(rec);
+  }
+  // quiet: 완독 축하(빵빠레)를 띄우지 않고 기록만 합니다 (마지막 절을 실제로 다 읽었을 때만 축하합니다)
+  function markChapterRead(bi, c, quiet){
+    { const lp = lastPosGet(); if(lp && lp.bi === bi && lp.c === c) lastPosSet(null); }
+    const rec = recGet(); if(!rec) return false;
+    const wasDone = bookAllRead(rec, bi);
+    const wasOT = testamentAllRead(rec, 0, 38), wasNT = testamentAllRead(rec, 39, 65);
+    if(!rec.read[bi + '-' + c]) rec.read[bi + '-' + c] = Date.now();
+    if(rec.off) delete rec.off[bi + '-' + c];
+    if(rec.resume && rec.resume.bi === bi && rec.resume.c === c) rec.resume = null;
+    if(rec.pos && rec.pos[bi] && rec.pos[bi].c === c) delete rec.pos[bi];
+    recSet(rec);
+    if(!quiet){
+      if(!wasOT && testamentAllRead(rec, 0, 38)) celebrate('구약성경', true);
+      else if(!wasNT && testamentAllRead(rec, 39, 65)) celebrate('신약성경', true);
+      else if(!wasDone && bookAllRead(rec, bi)) celebrate(BOOK_NAMES[bi], false);
+    }
+    bbRefresh();
+    return true;
+  }
+  // 이어 읽을 자리를 본문에 미리 띄운 마지막 기록 (같은 자리는 한 번만 펼칩니다)
+  let resumeShownKey = '';
+  // 노란 박스가 메뉴 바로 아래에 계속 보이도록, 메뉴의 높이를 CSS 값으로 맞춥니다
+  // 아래 메뉴 줄의 높이도 재서, 본문과 아래 메뉴 사이 빈 공간이 딱 맞게 합니다
+  function setNavH(){
+    const nav = document.getElementById('header');
+    if(nav) document.documentElement.style.setProperty('--navH', nav.offsetHeight + 'px');
+    const bar = document.querySelector('.bb-fixed');
+    if(bar) document.documentElement.style.setProperty('--barH', bar.offsetHeight + 'px');
+  }
+  setNavH();
+  window.addEventListener('resize', setNavH);
+  // 노란 박스: 소리로 읽는 동안에는 지금 읽는 절을, 아닐 때는 지난번 읽은 자리를 보여 줍니다
+  var readingNow = null, lastReadNow = null, bbIntro = false, readFlow = false;
+  // 성경읽기 페이지에 들어왔을 때만 붙는 안내 문구
+  function bbHintHTML(){ return bbIntro ? ' <span class="bb-resume-hint">(읽고있는곳과 다르면 통독표로 선택해주세요)</span>' : ''; }
+  // 읽고 있지 않을 때도 박스에 지금 본문 위치나 지난번 읽은 절을 보여 줍니다
+  function paintIdleBox(box){
+    if(!BIBLE){ box.hidden = true; return; }
+    box.hidden = false;
+    if(lastReadNow){
+      box.innerHTML = `<div class="bb-resume-txt">지난번 <b>${esc(BOOK_NAMES[lastReadNow.bi])} ${lastReadNow.c}장 ${lastReadNow.k + 1}절</b>까지 읽었습니다${bbHintHTML()}</div>`;
+    } else {
+      const [bi, c] = bbPos();
+      box.innerHTML = `<div class="bb-resume-txt">지금 <b>${esc(BOOK_NAMES[bi])} ${c}장</b> 본문을 보고 있습니다${bbHintHTML()}</div>`;
+    }
+  }
+  function paintReadingBox(){
+    const box = document.getElementById('bb-resume'); if(!box || !readingNow || !BIBLE) return;
+    box.hidden = false;
+    box.innerHTML = `<div class="bb-resume-txt">지금 <b>${esc(BOOK_NAMES[readingNow.bi])} ${readingNow.c}장 ${readingNow.k + 1}절</b>을 읽고 있습니다</div>`;
+  }
+  function bbRefresh(){
+    renderLoginHint();
+    const pane = document.querySelector('[data-pane="plan"]');
+    if(pane && !pane.hidden) renderPlan();
+    const box = document.getElementById('bb-resume');
+    if(!box) return;
+    if(readingNow){ paintReadingBox(); return; }
+    const rec = recGet();
+    const rs = (rec && rec.resume) || lastPosGet();
+    if(!BIBLE){ box.hidden = true; return; }
+    // 열 시간 뒤에 들어왔을 때는 통독표에 체크된 마지막 장을 기준으로 안내합니다
+    planNext = null;
+    const longAgo = !rs || !rs.t || (Date.now() - Number(rs.t)) > 10 * 60 * 60 * 1000;   // 열 시간이 지나면 통독표 기준으로 안내
+    if(bbIntro && rec && longAgo){
+      const L = lastCheckedChapter(rec);
+      const nx = L ? nextChapterOf(L.bi, L.c) : null;
+      if(L && nx){
+        planNext = nx;
+        box.hidden = false;
+        box.innerHTML = `<div class="bb-resume-txt">통독표에 <b>${esc(BOOK_NAMES[L.bi])} ${L.c}장</b>까지 체크되었습니다. 그다음장부터 읽을까요?</div><div class="bb-resume-btns"><button class="btn" type="button" data-bb-resume="go">이어서 읽기</button></div>`;
+        return;
+      }
+    }
+    const rsVerses = rs ? ((BIBLE[rs.bi] && BIBLE[rs.bi].chapters[rs.c - 1]) || []) : [];
+    const rsDone = !rs || (rec && rec.read && rec.read[rs.bi + '-' + rs.c]) || rs.v + 1 >= rsVerses.length;
+    if(rsDone){ paintIdleBox(box); return; }   // 이어 읽을 자리가 없으면 지금 위치를 보여 줍니다
+    const { bi, c, v } = rs;
+    box.hidden = false;
+    box.innerHTML = `<div class="bb-resume-txt">지난번 <b>${esc(BOOK_NAMES[bi])} ${c}장 ${v + 1}절</b>을 읽었습니다${bbHintHTML()}</div><div class="bb-resume-btns"><button class="btn" type="button" data-bb-resume="go">이어서 읽기</button></div>`;
+    // 찾은 자리의 본문을 아래에 바로 띄우고, 이어서 읽기를 누르면 그 절부터 읽습니다
+    const key = `${bi}-${c}-${v}`;
+    if(resumeShownKey !== key && !(hasTTS() && speechSynthesis.speaking)){
+      resumeShownKey = key;
+      bbSetPos(bi, c, false, true);    // 본문 화면을 그 장으로 맞춥니다 (박스는 아래에서 이어서 그립니다)
+      ttsState.idx = v + 1;            // 듣기를 누르면 그 다음 절부터 시작합니다
+      const list = bbTextEl() ? bbTextEl().querySelectorAll('.vs') : [];
+      list.forEach(x => x.classList.remove('now'));
+      if(list[v + 1]) list[v + 1].classList.add('now');
+    }
+  }
+  // 통독표 기준 안내에서 '이어서 읽기'를 누르면 그다음 장의 첫 절부터 읽습니다
+  var planNext = null;
+  function lastCheckedChapter(rec){
+    let best = null, bestT = 0;
+    Object.keys(rec.read || {}).forEach(k => {
+      const m = /^(\d+)-(\d+)$/.exec(k); const t = Number(rec.read[k]) || 0;
+      if(m && t > bestT){ bestT = t; best = { bi: Number(m[1]), c: Number(m[2]) }; }
+    });
+    return best;
+  }
+  function nextChapterOf(bi, c){
+    if(!BIBLE_CHAPTERS) return null;
+    const pos = BIBLE_CHAPTERS.findIndex(x => x[0] === bi && x[1] === c);
+    const nx = pos >= 0 ? BIBLE_CHAPTERS[pos + 1] : null;
+    return nx ? { bi: nx[0], c: nx[1] } : null;
+  }
+  function bbResumeChoice(go){
+    const box = document.getElementById('bb-resume');
+    if(box) box.hidden = true;
+    if(planNext){
+      const nx = planNext; planNext = null;
+      if(go){ bbSetPos(nx.bi, nx.c, false); ttsPlayFrom(0); }
+      return;
+    }
+    const rec = recGet();
+    const rs = (rec && rec.resume) || lastPosGet();
+    if(!go || !rs) return;
+    const { bi, c, v } = rs;
+    bbSetPos(bi, c, false);
+    ttsPlayFrom(v + 1);
+  }
+
+  /* 음성으로 '다음' 말하기: 한 장을 다 읽으면 마이크가 켜져서 '다음'을 기다립니다 */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, micOn = false;
+  function micLabel(){ bbAll('mic').forEach(b => { b.textContent = micOn ? '🎤 듣는 중' : '🎤 음성명령'; b.classList.toggle('on', micOn); }); const bvb = document.getElementById('bb-voice-badge'); if(bvb) bvb.hidden = !(micOn && route_current === 'bible'); }
+  // 음성명령: 읽기시작 · 이어읽기 · 정지 · 다음 (다음은 장을 다 읽은 뒤에만)
+  let lastMicCmd = '', lastMicAt = 0;
+  function micRunCmd(name, fn){
+    const now = Date.now();
+    if(name === lastMicCmd && now - lastMicAt < 3000) return true;   // 같은 말을 여러 번 듣는 것은 한 번으로 봅니다
+    lastMicCmd = name; lastMicAt = now;
+    bbNote('음성명령: ' + name);
+    fn();
+    return true;
+  }
+  // 음성명령 안내 메시지: 화면 위쪽에 잠깐 떴다가 사라집니다
+  let voiceToastTimer = null;
+  function voiceToast(text, ms){
+    let t = document.getElementById('voice-toast');
+    if(!t){ t = document.createElement('div'); t.id = 'voice-toast'; t.className = 'voice-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = text; t.hidden = false;
+    clearTimeout(voiceToastTimer);
+    voiceToastTimer = setTimeout(() => { t.hidden = true; }, ms || 4500);
+  }
+  // 작동중 표시를 누르면 사용 안내를 보여 줍니다
+  document.addEventListener('click', e => {
+    if(!e.target.closest) return;
+    if(e.target.closest('#bb-voice-badge')) voiceToast('성경읽기 음성명령: "읽기시작" 소리로 읽기 시작 · "이어읽기" 저장된 자리부터 이어서 읽기 · "정지" 소리 읽기 멈춤 · "다음" 장을 다 읽어 다음이 깜박일 때 다음 장으로 넘어감.', 12000);
+  });
+  // 음성 '이어읽기': 멈춘 자리(저장된 자리)부터 읽습니다. 일시정지 중이면 다시 읽고, 읽는 중이면 그대로 둡니다.
+  function voiceResume(){
+    if(hasTTS() && speechSynthesis.paused){ ttsPlay(); return; }
+    if(hasTTS() && speechSynthesis.speaking) return;
+    const rec = recGet();
+    const rs = (rec && rec.resume) || lastPosGet();
+    if(!rs){ ttsPlay(); return; }   // 저장된 자리가 없으면 지금 장의 처음부터 읽습니다
+    const box = document.getElementById('bb-resume');
+    if(box) box.hidden = true;
+    planNext = null;   // 통독표의 다음 장 안내보다 멈춘 자리를 우선합니다
+    bbSetPos(rs.bi, rs.c, false);
+    ttsPlayFrom(rs.v + 1);
+  }
+  function micCommand(said, speaking){
+    // 성경읽기 화면에서만: 읽기시작 · 이어읽기 · 정지 · 다음
+    if(route_current !== 'bible') return false;
+    // 인식이 조금씩 달라도 알아듣도록: 읽기시작 · 일기시작 · 읽기 스타트 등
+    if(/[읽일익잃]기?(시작|시자|스타트|스타)/.test(said)) return micRunCmd('읽기 시작', () => ttsPlay());
+    // 이어읽기 · 이어서읽기 · 이어 읽기 · 계속읽기 · 이여읽기 · 이어서 일기 등
+    if(/(이어|이여|계속)서?(읽|일|익|잃)/.test(said)) return micRunCmd('이어읽기', () => voiceResume());
+    // 읽어 주는 소리가 같이 인식되어 말이 길게 붙어도 끝에 '정지'가 있으면 멈춥니다
+    if(/정지|멈춰|그만/.test(said) && (said.length <= 8 || /(정지|멈춰|그만)[^]{0,3}$/.test(said))) return micRunCmd('정지', () => ttsStop());
+    // 소리로 읽는 중에는 '다음'을 듣지 않습니다 (읽어 주는 소리를 잘못 듣는 것을 막기 위해)
+    if(!speaking && /다음|다믐|담음|다움|나음/.test(said)){
+      const nxt = bbFirst('next');
+      if(nxt && nxt.classList.contains('bb-ready')) return micRunCmd('다음', () => bbMove(1, true));
+    }
+    return false;
+  }
+  function micStart(){
+    if(!SR){ bbNote('이 브라우저는 음성 인식을 지원하지 않습니다.'); return; }
+    if(route_current !== 'bible') return;   // 음성명령은 성경읽기 페이지 안에서만 듣습니다
+    if(micOn) return;
+    micWanted = true;
+    rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.continuous = true;
+    // 말이 끝나기 전(중간 결과)에도 바로 알아듣고, 후보 말을 여러 개 받아 그중 하나라도 '다음'이면 넘깁니다
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+    rec.onresult = (e) => {
+      const speaking = hasTTS() && speechSynthesis.speaking && !chapterDone;
+      for(let k = e.resultIndex; k < e.results.length; k++){
+        for(let a = 0; a < e.results[k].length; a++){
+          const said = String(e.results[k][a].transcript || '').replace(/\s+/g, '');
+          if(said && micCommand(said, speaking)) return;
+        }
+      }
+    };
+    rec.onerror = (e) => {
+      if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+        micOn = false; rec = null; micWanted = false; micLabel();
+        bbNote('마이크 사용이 허용되지 않았습니다. 브라우저에서 마이크를 허락해 주세요.');
+      } else if(e.error === 'network' || e.error === 'audio-capture' || e.error === 'language-not-supported'){
+        micOn = false; rec = null; micWanted = false; micLabel();
+        bbNote(`음성 인식을 시작하지 못했습니다 (${e.error}). 구글 음성 입력이 켜져 있는지, 인터넷이 연결되어 있는지 확인해 주세요.`);
+      }
+      // no-speech 등 말이 없을 때의 오류는 자동으로 다시 듣습니다
+    };
+    // 인식이 저절로 끝나면(말이 잠깐 없을 때 등) 바로 다시 듣습니다
+    // 인식이 끝나면 바로 다시 듣습니다. 다시 켜지지 않으면 새로 만들어 켭니다
+    rec.onend = () => { if(micOn && rec){ setTimeout(() => { if(micOn && rec){ try{ rec.start(); }catch(_){ micOn = false; rec = null; micStart(); } } }, 150); } };
+    micOn = true;
+    try{ rec.start(); }catch(err){ micOn = false; rec = null; bbNote('마이크를 켜지 못했습니다: ' + (err && err.message || err)); }
+    micLabel();
+    awakeSync();
+  }
+  // 소리로 성경을 읽기 시작하면 음성명령 듣기를 멈춥니다 (다음 장이 끝나 '다음' 버튼이 깜박일 때 chapterFinished 에서 다시 켭니다)
+  function micPauseForReading(){ if(micOn){ const w = micWanted; micStop(); micWanted = w; } }
+  // 사용자가 음성명령을 켜 둔 상태인지 기억합니다 (대기·백그라운드에서 돌아오면 다시 켜기 위해)
+  let micWanted = false;
+  function micWatch(){
+    if(!micWanted || micOn || !SR || route_current !== 'bible') return;
+    if(hasTTS() && speechSynthesis.speaking) return;      // 소리로 읽는 중에는 듣지 않습니다
+    if(bbReading && !chapterDone) return;
+    micStart();
+  }
+  setInterval(micWatch, 4000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(micWatch, 300); });
+  window.addEventListener('focus', () => setTimeout(micWatch, 300));
+  window.addEventListener('pageshow', () => setTimeout(micWatch, 300));
+  function micStop(){
+    micOn = false;
+    micWanted = false;
+    if(rec){ const r = rec; rec = null; try{ r.onend = null; r.stop(); }catch(_){} }
+    micLabel();
+    awakeSync();
+  }
+
+  /* 권 완독 축하: 빵빠레 소리와 폭죽 화면이 약 10초 동안 나옵니다 */
+  let celebAudio = null;
+  function audioUnlock(){
+    try{
+      if(!celebAudio) celebAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if(celebAudio.state === 'suspended') celebAudio.resume();
+    }catch(_){ celebAudio = null; }
+  }
+  function celebTone(ctx, freq, start, dur, type, vol){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  }
+  function celebSweep(ctx, start, dur, f0, f1, vol){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, start);
+    o.frequency.exponentialRampToValueAtTime(f1, start + dur);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  }
+  function celebNoise(ctx, start, dur, vol, hp, lp){
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = hp ? 'highpass' : 'lowpass'; f.frequency.value = hp || lp || 1000;
+    const g = ctx.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start(start);
+  }
+  function celebKick(ctx, start, vol){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(160, start);
+    o.frequency.exponentialRampToValueAtTime(40, start + 0.25);
+    g.gain.setValueAtTime(vol, start);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + 0.3);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(start); o.stop(start + 0.35);
+  }
+  /* 구약·신약 완독 노래: 직접 만든 짧은 팡파레 곡 (빰빠빠 바밤 리듬) */
+  function playSong(){
+    audioUnlock();
+    if(!celebAudio || celebAudio.state !== 'running') return;
+    const ctx = celebAudio, t0 = ctx.currentTime + 0.1, B = 0.2;   // B: 한 박 길이
+    // 멜로디 [음높이(Hz), 박 위치, 길이(박)]  ─ 빰빠빠 바밤 / 빰빠바 바밤 / 길게 마무리
+    const lead = [
+      [392,0,0.8],[392,0.8,0.8],[392,1.6,0.8],[523,2.4,2.0],
+      [659,4.6,0.8],[587,5.4,0.8],[523,6.2,0.8],[587,7.0,2.0],
+      [784,9.2,0.8],[784,10.0,0.8],[784,10.8,0.8],[1047,11.6,3.4]
+    ];
+    lead.forEach(([f, at, len]) => {
+      const st = t0 + at * B, d = len * B;
+      celebTone(ctx, f, st, d, 'sawtooth', 0.11);
+      celebTone(ctx, f * 2, st, d, 'square', 0.035);
+    });
+    // 화음 받침 (저음)
+    const bass = [[196,0,2.4],[262,2.4,2.2],[220,4.6,2.4],[262,7.0,2.2],[196,9.2,2.4],[262,11.6,3.4]];
+    bass.forEach(([f, at, len]) => celebTone(ctx, f, t0 + at * B, len * B, 'triangle', 0.16));
+    // 드럼: 쿵 쿵, 차 차 (박자 맞춤)
+    [0,2.4,4.6,7.0,9.2,11.6].forEach(at => celebKick(ctx, t0 + at * B, 0.6));
+    [0.8,1.6,3.0,5.4,6.2,8.0,10.0,10.8].forEach(at => celebNoise(ctx, t0 + at * B, 0.07, 0.16, 2000, 0));
+    celebNoise(ctx, t0 + 11.6 * B, 1.6, 0.2, 5000, 0);   // 마지막 심벌
+    // 뒤따르는 폭죽 펑펑
+    for(let i = 0; i < 36; i++){
+      const at = t0 + 2.5 + Math.random() * 7.2;
+      celebNoise(ctx, at, 0.3, 0.45, 0, 700 + Math.random() * 1200);
+    }
+  }
+  function playFanfare(){
+    audioUnlock();
+    if(!celebAudio || celebAudio.state !== 'running') return;
+    const ctx = celebAudio, t0 = ctx.currentTime + 0.05;
+    // 1) 드럼 롤 (0 ~ 0.9초)
+    for(let i = 0; i < 18; i++) celebNoise(ctx, t0 + i * 0.05, 0.05, 0.22, 1400, 0);
+    // 2) 빵빠레 멜로디 (0.9초부터)
+    const base = t0 + 0.9;
+    const notes = [[392,0,0.22],[392,0.26,0.22],[392,0.52,0.22],[523,0.78,0.5],[494,1.32,0.22],[523,1.58,0.22],[587,1.84,0.7],[587,2.6,0.25],[587,2.9,0.25],[659,3.2,0.9]];
+    notes.forEach(([f, s0, d]) => { celebTone(ctx, f, base + s0, d, 'sawtooth', 0.12); celebTone(ctx, f * 2, base + s0, d, 'square', 0.04); celebTone(ctx, f * 1.5, base + s0, d, 'triangle', 0.05); });
+    // 3) 화음 받침 (트럼펫 느낌 저음)
+    [[196,0,0.5],[262,0.78,0.5],[196,1.84,0.5],[262,3.2,1.0],[330,3.2,1.0],[392,3.2,1.2]].forEach(([f, s0, d]) => celebTone(ctx, f, base + s0, d, 'triangle', 0.16));
+    // 4) 쿵! 심벌 (멜로디 포인트마다)
+    [0.78, 1.84, 3.2].forEach(x => celebKick(ctx, base + x, 0.7));
+    celebNoise(ctx, base + 3.2, 1.4, 0.28, 6000, 0);
+    // 5) 환호 휘파람 (4.2초 근처)
+    celebSweep(ctx, base + 4.2, 0.9, 900, 2400, 0.09);
+    // 6) 폭죽 펑펑 (약 1.6초 ~ 9.5초, 많이)
+    for(let i = 0; i < 48; i++){
+      const at = t0 + 1.6 + Math.random() * 7.9;
+      celebNoise(ctx, at, 0.35, 0.55, 0, 700 + Math.random() * 1200);
+      if(i % 4 === 0) celebKick(ctx, at, 0.25);
+    }
+    // 7) 마무리 드럼 크레셴도
+    for(let i = 0; i < 10; i++) celebNoise(ctx, t0 + 8.6 + i * 0.06, 0.05, 0.14 + i * 0.02, 1400, 0);
+  }
+  function celebrate(title, withSong){
+    const old = document.getElementById('celebrate'); if(old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'celebrate';
+    const msg = `🎉 ${title} 완독을 축하합니다! 🎉`;
+    const letters = [...msg].map((ch, i) => `<span style="animation-delay:${(i * 0.06).toFixed(2)}s">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
+    wrap.innerHTML = `<div class="celeb-flash"></div><div class="celeb-msg">${letters}</div><canvas></canvas>`;
+    document.body.appendChild(wrap);
+    const cv = wrap.querySelector('canvas'), cx = cv.getContext('2d');
+    const flash = wrap.querySelector('.celeb-flash');
+    const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
+    resize();
+    addEventListener('resize', resize);
+    const colors = ['#e74c3c','#f1c40f','#2ecc71','#3498db','#9b59b6','#e67e22','#ff77a9','#ffffff','#7fe3ff'];
+    const pick = () => colors[(Math.random() * colors.length) | 0];
+    const parts = [];
+    let flashes = 0;
+    const doFlash = () => {
+      if(flashes >= 8) return;
+      flashes++;
+      flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+    };
+    // 로켓: 아래에서 올라가 높은 곳에서 터짐
+    const rocket = () => parts.push({ rocket: true, x: cv.width * (0.1 + Math.random() * 0.8), y: cv.height, vx: (Math.random() - 0.5) * 1.2, vy: -(11 + Math.random() * 5), life: 1, c: pick(), r: 2 });
+    // 터짐: 큰 원형 + 안쪽 작은 원 + 반짝이 (두 겹)
+    const explode = (x, y) => {
+      const c1 = pick(), c2 = pick();
+      for(let i = 0; i < 70; i++){
+        const a = (i / 70) * Math.PI * 2 + Math.random() * 0.1, v = 6 + Math.random() * 3;
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: c1, r: 2.5 + Math.random() * 2.5, kind: 'dot', drag: 0.975, grav: 0.07, fade: 0.016 });
+      }
+      for(let i = 0; i < 36; i++){
+        const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 2.5;
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: c2, r: 1.5 + Math.random(), kind: 'dot', drag: 0.96, grav: 0.05, fade: 0.02 });
+      }
+      for(let i = 0; i < 14; i++){
+        const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 2;
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: '#ffffff', r: 1, kind: 'dot', drag: 0.94, grav: 0.02, fade: 0.03 });
+      }
+      doFlash();
+    };
+    const confetti = () => parts.push({ x: Math.random() * cv.width, y: -12, vx: (Math.random() - 0.5) * 2.4, vy: 2 + Math.random() * 3, life: 1.5, c: pick(), w: 5 + Math.random() * 5, h: 8 + Math.random() * 6, rot: Math.random() * 6, spin: (Math.random() - 0.5) * 0.3, kind: 'conf', drag: 0.995, grav: 0.02, fade: 0.0045 });
+    const t0 = performance.now();
+    let lastRocket = 0, lastConf = 0, lastExplode = 0, raf = 0;
+    const step = now => {
+      const t = now - t0;
+      if(t > 10000){
+        cancelAnimationFrame(raf); wrap.remove(); removeEventListener('resize', resize);
+        return;
+      }
+      if(t < 8800 && t - lastRocket > 380 + Math.random() * 260){ lastRocket = t; rocket(); }
+      if(t < 8000 && t - lastConf > 45){ lastConf = t; confetti(); confetti(); }
+      if(t < 9000 && t - lastExplode > 2600 + Math.random() * 400){ lastExplode = t; explode(cv.width * (0.2 + Math.random() * 0.6), cv.height * (0.15 + Math.random() * 0.35)); }
+      cx.clearRect(0, 0, cv.width, cv.height);
+      cx.globalCompositeOperation = 'lighter';
+      for(let i = parts.length - 1; i >= 0; i--){
+        const p = parts[i];
+        if(p.rocket){
+          p.x += p.vx; p.y += p.vy; p.vy += 0.18;
+          // 로켓 꼬리 불꽃
+          parts.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 0.6, vy: Math.random() * 1.2, life: 0.8, c: p.c, r: 1.6, kind: 'dot', drag: 0.95, grav: 0.03, fade: 0.04 });
+          cx.globalAlpha = 1; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r + 1, 0, Math.PI * 2); cx.fill();
+          if(p.vy >= -0.6 || p.y < cv.height * 0.12){ explode(p.x, p.y); parts.splice(i, 1); }
+          continue;
+        }
+        p.x += p.vx; p.y += p.vy;
+        p.vx *= p.drag; p.vy = p.vy * p.drag + p.grav;
+        if(p.spin) p.rot += p.spin;
+        p.life -= p.fade;
+        if(p.life <= 0 || p.y > cv.height + 30){ parts.splice(i, 1); continue; }
+        cx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        cx.fillStyle = p.c;
+        if(p.kind === 'conf'){
+          cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+          cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cx.restore();
+        } else {
+          cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, Math.PI * 2); cx.fill();
+        }
+      }
+      cx.globalAlpha = 1;
+      cx.globalCompositeOperation = 'source-over';
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    if(withSong) playSong(); else playFanfare();
+  }
+  function testamentAllRead(rec, from, to){
+    for(let b = from; b <= to; b++){ if(!bookAllRead(rec, b)) return false; }
+    return true;
+  }
+  function bookAllRead(rec, bi){
+    const n = BOOK_CH[bi] || 0;
+    if(!n) return false;
+    for(let c = 1; c <= n; c++){ if(!rec.read[bi + '-' + c]) return false; }
+    return true;
+  }
+
+  /* 화면 꺼짐 막기: 성경을 듣거나 음성 인식을 하는 동안에만 화면이 꺼지지 않게 합니다 */
+  let wantAwake = false, wakeLock = null;
+  async function keepAwake(on){
+    try{
+      if(on){
+        if(!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if(wakeLock){
+        const w = wakeLock; wakeLock = null; await w.release();
+      }
+    }catch(_){ wakeLock = null; }
+  }
+  function awakeSync(){ keepAwake(wantAwake); }
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') awakeSync(); });
+
+  /* 소리 듣기 */
+  const ttsState = { run: 0, paused: false, idx: 0 };
+  function clearNow(){ const box = bbTextEl(); if(box) box.querySelectorAll('.now').forEach(x => x.classList.remove('now')); }
+  function ttsVoices(){
+    if(!hasTTS()) return;
+    const fill = () => {
+      const vs = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
+      const html = vs.length ? vs.map((v, i) => `<option value="${i}">${esc(v.name)}</option>`).join('') : '<option value="">기본 목소리</option>';
+      bbAll('voice').forEach(s => { s.innerHTML = html; });
+    };
+    fill();
+    speechSynthesis.onvoiceschanged = fill;
+  }
+  function ttsCurrentVoice(){
+    const vs = hasTTS() ? speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)) : [];
+    const sel = bbFirst('voice');
+    return sel ? (vs[Number(sel.value)] || null) : null;
+  }
+  // 장을 다 읽은 뒤에는 소리가 끝났으므로 '다음'을 바로 듣습니다 (브라우저의 말하기 상태가 늦게 풀려도 기다리지 않도록)
+  let chapterDone = false;
+  function chapterFinished(bi, c){
+    chapterDone = true;
+    readingNow = null; readFlow = true; bbRefresh();   // 로그인하지 않은 경우에도 박스를 지금 상태로 바꿉니다
+    ttsState.run++; ttsState.paused = false;
+    wantAwake = false;
+    if(hasTTS()) speechSynthesis.cancel();
+    clearNow();
+    markChapterRead(bi, c);
+    bbAll('next').forEach(b => b.classList.add('bb-ready'));
+    micStart();
+  }
+  // 소리로 읽을 때만 다듬습니다. 성경 본문(화면 글자)은 바꾸지 않습니다.
+  function speechText(t){
+    return String(t || '')
+      .replace(/(?<=[가-힣])\d+\)/g, '')      // 각주 번호 (예: 어다2) → 어다)
+      .replace(/[\[\]]/g, '')                  // 대괄호 표시 제거
+      .replace(/[()]/g, ', ')                    // 괄호는 잠깐 쉬는 쉼표로
+      .replace(/[;；]/g, ', ')                   // 세미콜론은 짧은 쉼표로
+      .replace(/\s*,(\s*,)+/g, ',')            // 쉼표가 겹치면 하나로
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\s+([,.])/g, '$1')
+      .replace(/[,\s]+$/, '')
+      .replace(/^[,\s]+/, '')
+      .trim();
+  }
+  function ttsSpeakAt(run, i){
+    if(run !== ttsState.run || !BIBLE) return;
+    const box = bbTextEl(); if(!box) return;
+    const list = [...box.querySelectorAll('.vs')];
+    const [bi, c] = bbPos();
+    if(i >= list.length){ chapterFinished(bi, c); return; }
+    // 절을 한 번에 하나씩 읽습니다. 다음 절은 지금 절이 끝난 뒤에 만들어서, 그때 고른 속도로 읽습니다.
+    // (속도를 바꾸면 지금 읽는 절은 끝까지 원래 속도로 읽고, 그다음 절부터 새 속도로 읽습니다)
+    const rate = Number((bbFirst('rate') || {}).value) || 1;
+    const voice = ttsCurrentVoice();
+    const last = list.length - 1;
+    {
+      const k = i;
+      const el = list[k];
+      const u = new SpeechSynthesisUtterance(speechText(el.dataset.t));
+      u.lang = 'ko-KR';
+      u.rate = rate;
+      if(voice) u.voice = voice;
+      u.onstart = () => {
+        if(run !== ttsState.run) return;
+        list.forEach(x => x.classList.remove('now'));
+        el.classList.add('now');
+        ttsState.idx = k;
+        bbMarkSeen(k);
+        updateBbProgress();
+        bbNote(`${BOOK_NAMES[bi]} ${c}장 ${k + 1}절 듣는 중`);
+        readingNow = { bi, c, k };
+        lastReadNow = readingNow;
+        // 노란 글박스의 높이가 바뀌므로, 글박스를 먼저 다시 그린 뒤에 위치를 잽니다 (그래야 1절이 박스 밑으로 숨지 않습니다)
+        paintReadingBox();
+        // 화면은 절이 화면 밖으로 나갔을 때만 조용히 옮깁니다 (매 절마다 움직이지 않도록)
+        setNavH();
+        const navPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navH')) || 0;
+        const boxPx = document.getElementById('bb-resume')?.offsetHeight || 0;
+        const topLine = Math.max(80, navPx + boxPx + 16);
+        // 노란 박스와 메뉴가 가리는 만큼 비워 두고 맞춥니다
+        el.style.scrollMarginTop = (topLine - 16) + 'px';
+        const r = el.getBoundingClientRect();
+        if(r.top < topLine || r.bottom > innerHeight - 80) el.scrollIntoView({block: 'start', behavior: 'smooth'});
+      };
+      u.onend = () => {
+        if(run !== ttsState.run) return;
+        markVerseDone(bi, c, k);
+        if(k === last) chapterFinished(bi, c);
+        else ttsSpeakAt(run, k + 1);
+      };
+      u.onerror = () => { if(run === ttsState.run && k === i) bbNote('소리를 재생하지 못했습니다. 브라우저 설정을 확인해 주세요.'); };
+      speechSynthesis.speak(u);
+    }
+  }
+  // 로그인 창이 한 자리에서 다른 자리로 갈 때, 옛 자리에서 새 자리로 미끄러지듯 옮겨 보입니다.
+  function flipFrom(lb, fromRect){
+    const to = lb.getBoundingClientRect();
+    if(!fromRect || fromRect.width <= 0 || to.width <= 0) return;
+    const sc = Math.max(0.2, fromRect.width / to.width);
+    const dx = fromRect.left - to.left, dy = fromRect.top - to.top;
+    lb.style.transition = 'none';
+    lb.style.transformOrigin = 'top left';
+    lb.style.transform = `translate(${dx}px,${dy}px) scale(${sc})`;
+    void lb.offsetWidth;
+    lb.style.transition = 'transform .6s ease';
+    lb.style.transform = '';
+    setTimeout(() => { lb.style.transition = ''; lb.style.transformOrigin = ''; }, 700);
+  }
+  // 로그인하지 않은 채 오른쪽 위에 있는 로그인 창을 누르면, 처음 들어왔을 때처럼 가운데 창을 다시 띄웁니다.
+  document.addEventListener('click', e => {
+    const box = e.target.closest && e.target.closest('#login-box');
+    if(!box || !box.closest('nav')) return;
+    if(loginGet() || !document.querySelector('[data-view="home"].active')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    try { sessionStorage.removeItem('chBrowse'); } catch(err){}
+    placeBibleLogin();
+  }, true);
+  // '그냥 둘러보겠습니다'를 누르면 이 창에서는 더 묻지 않고, 로그인 창은 윗메뉴 오른쪽 끝으로 돌아갑니다.
+  document.addEventListener('click', e => {
+    if(!e.target.closest || !e.target.closest('#login-browse')) return;
+    try { sessionStorage.setItem('chBrowse', '1'); } catch(err){}
+    placeBibleLogin();
+  });
+  // 성경읽기 화면에서 창세기 1장이고 로그인하지 않았으면 로그인 창을 노란 글박스 바로 위로 옮깁니다.
+  // 로그인했거나 다른 화면·다른 장이면 원래 있던 위치(윗메뉴)로 되돌립니다.
+  function placeBibleLogin(){
+    const lb = document.getElementById('login-box'), mark = document.getElementById('login-home-mark'), slot = document.getElementById('bb-login-slot');
+    if(!lb || !mark || !slot) return;
+    const zoneOf = el => (el.closest && el.closest('#login-gate')) ? 'gate' : (el.closest && el.closest('nav') ? 'nav' : 'other');
+    const prevZone = zoneOf(lb);
+    const fromRect = lb.getBoundingClientRect();
+    const onBible = !!document.querySelector('[data-view="bible"].active');
+    let want = false;
+    if(onBible && BIBLE && !loginGet()){ const [bi, c] = bbPos(); want = bi === 0 && c === 1; }
+    const gate = document.getElementById('login-gate'), gslot = document.getElementById('login-gate-slot');
+    let gateOn = false;
+    if(gate && gslot && !want && !loginGet() && !onBible && !!document.querySelector('[data-view="home"].active')){
+      try { gateOn = sessionStorage.getItem('chBrowse') !== '1'; } catch(e){ gateOn = true; }
+    }
+    if(gate) gate.hidden = !gateOn;
+    if(want){
+      if(lb.parentNode !== slot) slot.appendChild(lb);
+      slot.hidden = false;
+      lb.classList.add('login-spot');
+    } else if(gateOn){
+      if(lb.parentNode !== gslot) gslot.appendChild(lb);
+      slot.hidden = true;
+      lb.classList.remove('login-spot');
+      if(prevZone === 'nav') flipFrom(lb, fromRect);
+    } else {
+      if(lb.parentNode !== mark.parentNode || lb.nextSibling !== mark) mark.parentNode.insertBefore(lb, mark);
+      slot.hidden = true;
+      lb.classList.remove('login-spot');
+      if(prevZone === 'gate') flipFrom(lb, fromRect);
+    }
+  }
+  function ttsPlayFrom(i){
+    chapterDone = false;
+    audioUnlock();
+    bbAll('play').forEach(b => b.classList.remove('bb-start-ready'));
+    bbIntro = false;   // 소리 읽기가 시작되면 들어왔을 때의 안내 문구는 숨깁니다
+    // 실제로 읽기를 시작하는 장이 예전 '지난번' 자리와 다르면 그 예전 자리는 지웁니다 (둘러보기만 한 경우에는 지우지 않습니다)
+    { const [pbi, pc] = bbPos(); bbForgetOldResume(pbi, pc); }
+    micPauseForReading();
+    bbAll('next').forEach(b => b.classList.remove('bb-ready'));
+    if(!hasTTS()){ bbNote('이 브라우저는 소리 듣기를 지원하지 않습니다.'); return; }
+    if(!BIBLE){ loadBible(); return; }
+    // 일시정지 상태로 남아 있으면 새 장을 읽어도 소리가 나지 않으므로 먼저 풀고, 잠깐 기다렸다가 시작합니다.
+    speechSynthesis.cancel();
+    if(speechSynthesis.paused) speechSynthesis.resume();
+    ttsState.run++; ttsState.paused = false;
+    wantAwake = true; awakeSync();
+    bbReading = true; fitBibleTextSoon();
+    const run = ttsState.run;
+    setTimeout(() => ttsSpeakAt(run, i), 60);
+  }
+  function ttsPlay(){
+    if(ttsState.paused){ speechSynthesis.resume(); ttsState.paused = false; bbNote('다시 듣는 중'); return; }
+    // 들어온 뒤 처음 시작할 때는 노란 박스가 안내한 자리(통독표 다음 장 또는 멈춘 자리)부터 읽습니다
+    if(bbIntro && BIBLE && !(hasTTS() && speechSynthesis.speaking)){
+      if(planNext){ const nx = planNext; planNext = null; bbSetPos(nx.bi, nx.c, false); ttsPlayFrom(0); return; }
+      const rec = recGet();
+      const rs = (rec && rec.resume) || lastPosGet();
+      if(rs){ bbSetPos(rs.bi, rs.c, false); ttsPlayFrom(rs.v + 1); return; }
+    }
+    ttsPlayFrom(ttsState.idx);
+  }
+  function ttsPause(){
+    if(!hasTTS() || ttsState.paused) return;
+    speechSynthesis.pause(); ttsState.paused = true; bbNote('일시정지');
+    // 소리가 멈춘 동안에는 음성명령을 듣습니다 (이어읽기로 다시 읽을 수 있도록)
+    if(route_current === 'bible' && SR && !micOn) micStart();
+  }
+  function ttsStop(){
+    wantAwake = false; readFlow = false;
+    bbReading = false; fitBibleTextSoon();
+    // 멈춘 절은 끝까지 읽지 못했으므로, 그 앞 절까지 읽은 것으로 기록해 다시 읽을 때 멈춘 절부터 이어지게 합니다
+    if(readingNow && readingNow.k > 0) markVerseDone(readingNow.bi, readingNow.c, readingNow.k - 1);
+    readingNow = null; bbRefresh();
+    if(!hasTTS()) return;
+    ttsState.run++; ttsState.paused = false;
+    speechSynthesis.cancel();
+    if(speechSynthesis.paused) speechSynthesis.resume();
+    clearNow();
+    bbNote('정지했습니다.');
+    // 멈춘 뒤에는 바로 음성명령(이어읽기 · 읽기시작 · 다음)을 다시 듣습니다
+    if(route_current === 'bible' && SR && !micOn) micStart();
+  }
+  /* 성경 사전: 본문의 낱말을 누르거나(손가락) 마우스를 올리면 뜻이 메모창으로 열립니다.
+     낱말을 더 넣으려면 아래 BIBLE_DICT 에 '낱말': '뜻' 형식으로 한 줄씩 추가하세요. */
+  const BIBLE_DICT = {
+    '은혜': '하나님이 자격 없는 사람에게 값없이 베푸시는 사랑과 호의입니다.',
+    '믿음': '하나님을 신뢰하고 그분의 약속을 붙드는 것입니다.',
+    '소망': '하나님의 약속이 반드시 이루어진다는 확신에서 오는 기대입니다.',
+    '사랑': '하나님이 먼저 우리를 사랑하셨고, 그 사랑에 응답하여 이웃을 사랑하는 것입니다.',
+    '구원': '죄와 죽음에서 건져내어 하나님과 바른 관계를 누리게 하시는 것입니다.',
+    '죄': '하나님의 뜻을 어기고 그분에게서 떨어져 나간 상태와 행위입니다.',
+    '회개': '죄에서 돌이켜 하나님께로 방향을 바꾸는 것입니다.',
+    '용서': '잘못을 덮지 않고 그 빚을 없는 것으로 여기시는 하나님의 은총입니다.',
+    '복음': '예수 그리스도를 통해 이루어진 구원의 기쁜 소식입니다.',
+    '율법': '하나님이 이스라엘에게 주신 가르침과 계명으로, 모세오경을 가리키기도 합니다.',
+    '언약': '하나님이 사람과 맺으신 약속이나 계약입니다.',
+    '성령': '삼위일체 하나님의 세 번째 위격으로, 믿는 이 안에 거하시며 인도하시는 분입니다.',
+    '그리스도': '‘기름 부음 받은 자’라는 뜻으로, 예수님을 가리키는 칭호입니다.',
+    '메시야': '‘기름 부음 받은 자’라는 뜻의 히브리어로, 그리스도와 같은 뜻입니다.',
+    '제사장': '백성을 대신하여 하나님께 제사를 드리고 중보하는 직분입니다.',
+    '장로': '교회나 공동체에서 어른으로서 지도하고 돌보는 직분입니다.',
+    '광야': '사람이 살기 힘든 넓고 메마른 들판으로, 이스라엘이 훈련받던 곳입니다.',
+    '만나': '광야에서 하나님이 이스라엘에게 날마다 내려 주신 양식입니다.',
+    '세례': '물로 씻음을 통해 그리스도와 연합하고 새 삶을 시작함을 나타내는 예식입니다.',
+    '할례': '이스라엘 남자의 몸에 행하던 언약의 표로, 하나님과의 관계를 나타냅니다.',
+    '선지자': '하나님의 말씀을 백성에게 전하는 사람입니다.',
+    '간구': '간절히 구하며 기도하는 것입니다.',
+    '찬송': '하나님을 높여 노래하는 것입니다.',
+    '의': '하나님의 뜻에 맞는 바른 상태 또는 바른 행실입니다.',
+    '평강': '하나님이 주시는 평안과 안정입니다.',
+    '영생': '하나님과 함께하는 끝없는 생명입니다.',
+    '십자가': '예수님이 우리의 죄를 대신하여 죽으신 형틀이자 구원의 상징입니다.',
+    '부활': '죽은 자들이 다시 살아나는 것으로, 예수님이 죽음을 이기고 다시 살아나신 일을 가리킵니다.',
+    '하나님': '천지를 지으시고 역사를 다스리시며 사람을 사랑하시는 참된 하나님, 곧 창조주이시며 구원자이십니다.',
+    '말씀': '하나님이 사람에게 주신 뜻과 계시로, 성경을 가리키기도 하고 예수 그리스도를 가리키기도 합니다.',
+    '창조': '하나님이 아무것도 없는 데서 세상과 만물을 지으신 일입니다.',
+    '빛': '하나님의 임재와 진리, 생명을 상징하는 말입니다.',
+    '영광': '하나님의 거룩하고 크신 아름다움과 위엄을 뜻합니다.',
+    '기도': '하나님께 말씀드리고 귀 기울이는 대화의 시간입니다.',
+    '천국': '하나님이 통치하시는 나라로, 믿는 이들이 영원히 함께하는 곳입니다.'
+  };
+  // 낱말 끝의 조사를 떼고 다시 찾아봅니다 (예: 은혜가 → 은혜)
+  const DICT_SUFFIX = ['으로','에서','에게','이라','이다','은','는','이','가','을','를','에','의','로','와','과','도','만'];
+  function dictLookup(w){
+    const tries = [w];
+    DICT_SUFFIX.forEach(suf => { if(w.length > suf.length + 1 && w.endsWith(suf)) tries.push(w.slice(0, -suf.length)); });
+    for(const t of tries){ if(Object.prototype.hasOwnProperty.call(BIBLE_DICT, t)) return t; }
+    return null;
+  }
+  // 누른 자리의 글자에서 낱말 범위를 찾습니다
+  function dictWordAt(x, y){
+    let node = null, off = 0;
+    if(document.caretPositionFromPoint){ const cp = document.caretPositionFromPoint(x, y); if(cp){ node = cp.offsetNode; off = cp.offset; } }
+    else if(document.caretRangeFromPoint){ const r = document.caretRangeFromPoint(x, y); if(r){ node = r.startContainer; off = r.startOffset; } }
+    if(!node || node.nodeType !== 3) return null;
+    const t = node.textContent, isW = ch => /[가-힣A-Za-z]/.test(ch || '');
+    let s = off, e = off;
+    if(!isW(t[s]) && isW(t[s - 1])) s = off - 1, e = off;
+    if(!isW(t[s])) return null;
+    while(s > 0 && isW(t[s - 1])) s--;
+    while(e < t.length && isW(t[e])) e++;
+    const word = t.slice(s, e), key = dictLookup(word);
+    if(!key) return null;
+    return { node, s, e, key };
+  }
+  let dictPinned = false, dictHoverT = null, dictCurrent = null;
+  function dictBox(){
+    let b = document.getElementById('dict-pop');
+    if(!b){
+      b = document.createElement('div');
+      b.id = 'dict-pop'; b.className = 'dict-pop'; b.hidden = true;
+      document.body.appendChild(b);
+      b.addEventListener('click', ev => { if(ev.target.closest('[data-dp-x]')){ dictHide(); } });
+    }
+    return b;
+  }
+  function dictHide(){
+    const b = document.getElementById('dict-pop');
+    if(b) b.hidden = true;
+    dictPinned = false; dictCurrent = null;
+  }
+  function dictShow(hit){
+    const key = hit.key, b = dictBox();
+    if(dictCurrent && dictCurrent.key === key && dictCurrent.node === hit.node && dictCurrent.s === hit.s) return;
+    dictCurrent = hit;
+    const range = document.createRange();
+    range.setStart(hit.node, hit.s); range.setEnd(hit.node, hit.e);
+    const rect = range.getBoundingClientRect();
+    b.innerHTML = `<div class="dp-head"><span class="dp-word">${esc(key)}</span><button type="button" class="dp-x" data-dp-x aria-label="닫기">✕</button></div>
+      <p class="dp-text">${esc(BIBLE_DICT[key])}</p>
+      <div class="dp-more"><a href="https://search.naver.com/search.naver?query=${encodeURIComponent('성경 ' + key)}" target="_blank" rel="noopener">더 찾아보기 ↗</a></div>`;
+    b.hidden = false;
+    const w = b.offsetWidth || 260, h = b.offsetHeight || 120;
+    let left = rect.left + rect.width / 2 - w / 2, top = rect.bottom + 8;
+    if(top + h > innerHeight) top = Math.max(8, rect.top - h - 8);
+    left = Math.min(Math.max(8, left), innerWidth - w - 8);
+    b.style.left = left + 'px'; b.style.top = top + 'px';
+  }
+  // 본문 낱말 위에서 누르면 사전을 열고, 사전에 있는 낱말이 아니면 평소처럼 소리 듣기가 됩니다
+  function dictTap(e){
+    if(e.target.closest('#dict-pop')) return false;
+    const box = bbTextEl(); if(!box || !box.contains(e.target)) { if(!e.target.closest('#dict-pop')) dictHide(); return false; }
+    const hit = dictWordAt(e.clientX, e.clientY);
+    if(!hit){ dictHide(); return false; }
+    dictPinned = true; dictShow(hit);
+    return true;
+  }
+  document.addEventListener('mouseover', e => {
+    if(!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+    const box = bbTextEl(); if(!box || !box.contains(e.target)) return;
+    clearTimeout(dictHoverT);
+    dictHoverT = setTimeout(() => {
+      if(dictPinned) return;
+      const hit = dictWordAt(lastMouse.x, lastMouse.y);
+      if(hit) dictShow(hit);
+    }, 350);
+  });
+  const lastMouse = { x: 0, y: 0 };
+  document.addEventListener('mousemove', e => { lastMouse.x = e.clientX; lastMouse.y = e.clientY; });
+  document.addEventListener('mouseout', e => {
+    if(dictPinned || !dictCurrent) return;
+    const box = bbTextEl(); if(!box || !box.contains(e.target)) return;
+    clearTimeout(dictHoverT);
+    dictHoverT = setTimeout(() => { if(!dictPinned) dictHide(); }, 250);
+  });
+
+  /* 절 선택: 컴퓨터는 클릭 · Shift+클릭 · 오른쪽 버튼 복사, 휴대폰은 누르면 눈으로 읽기 · 길게 누르면 복사 선택 */
+  const isTouch = () => window.matchMedia('(hover: none)').matches;
+  let selA = null, selB = null, selMode = false, lpTimer = null, lpFired = false;
+  function selRange(){ if(selA === null) return null; const b = selB === null ? selA : selB; return [Math.min(selA, b), Math.max(selA, b)]; }
+  function selPaint(){
+    const t = bbTextEl(); if(!t) return;
+    const r = selRange();
+    t.querySelectorAll('.vs').forEach(v => { const i = Number(v.dataset.v); v.classList.toggle('picked', !!r && i >= r[0] && i <= r[1]); });
+    updateSelBar();
+  }
+  function selPick(i, extend){
+    if(extend && selA !== null) selB = i; else { selA = i; selB = null; }
+    selPaint();
+  }
+  function selClear(){ selA = selB = null; selMode = false; selPaint(); }
+  function selText(){
+    const r = selRange(); if(!r) return '';
+    const [bi, c] = bbPos();
+    const verses = (BIBLE[bi] && BIBLE[bi].chapters[c - 1]) || [];
+    const lines = [];
+    for(let i = r[0]; i <= r[1]; i++) lines.push(`${i + 1} ${String(verses[i] || '').replace(/^<[^>]+>\s*/, '')}`);
+    return `${BOOK_NAMES[bi]} ${c}장 ${r[0] + 1}${r[1] > r[0] ? '-' + (r[1] + 1) : ''}절\n` + lines.join('\n');
+  }
+  function selCopy(){
+    if(!selRange()) return;
+    copyText(selText())
+      .then(() => { bbNote('선택한 절을 복사했습니다. 원하는 곳에 붙여넣으세요.'); selClear(); })
+      .catch(() => bbNote('복사하지 못했습니다. 절을 길게 눌러 직접 복사해 주세요.'));
+  }
+  function updateSelBar(){
+    const bar = document.getElementById('sel-bar'); if(!bar) return;
+    const r = selRange();
+    bar.hidden = !r;
+    if(r) bar.querySelector('[data-role="cnt"]').textContent = (selMode ? '복사 선택 중 · ' : '') + (r[1] > r[0] ? `${r[0] + 1}–${r[1] + 1}절 선택` : `${r[0] + 1}절 선택`);
+  }
+  function verseTap(v, e){
+    if(lpFired){ lpFired = false; return; }   // 길게 누른 뒤 따라오는 누르기는 무시합니다
+    if(String(window.getSelection && window.getSelection()).length) return;
+    const i = Number(v.dataset.v);
+    if(isTouch()){
+      if(selMode){ selPick(i, true); return; }
+      if(eyeOn){ v.classList.add('seen'); bbCheckEnd(); }   // 휴대폰: 그냥 누르면 눈으로 읽기
+      return;
+    }
+    selPick(i, !!e.shiftKey);   // 컴퓨터: 클릭으로 선택, Shift+클릭으로 범위
+  }
+  document.addEventListener('mousedown', e => {
+    if(e.shiftKey && e.target.closest && e.target.closest('#bb-text .vs')) e.preventDefault();   // Shift 클릭 때 글자가 드래그로 골라지지 않게
+  });
+  document.addEventListener('dblclick', e => {
+    const v = e.target.closest && e.target.closest('#bb-text .vs');
+    if(v && !isTouch()) ttsPlayFrom(Number(v.dataset.v));
+  });
+  document.addEventListener('contextmenu', e => {
+    const t = e.target.closest && e.target.closest('#bb-text'); if(!t) return;
+    e.preventDefault();
+    if(isTouch()) return;   // 휴대폰 길게 누르기는 복사 선택 모드로 씁니다
+    if(!selRange()){
+      const v = e.target.closest('.vs'); if(!v) return;
+      selPick(Number(v.dataset.v));
+    }
+    selCopy();
+  });
+  document.addEventListener('touchstart', e => {
+    const v = e.target.closest && e.target.closest('#bb-text .vs');
+    if(!v || !isTouch()) return;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => {
+      selMode = true;
+      selPick(Number(v.dataset.v));
+      lpFired = true;
+      bbNote('복사 선택 모드: 절을 눌러 범위를 정한 뒤 복사하세요.');
+    }, 500);
+  }, { passive: true });
+  ['touchmove', 'touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lpTimer), { passive: true }));
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-sel]');
+    if(!b) return;
+    if(b.dataset.sel === 'copy') selCopy();
+    else selClear();
+  });
+
+  function bbClick(e){
+    if(dictTap(e)) return;
+    const v = e.target.closest('#bb-text .vs');
+    if(v){ verseTap(v, e); return; }
+    const f = e.target.closest('[data-bb-fold]');
+    if(f){ const bar = f.closest('[data-bb-fixed]'); if(bar) bar.classList.toggle('bb-open'); return; }
+    const pk = e.target.closest('[data-bb-pick]');
+    if(pk){ bbPickChoice(Number(pk.dataset.bbPick)); return; }
+    const r = e.target.closest('[data-bb-resume]');
+    if(r){
+      if(r.dataset.bbResume === 'plan'){
+        // 통독표 탭으로 가서 읽을 장을 직접 고릅니다
+        bbResumeChoice(false);
+        showBibleTab('plan');
+        document.querySelector('[data-btab="plan"]')?.scrollIntoView({behavior:'smooth', block:'start'});
+        return;
+      }
+      bbResumeChoice(r.dataset.bbResume === 'go'); return;
+    }
+    const b = e.target.closest('[data-bb-bar] [data-bb]');
+    if(!b) return;
+    switch(b.dataset.bb){
+      case 'prev': bbMove(-1); break;
+      case 'next': bbMove(1); break;
+      case 'play': ttsPlayOrChoose(); break;
+      case 'pause': ttsPause(); break;
+      case 'stop': ttsStop(); break;
+      case 'mic': if(micOn) micStop(); else micStart(); break;
+      case 'fzdown': bbFontStep(-1); break;
+      case 'fzup': bbFontStep(1); break;
+      case 'bold': bbToggleBold(); break;
+      case 'copybook': bbCopyChapter(); break;
+      case 'done': {
+        const [bi, c] = bbPos();
+        ttsStop();
+        if(markChapterRead(bi, c, true)) bbNote(`${BOOK_NAMES[bi]} ${c}장을 읽음으로 표시했습니다.`);
+        else bbNote('로그인하면 통독 기록이 저장됩니다.');
+        break;
+      }
+    }
+  }
+  function bbChange(e){
+    const t = e.target, act = t.dataset && t.dataset.bb;
+    if(!act || !t.closest('[data-bb-bar]')) return;
+    if(act === 'book') bbSetPos(Number(t.value), 1, false);
+    else if(act === 'ch') bbSetPos(bbPos()[0], Number(t.value), false);
+    else if(act === 'rate'){
+      bbAll('rate').forEach(s => { s.value = t.value; });
+      // 소리로 읽는 중이면 지금 읽고 있는 절은 끝까지 읽은 것으로 기록하고, 그다음 절부터 새 속도로 읽습니다 (같은 절을 두 번 읽지 않음)
+      // 멈춰 있을 때나 마지막 절을 읽는 중에는 바꾸지 않고, 다음 재생부터 적용됩니다
+      // 지금 절은 그대로 끝까지 읽고, 다음 절을 만들 때 새 속도가 적용됩니다 (아무것도 끊지 않음)
+    }
+    else if(act === 'voice') bbAll('voice').forEach(s => { s.value = t.value; });
+  }
+
+  /* 각장 통독표: 성경 장마다 읽은 장에 체크합니다 */
+  /* 통독표 칸 만들기: 읽은 장을 체크합니다 (readonly면 눌러도 바뀌지 않는 칸으로 그립니다) */
+  function planGridHTML(read, readonly){
+    let done = 0; let html = '';
+    BIBLE_CHAPTERS.forEach(([bi, c]) => { if(read[bi + '-' + c]) done++; });
+    for(let bi = 0; bi < BOOK_NAMES.length; bi++){
+      const n = BOOK_CH[bi];
+      let bd = 0; const cells = [];
+      for(let c = 1; c <= n; c++){
+        const ok = !!read[bi + '-' + c];
+        if(ok) bd++;
+        const label = `${c}${ok ? '<i>✔</i>' : ''}`;
+        cells.push(readonly
+          ? `<span class="ch-cell${ok ? ' done' : ''}" title="${esc(BOOK_NAMES[bi])} ${c}장">${label}</span>`
+          : `<button type="button" class="ch-cell${ok ? ' done' : ''}" data-readch="${bi}-${c}" title="${esc(BOOK_NAMES[bi])} ${c}장">${label}</button>`);
+      }
+      html += `<div class="ch-book${bd === n ? ' all' : ''}"><div class="ch-book-head"><b>${esc(BOOK_NAMES[bi])}</b><span>${bd} / ${n}장</span></div><div class="ch-grid">${cells.join('')}</div></div>`;
+    }
+    return { done, total: BIBLE_CHAPTERS.length, html };
+  }
+  function renderPlan(){
+    const el = document.getElementById('plan-table');
+    if(!el) return;
+    const rec = recGet();
+    const read = rec ? rec.read : {};
+    const g = planGridHTML(read, false);
+    document.getElementById('plan-count').textContent = rec ? `${g.done} / ${g.total}장 완료` : '로그인하면 읽은 장이 저장되고 체크됩니다';
+    document.getElementById('plan-fill').style.width = (g.total ? g.done / g.total * 100 : 0).toFixed(1) + '%';
+    el.innerHTML = g.html;
+  }
+  // 체크 모드: 장을 눌러 읽음 ↔ 안 읽음을 바꿉니다 (로그인한 경우에만 저장됩니다)
+  function toggleReadChapter(bi, c){
+    const help = document.getElementById('plan-help');
+    const rec = recGet();
+    if(!rec){ if(help) help.textContent = '로그인하면 읽음 표시를 저장할 수 있습니다.'; return; }
+    const key = bi + '-' + c;
+    rec.off = rec.off || {};
+    if(rec.read[key]){
+      delete rec.read[key];
+      rec.off[key] = Date.now();          // 안 읽음 표시를 남겨, 다른 기기와 맞출 때 되살아나지 않게 합니다
+      if(rec.resume && rec.resume.bi === bi && rec.resume.c === c) rec.resume = null;
+    } else {
+      rec.read[key] = Date.now();
+      delete rec.off[key];
+    }
+    recSet(rec);
+    renderPlan();
+    bbRefresh();
+  }
+  function readChapterFromPlan(bi, c){
+    showBibleTab('read');
+    planNext = null; bbIntro = false;   // 고른 장부터 읽도록 이전 안내는 지웁니다
+    if(BIBLE) bbSetPos(bi, c, false);
+    else { pendingPos = [bi, c]; loadBible(); }
+    bbAll('play').forEach(b => b.classList.add('bb-start-ready'));   // 읽기 시작 버튼을 반짝여 알려 줍니다
+  }
+  function showBibleTab(name){
+    document.querySelectorAll('[data-btab]').forEach(b => b.classList.toggle('on', b.dataset.btab === name));
+    document.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== name; });
+    // 노란 박스는 성경 읽기 화면에서만 보입니다
+    if(name === 'plan'){ const rb = document.getElementById('bb-resume'); if(rb) rb.hidden = true; renderPlan(); }
+    else bbRefresh();
+  }
+  function wireBible(){
+    const view = document.querySelector('[data-view="bible"]');
+    if(!view) return;
+    view.addEventListener('click', e => {
+      if(e.target.closest('[data-cont]')){ continueReading(); return; }
+      const tab = e.target.closest('[data-btab]');
+      if(tab){ showBibleTab(tab.dataset.btab); return; }
+      const rc = e.target.closest('[data-readch]');
+      if(rc){
+        const [bi, c] = rc.dataset.readch.split('-').map(Number);
+        // 아직 안 읽은 장을 누르면 그 장이 성경 본문에 열리고, 이미 읽은 장은 읽음 표시를 바꿉니다
+        if(rc.classList.contains('done')) toggleReadChapter(bi, c);
+        else readChapterFromPlan(bi, c);
+        return;
+      }
+    });
+  }
+
+
+
+  /* ───── 시작 ───── */
+  document.getElementById('celeb-test').addEventListener('click', () => { audioUnlock(); celebrate(BOOK_NAMES[0], false); });
+  document.getElementById('song-test').addEventListener('click', () => { audioUnlock(); celebrate('구약성경', true); });
+  wireBible();
+  bbSetup();
+  // 로그인하지 않았으면 본문 위에 로그인 안내를 보여 줍니다
+  function loginSpot(){
+    const slot = document.getElementById('bb-login-slot'), cur = loginGet();
+    document.body.classList.toggle('admin-login', !!cur && cur.kind === 'adm');
+    if(!configured || cur){ slot.hidden = true; slot.innerHTML = ''; return; }
+    slot.innerHTML = '<div class="sr-bb-login">🔐 로그인하면 읽은 장이 저장되고, 다른 기기에서도 이어 읽을 수 있습니다 <button type="button" class="btn" data-bb-login>로그인</button></div>';
+    slot.hidden = false;
+  }
+  document.getElementById('bb-login-slot').addEventListener('click', e => { if(e.target.closest('[data-bb-login]')) SRA.openLogin(); });
+  document.addEventListener('sr-login', () => { loginSpot(); bbRefresh(); syncRec(); });
+  loginSpot();
+  bbIntro = true; loadBible(); bbRefresh(); syncRec(); micLabel();
+  if(!micOn && SR) micStart();
+})();
+</script>
+</body>
+</html>

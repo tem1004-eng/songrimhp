@@ -12,6 +12,7 @@
  *  - 게시판: 다음세대 4개 부서, 공지사항, 주보, 교회 앨범, 자유 게시판
  *  - 이달의 일정(목회 달력)
  *  - 부서 소개(목적·올해의 특징·담당)
+ *  - 성경읽기 통독 기록 (bible.html: 읽은 장 · 이어읽기 자리를 회원별로 저장해 여러 기기에서 이어 읽기)
  * 자료는 구글 드라이브의 '구미송림교회 홈페이지 자료' 시트와
  * '구미송림교회 홈페이지 파일' 폴더(사진·주보 파일)에 저장됩니다.
  *
@@ -37,7 +38,7 @@
  * 등록이 끝나면 보안을 위해 password 는 다시 '' 로 지우고 저장해 두세요. */
 const ADMINS = [
   { name: 'admin',      password: '' },
-  { name: '박상길목사', password: '' }
+  { name: '박상길목사', password: '' }   // 비밀번호: 휴대폰 뒷자리 4자리 + 1004 (예: 뒷자리가 5678이면 56781004)
 ];
 
 /* 게시판별 글쓰기 권한: member = 로그인한 분, admin = 관리자만 */
@@ -54,6 +55,7 @@ const ROLES = { member: '성도', elder: '중직자', manager: '담당자' };
 const POSTS = 'posts', POST_HEAD = ['id', 'board', 'title', 'body', 'author', 'authorKey', 'images', 'createdAt', 'files', 'updatedAt'];
 const INFO = 'deptinfo', INFO_HEAD = ['dept', 'purpose', 'features', 'staff', 'updatedAt', 'photo', 'theme', 'focus'];
 const EVENTS = 'events', EVENT_HEAD = ['id', 'start', 'end', 'time', 'title', 'place', 'cat', 'memo', 'createdAt'];
+const BIBLE = 'bible', BIBLE_HEAD = ['key', 'name', 'updatedAt', 'data1', 'data2', 'data3', 'data4'];
 const TZ = 'Asia/Seoul';
 
 /* ───────── 설치 ───────── */
@@ -63,7 +65,7 @@ function setup() {
   let ss = null;
   if (cur.SHEET_ID) try { ss = SpreadsheetApp.openById(cur.SHEET_ID); } catch (e) {}
   if (!ss) ss = SpreadsheetApp.create('구미송림교회 홈페이지 자료');
-  [[MEMBERS, MEMBER_HEAD], [POSTS, POST_HEAD], [INFO, INFO_HEAD], [EVENTS, EVENT_HEAD]].forEach(([name, head], i) => {
+  [[MEMBERS, MEMBER_HEAD], [POSTS, POST_HEAD], [INFO, INFO_HEAD], [EVENTS, EVENT_HEAD], [BIBLE, BIBLE_HEAD]].forEach(([name, head], i) => {
     let sh = ss.getSheetByName(name);
     if (!sh && i === 0 && ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0) sh = ss.getSheets()[0].setName(name);
     if (!sh) sh = ss.insertSheet(name);
@@ -134,6 +136,8 @@ function doPost(e) {
       case 'setinfo': return json_(setInfo_(d));
       case 'setevent': return json_(setEvent_(d));
       case 'delevent': return json_(delEvent_(d));
+      case 'bibleSave': return json_(bibleSave_(d));
+      case 'bibleGet': return json_(bibleGet_(d));
     }
     return json_({ ok: false, error: '알 수 없는 요청입니다.' });
   } catch (err) {
@@ -427,6 +431,40 @@ function saveFile_(dataUrl, name) {
   return { id: file.getId(), name: safe, size: bytes.length, url: fileUrl_(file.getId()) };
 }
 function fileUrl_(id) { return 'https://drive.google.com/uc?export=download&id=' + id; }
+
+/* ───────── 성경읽기 통독 기록 ─────────
+ * 로그인한 분(관리자 포함)마다 한 줄: 읽은 장(read), 안 읽음 표시(off), 이어읽기 자리(resume), 권별 위치(pos)
+ * 시트 한 칸에는 5만 글자까지만 들어가므로 4칸(data1~data4)에 나누어 저장합니다. */
+const BIBLE_CHUNK = 45000;
+function bibleKey_(who) { return who.admin ? 'adm:' + norm_(who.name) : who.key; }
+function bibleGet_(d) {
+  const who = whoIs_(d);
+  if (!who) return { ok: false, error: '다시 로그인해 주세요.' };
+  const hit = findRow_(tab_(BIBLE), BIBLE_HEAD.length, bibleKey_(who));
+  if (!hit) return { ok: true, data: null };
+  let data = null;
+  try { data = JSON.parse(hit.v.slice(3).join('')); } catch (e) {}
+  return { ok: true, data: data };
+}
+function bibleSave_(d) {
+  const who = whoIs_(d);
+  if (!who) return { ok: false, error: '다시 로그인해 주세요.' };
+  const v = d.data;
+  if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.read !== 'object') return { ok: false, error: '기록 형식이 맞지 않습니다.' };
+  const keep = { read: v.read || {}, resume: v.resume || null, off: v.off || {}, pos: v.pos || {}, v: Number(v.v) || 0, rv: Number(v.rv) || 0 };
+  const text = JSON.stringify(keep);
+  if (text.length > BIBLE_CHUNK * 4) return { ok: false, error: '기록이 너무 큽니다.' };
+  const parts = [0, 1, 2, 3].map(i => text.slice(i * BIBLE_CHUNK, (i + 1) * BIBLE_CHUNK));
+  const sh = tab_(BIBLE), key = bibleKey_(who);
+  return locked_(() => {
+    const hit = findRow_(sh, BIBLE_HEAD.length, key);
+    const row = [key, who.name, new Date()].concat(parts);
+    // 숫자처럼 보이는 글이 바뀌지 않도록 글자 형식으로 저장합니다
+    if (hit) { sh.getRange(hit.r, 4, 1, 4).setNumberFormat('@'); sh.getRange(hit.r, 1, 1, row.length).setValues([row]); }
+    else { sh.appendRow(row); sh.getRange(sh.getLastRow(), 4, 1, 4).setNumberFormat('@'); sh.getRange(sh.getLastRow(), 4, 1, 4).setValues([parts]); }
+    return { ok: true };
+  });
+}
 
 /* ───────── 도우미 ───────── */
 function tab_(name) {
