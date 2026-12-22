@@ -147,7 +147,7 @@
         <div class="msg bd-msg" role="status"></div>
       </form>
       <div class="board">
-        <div class="list"><div class="list-items bd-list"></div><button type="button" class="more bd-more" hidden>더 보기</button></div>
+        <div class="list"><div class="list-items bd-list"></div><button type="button" class="more bd-more" hidden>더 보기</button><nav class="pager bd-pager" aria-label="목록 페이지" hidden></nav></div>
         <article class="viewer bd-view" aria-live="polite"></article>
       </div>`;
     const q = s => root.querySelector(s);
@@ -163,12 +163,15 @@
       if (note || !posts.length) {
         list.innerHTML = `<div class="empty-note">${note || o.empty}</div>`;
         view.innerHTML = `<div class="empty-note">${note ? '' : '글을 고르면 이곳에 보입니다.'}</div>`;
-        q('.bd-more').hidden = true; return;
+        q('.bd-more').hidden = true; q('.bd-pager').hidden = true; return;
       }
       if (!posts.some(p => p.id === sel)) sel = posts[0].id;
       const i0 = posts.findIndex(p => p.id === sel);
-      if (i0 >= shown) shown = i0 + 1;
-      list.innerHTML = posts.slice(0, shown).map(p => {
+      // paged: 한 페이지에 pageSize 개씩, 아래 번호로 넘깁니다 / 아니면 '더 보기'
+      const pg = Math.floor(i0 / o.pageSize), pages = Math.ceil(posts.length / o.pageSize);
+      if (!o.paged && i0 >= shown) shown = i0 + 1;
+      const slice = o.paged ? posts.slice(pg * o.pageSize, (pg + 1) * o.pageSize) : posts.slice(0, shown);
+      list.innerHTML = slice.map(p => {
         const im = (p.images || [])[0];
         const extra = T === 'album' ? ` · <span class="n">사진 ${(p.images || []).length}장</span>`
           : T === 'file' ? '' : ((p.images || []).length ? ` · <span class="n">사진</span>` : '');
@@ -176,7 +179,15 @@
           <span><h3>${esc(p.title)}</h3><div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${extra}</div></span>
           ${im ? `<img class="th${T === 'file' ? ' doc' : ''}" src="${esc(im)}" alt="" loading="lazy">` : ''}</button>`;
       }).join('');
-      q('.bd-more').hidden = posts.length <= shown;
+      q('.bd-more').hidden = o.paged || posts.length <= shown;
+      const pager = q('.bd-pager');
+      pager.hidden = !o.paged || pages < 2;
+      if (o.paged && pages > 1) {
+        const a = Math.max(0, Math.min(pg - 2, pages - 5)), b = Math.min(pages, a + 5);
+        pager.innerHTML = `<button type="button" data-pg="${pg - 1}" ${pg ? '' : 'disabled'} aria-label="이전 페이지">‹</button>`
+          + Array.from({ length: b - a }, (_, k) => a + k).map(n => `<button type="button" data-pg="${n}" class="${n === pg ? 'on' : ''}" ${n === pg ? 'aria-current="page"' : ''}>${n + 1}</button>`).join('')
+          + `<button type="button" data-pg="${pg + 1}" ${pg < pages - 1 ? '' : 'disabled'} aria-label="다음 페이지">›</button>`;
+      }
       renderView();
     }
     function renderView() {
@@ -225,6 +236,10 @@
 
     q('.bd-list').addEventListener('click', e => { const b = e.target.closest('.li'); if (b) choose(b.dataset.id); });
     q('.bd-more').addEventListener('click', () => { shown += o.pageSize; render(); });
+    q('.bd-pager').addEventListener('click', e => {   // 페이지를 넘기면 그 페이지 첫 글을 보여 줍니다
+      const b = e.target.closest('[data-pg]'); if (!b || b.disabled) return;
+      const p = posts[+b.dataset.pg * o.pageSize]; if (p) { sel = p.id; idx = 0; render(); }
+    });
     q('.bd-view').addEventListener('click', async e => {
       const g = e.target.closest('[data-go]');
       if (g) { if (!g.disabled) { const p = posts[+g.dataset.go]; if (p) choose(p.id); } return; }

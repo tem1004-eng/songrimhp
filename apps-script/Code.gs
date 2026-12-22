@@ -43,6 +43,8 @@ const ADMINS = [
 /* 게시판별 글쓰기 권한: member = 로그인한 분, admin = 관리자만 */
 const BOARDS = {
   infant: 'member', kids: 'member', youth: 'member', young: 'member',
+  // 제자양육 과정 (course.html)
+  newcomer: 'member', assurance: 'member', growth: 'member', disciple: 'member', minister: 'member',
   notice: 'admin', bulletin: 'admin', album: 'member', free: 'member'
 };
 const MAX_IMAGES = { album: 200 };   // 그 밖의 게시판은 4장 (+ 주보 표지 1장)

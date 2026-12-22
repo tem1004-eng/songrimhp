@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>제자양육 | 구미송림교회</title>
+<meta name="description" content="구미송림교회 제자양육 - 새가족반 · 확신반 · 성장반 · 제자반 · 사역자반">
+<meta name="theme-color" content="#10291f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="auth.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="board.css">
+<style>
+  .wrap{max-width:1000px}
+  /* ───── 과정 대표 사진 ───── */
+  .d-hero{position:relative;min-height:min(78svh,640px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,#3d7560 0%,#1b4234 45%,#10291f 100%)}
+  .d-hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .d-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,41,31,.35) 0%,rgba(16,41,31,.15) 40%,rgba(16,41,31,.9) 100%);pointer-events:none}
+  .d-hero .ph-mark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(34vw,180px);height:min(34vw,180px);color:rgba(230,207,155,.35)}
+  .d-hero .ph-mark.hide{display:none}
+  .d-hero .wrap{position:relative;z-index:1;width:100%;padding-top:120px;padding-bottom:40px}
+  .kicker{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--gold2);text-transform:uppercase}
+  .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
+  .d-hero h1{margin-top:14px;font-family:var(--serif);font-weight:600;font-size:clamp(40px,11vw,72px);line-height:1.15;letter-spacing:-.03em}
+  .d-hero .motto{margin-top:10px;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--gold2)}
+  .d-hero .when{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:14px}
+  .d-hero .when svg{width:16px;height:16px;color:var(--gold2)}
+  .adm-btn{display:none;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--gold);background:rgba(16,41,31,.7);color:var(--gold2);font-size:13.5px;font-weight:500;cursor:pointer}
+  .adm-btn svg{width:16px;height:16px}
+  body.is-admin .adm-btn{display:inline-flex}
+
+  /* 과정 바꾸기 */
+  .tabs{position:sticky;top:64px;z-index:40;background:rgba(251,250,246,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+  .tabs .wrap::-webkit-scrollbar{display:none}
+  .tabs a{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--sub);background:#efebe1;transition:background .25s,color .25s}
+  .tabs a svg{width:18px;height:18px}
+  .tabs a i{font-style:normal;font-family:var(--serif);font-size:13px;font-weight:600;color:var(--gold)}
+  .tabs a.on i{color:var(--gold2)}
+  .tabs a.on{background:var(--pine);color:#fff;font-weight:700}
+  .tabs a.on svg{color:var(--gold2)}
+
+  .sec-head .adm-btn{background:var(--pine)}
+  .intro{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:34px}
+  .box{padding:28px 26px;border-radius:6px;background:#fff;border:1px solid var(--line)}
+  .box h3{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:19px;font-weight:600}
+  .box h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
+  .purpose{margin-top:12px;font-size:16.5px;line-height:1.95;white-space:pre-line}
+  .feats{margin-top:12px;counter-reset:f;list-style:none}
+  .feats li{position:relative;padding:12px 0 12px 40px;border-top:1px dashed var(--line);font-size:15.5px}
+  .feats li:first-child{border-top:0}
+  .feats li::before{counter-increment:f;content:counter(f);position:absolute;left:0;top:12px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--cream);font-family:var(--serif);font-size:13px;font-weight:600;color:var(--pine3)}
+  .feats .empty{padding-left:0;color:var(--sub);font-size:14.5px}
+  .feats .empty::before{content:none}
+  .meet{margin-top:14px;display:grid;gap:10px;font-size:15px}
+  .meet div{display:flex;gap:12px}
+  .meet b{flex:none;width:56px;font-weight:500;color:var(--gold)}
+  .edit-form{display:none;margin-top:28px;padding:24px;border-radius:6px;background:#fff;border:1px solid var(--gold)}
+  .edit-form.show{display:block}
+  .edit-form label{display:block;margin-top:14px;font-size:14px;font-weight:700}
+  .edit-form label:first-child{margin-top:0}
+  .edit-form small{font-weight:400;color:var(--sub)}
+
+  .board-sec{background:var(--cream)}
+
+  @media (max-width:960px){
+    .intro{grid-template-columns:1fr;gap:14px}
+    .box{padding:22px 20px}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pine" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M16 3 9 12h4l-6 8h5l-6 7h20l-6-7h5l-6-8h4z"/><path d="M16 27v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V18"/><path d="M20 22c0-6-4-10-11-10 0 7 4 10 11 10z"/><path d="M20 18c0-5 3-9 10-9 0 6-3 9-10 9z"/><path d="M12 34h16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 11c-3-2-8-3-13-2v21c5-1 10 0 13 2 3-2 8-3 13-2V9c-5-1-10 0-13 2z"/><path d="M20 11v21"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 35c-6 0-10-4-10-10 0-7 7-10 7-18 4 3 6 6 6 10 2-1 3-3 3-5 3 3 4 7 4 13 0 6-4 10-10 10z"/><path d="M20 35c-2.5 0-4-2-4-4.5 0-3 4-5 4-8 2 2 4 4.5 4 8 0 2.5-1.5 4.5-4 4.5z"/></symbol>
+    <symbol id="i-hands" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="11" r="4"/><circle cx="27" cy="11" r="4"/><path d="M5 33v-5a8 8 0 0 1 16 0"/><path d="M19 28a8 8 0 0 1 16 0v5"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="3" y="6" width="22" height="17" rx="2"/><circle cx="14" cy="14.5" r="4.5"/><path d="M10 6l1.5-3h5L18 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs>
+</svg>
+
+<header id="header">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><svg><use href="#i-pine"/></svg>구미송림교회</a>
+    <nav class="menu-scroll" aria-label="주요 메뉴">
+      <ul class="menu">
+        <li><a href="index.html#about">교회소개</a></li>
+        <li><a href="index.html#worship">예배안내</a></li>
+        <li><a class="active" href="index.html#disciple">제자양육</a></li>
+        <li><a href="index.html#next">다음세대</a></li>
+        <li><a href="index.html#mission">선교·말씀</a></li>
+        <li><a href="index.html#news">교회소식</a></li>
+        <li><a href="index.html#visit">오시는 길</a></li>
+        <li class="login-li" id="loginSlot" hidden></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- 과정 대표 사진 -->
+<div class="d-hero">
+  <img class="photo" id="dPhoto" alt="" hidden>
+  <svg class="ph-mark" id="dMark" aria-hidden="true"><use href="#i-sprout"/></svg>
+  <div class="wrap">
+    <div class="kicker" id="dEn">Discipleship</div>
+    <h1 id="dName">제자양육</h1>
+    <p class="motto" id="dMotto"></p>
+    <div class="when"><svg><use href="#i-clock"/></svg><span id="dWhen"></span></div>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="제자양육 과정">
+  <div class="wrap" id="tabs"></div>
+</nav>
+
+<main>
+<!-- 과정 소개 -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">About</div><h2 id="introTitle">과정 소개</h2></div>
+      <button type="button" class="adm-btn" id="editBtn"><svg><use href="#i-edit"/></svg>소개 고치기</button>
+    </div>
+    <div class="intro">
+      <div class="box">
+        <h3>과정 목적</h3>
+        <p class="purpose" id="dPurpose"></p>
+      </div>
+      <div class="box">
+        <h3>과정 내용</h3>
+        <ol class="feats" id="dFeats"></ol>
+        <div class="meet" id="dMeet"></div>
+      </div>
+    </div>
+    <form class="edit-form" id="editForm">
+      <label>과정 목적 <small>(이 과정이 하는 일, 바라는 모습)</small><textarea class="field" name="purpose" rows="4"></textarea></label>
+      <label>과정 내용 <small>(한 줄에 하나씩, 예: 1주 – 구원의 확신)</small><textarea class="field" name="features" rows="5"></textarea></label>
+      <label>담당 <small>(예: 인도 ○○○ 목사, 섬김이 ○○○ 권사)</small><input class="field" name="staff" maxlength="120"></label>
+      <div class="row-btns"><button type="button" class="btn line" id="editCancel">취소</button><button type="submit" class="btn">저장하기</button></div>
+      <div class="msg" id="editMsg" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<!-- 게시판: 왼쪽 목록 · 오른쪽 보기 창 -->
+<section class="board-sec">
+  <div class="wrap" id="deptBoard"></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <a class="logo" href="index.html"><svg><use href="#i-pine"/></svg>구미송림교회</a>
+      <p style="margin-top:12px">대한예수교장로회(합동) 구미노회</p>
+    </div>
+    <p>경북 구미시 고아읍 들성로 9길 4-53 (문성리 1272)<br>사무실 054-454-0176</p>
+  </div>
+</footer>
+
+<script src="auth.js"></script>
+<script src="board.js"></script>
+<script>
+  /* ───── 과정 기본 정보 ─────
+     과정 목적·과정 내용·담당은 관리자(또는 이 과정 담당자)로 로그인하면 이 화면에서 바로 고칠 수 있습니다.
+     맨 위 대표 사진은 이 과정 게시판에 올라온 사진 가운데 가장 최근 사진이 자동으로 들어갑니다.
+     아래 내용은 고치기 전에 보이는 기본값입니다. 이름·한 줄 소개·기간은 여기서 고칩니다. */
+  const DEPTS = {
+    newcomer:  { name: '새가족반', en: 'Step 1 · Newcomer',  icon: 'i-hands',  motto: '교회에 뿌리내리는 첫 4주', when: '등록 후 4주 · 1:1 섬김이',
+                 purpose: '등록 후 4주 동안 섬김이가 1:1로 함께하며 교회에 정착합니다.' },
+    assurance: { name: '확신반',   en: 'Step 2 · Assurance', icon: 'i-sprout', motto: '흔들리지 않는 믿음의 기초', when: '일정은 교회 사무실에 문의해 주세요',
+                 purpose: '신앙의 기초를 튼튼히 세우는 과정입니다.' },
+    growth:    { name: '성장반',   en: 'Step 3 · Growth',    icon: 'i-book',   motto: '말씀 안에서 더 깊이', when: '일정은 교회 사무실에 문의해 주세요',
+                 purpose: '말씀 안에서 더 깊이 자라 가는 과정입니다.' },
+    disciple:  { name: '제자반',   en: 'Step 4 · Disciple',  icon: 'i-flame',  motto: '제자 되어 제자 삼는 삶', when: '봄(3–5월) · 가을(9–11월) 소그룹',
+                 purpose: '봄(3–5월), 가을(9–11월)에 소그룹으로 개설됩니다.' },
+    minister:  { name: '사역자반', en: 'Step 5 · Minister',  icon: 'i-pine',   motto: '땅 끝까지 보내심을 받은 리더', when: '일정은 교회 사무실에 문의해 주세요',
+                 purpose: '제자 삼는 사역을 감당할 리더를 세우는 과정입니다.' }
+  };
+
+  const key = new URLSearchParams(location.search).get('c');
+  const D = DEPTS[key] || DEPTS.newcomer, K = DEPTS[key] ? key : 'newcomer';
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const SR = window.SR;
+
+  // 헤더: 사진 위에서는 투명, 내려가면 흰 바탕
+  const header = $('header');
+  const onScroll = () => header.classList.toggle('solid', scrollY > innerHeight * 0.4);
+  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+
+  // 과정 탭 (1 → 5 단계)
+  $('tabs').innerHTML = Object.entries(DEPTS).map(([k, d], i) =>
+    `<a href="course.html?c=${k}" class="${k === K ? 'on' : ''}" ${k === K ? 'aria-current="page"' : ''}><i>${i + 1}</i>${d.name}</a>`).join('');
+  $('tabs').querySelector('.on')?.scrollIntoView({inline: 'center', block: 'nearest'});
+
+  // 소개 그리기 (대표 사진은 게시판의 가장 최근 사진이 자동으로 들어갑니다)
+  let info = { purpose: D.purpose, features: [], staff: '', photo: '' };
+  function renderInfo() {
+    document.title = `${D.name} | 구미송림교회`;
+    $('dEn').textContent = D.en; $('dName').textContent = D.name; $('dMotto').textContent = D.motto; $('dWhen').textContent = D.when;
+    $('dMark').querySelector('use').setAttribute('href', '#' + D.icon);
+    $('introTitle').textContent = `${D.name} 소개`;
+    const img = $('dPhoto');
+    if (info.photo) { img.src = info.photo; img.alt = `${D.name} 대표 사진`; img.hidden = false; $('dMark').classList.add('hide'); }
+    else { img.hidden = true; $('dMark').classList.remove('hide'); }
+    $('dPurpose').textContent = info.purpose || D.purpose;
+    const f = (info.features || []).filter(Boolean);
+    $('dFeats').innerHTML = f.length ? f.map(x => `<li>${esc(x)}</li>`).join('') : `<li class="empty">과정 내용을 준비하고 있습니다.</li>`;
+    $('dMeet').innerHTML = `<div><b>기간</b><span>${esc(D.when)}</span></div>` + (info.staff ? `<div><b>담당</b><span>${esc(info.staff)}</span></div>` : '');
+  }
+  renderInfo();
+
+  // 관리자 표시
+  const me = () => SR.loginGet();
+  // 과정 소개는 관리자와 이 과정 담당자가 고칠 수 있습니다.
+  const canInfo = () => { const r = SR.role(); return r === 'admin' || (r === 'manager' && (me().boards || []).includes(K)); };
+  const syncLogin = () => document.body.classList.toggle('is-admin', SR.configured && canInfo());
+  document.addEventListener('sr-login', syncLogin);
+
+  // ───── 소개 고치기 (관리자) ─────
+  const ef = $('editForm');
+  $('editBtn').addEventListener('click', () => {
+    ef.purpose.value = info.purpose || D.purpose; ef.features.value = (info.features || []).join('\n'); ef.staff.value = info.staff || '';
+    ef.classList.add('show'); ef.purpose.focus();
+  });
+  $('editCancel').addEventListener('click', () => ef.classList.remove('show'));
+  async function saveInfo(patch, msgEl) {
+    msgEl.className = 'msg ok'; msgEl.textContent = '저장하는 중…';
+    try {
+      const out = await SR.postJSON({ action: 'setinfo', dept: K, ...SR.auth(), ...patch });
+      if (!out.ok) throw new Error(out.error);
+      info = Object.assign(info, out.info || patch); renderInfo();
+      msgEl.textContent = '저장했습니다.';
+      return true;
+    } catch (e) { msgEl.className = 'msg'; msgEl.textContent = e.message || '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'; return false; }
+  }
+  ef.addEventListener('submit', async e => {
+    e.preventDefault();
+    const ok = await saveInfo({ purpose: ef.purpose.value.trim(), features: ef.features.value.split('\n').map(s => s.trim()).filter(Boolean), staff: ef.staff.value.trim() }, $('editMsg'));
+    if (ok) setTimeout(() => ef.classList.remove('show'), 700);
+  });
+  // ───── 게시판 (board.js) ─────
+  // 맨 위 대표 사진 = 게시판에 올라온 사진 가운데 가장 최근 사진
+  function pickHeroPhoto(posts) {
+    const p = posts.find(x => x.images && x.images.length);
+    info.photo = p ? p.images[0] : '';
+    renderInfo();
+  }
+  SRBoard.mount($('deptBoard'), { board: K, type: 'post', eyebrow: 'Board', title: `${D.name} 게시판`, onPosts: pickHeroPhoto, paged: true, pageSize: 15,
+    notReady: '게시판은 준비 중입니다.<br>곧 이곳에서 과정 소식과 나눔을 올릴 수 있습니다.' });
+
+  // 과정 소개 불러오기
+  if (SR.configured) SR.getJSON({ action: 'info', dept: K }).then(i => {
+    if (i.ok && i.info) { const {photo, ...rest} = i.info; info = Object.assign(info, rest); renderInfo(); }
+  }).catch(() => {});
+  syncLogin();
+</script>
+</body>
+</html>
