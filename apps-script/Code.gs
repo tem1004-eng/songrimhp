@@ -3,7 +3,7 @@
  *
  * 이 파일 하나로 홈페이지의 아래 기능이 모두 움직입니다.
  *  - 로그인: 휴대폰 뒷자리 4자리 + 처음 한 번 이름 등록 / 관리자 비밀번호
- *  - 회원 구분: 1관리자 · 2관리자 · 중직자(사모·장로) · 담당자(기관·부서 회장·총무·서기) · 성도 · 방문자
+ *  - 회원 구분: 관리자(1·2·3관리자, 모두 같은 권한) · 중직자(사모·장로) · 담당자(기관·부서 회장·총무·서기) · 성도 · 방문자
  *      관리자·중직자 : 모든 게시판의 글을 고치고 지울 수 있음
  *      담당자       : 맡은 게시판의 글을 고치고 지울 수 있음 (부서 소개도 고칠 수 있음)
  *      성도         : 로그인한 모든 분. 글을 쓰고, 자기 글을 고치고 지울 수 있음
@@ -236,10 +236,12 @@ function isAdmin_(pw) { return !!adminName_(pw); }
 /* 관리자 목록: 스크립트 속성에 직접 넣은 관리자 + setup 으로 등록한 관리자(ADMINS)
  *  - 1관리자: 속성 SUPER_NAME / SUPER_PASSWORD
  *  - 2관리자: 속성 ADMIN2_NAME / ADMIN2_PASSWORD
+ *  - 3관리자: 속성 ADMIN3_NAME / ADMIN3_PASSWORD   (더 필요하면 ADMIN4_… ADMIN9_… 까지 같은 방법)
+ *  관리자는 몇 번이든 모두 같은 권한입니다. (번호는 화면에 'N관리자'로 보이는 순서일 뿐)
  * (프로젝트 설정 → 스크립트 속성 → 속성 추가 에서 넣으면 바로 적용됩니다. 다시 배포하지 않아도 됩니다.) */
 function adminList_() {
   const p = props_(), out = [];
-  [['SUPER_NAME', 'SUPER_PASSWORD'], ['ADMIN2_NAME', 'ADMIN2_PASSWORD']].forEach(([n, w]) => {
+  [['SUPER_NAME', 'SUPER_PASSWORD']].concat([2, 3, 4, 5, 6, 7, 8, 9].map(i => ['ADMIN' + i + '_NAME', 'ADMIN' + i + '_PASSWORD'])).forEach(([n, w]) => {
     const name = String(p[n] || '').trim(), pw = String(p[w] || '').trim();
     if (name && pw) out.push({ name: name, pw: pw });
   });
