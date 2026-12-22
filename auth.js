@@ -8,7 +8,7 @@
      - 일반 로그인은 이 기기에 계속 기억되고(로그아웃 전까지), 관리자 로그인은 이 창을 닫으면 풀립니다.
      회원 정보는 구글 Apps Script(apps-script/Code.gs)에 저장됩니다. 설치 후 아래 API_URL에 웹 앱 주소를 넣으세요.
      주소를 넣기 전에는 로그인 기능이 화면에 나타나지 않습니다. */
-  const API_URL = 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbw94zdpj2XY98gYdoW3PL6uZfnMFoXICI4ZyF6krzqfQtMnjrsdx61swnPohiFAmgg/exec';
   const configured = !!API_URL && !API_URL.startsWith('PASTE_');
   const LOGIN_KEY = 'srLogin', DEVICE_KEY = 'srDevice', BROWSE_KEY = 'srBrowse';
   const readLS = (st, k) => { try { return JSON.parse(st.getItem(k) || 'null'); } catch (e) { return null; } };
