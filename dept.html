@@ -15,9 +15,9 @@
 <style>
   .wrap{max-width:1000px}
   /* ───── 부서 대표 사진 ───── */
-  .d-hero{position:relative;min-height:min(78svh,640px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,#3d7560 0%,#1b4234 45%,#10291f 100%)}
+  .d-hero{position:relative;min-height:min(78svh,640px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,var(--pine3) 0%,var(--pine2) 45%,var(--pine) 100%);transition:background .4s}
   .d-hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .d-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,41,31,.35) 0%,rgba(16,41,31,.15) 40%,rgba(16,41,31,.9) 100%);pointer-events:none}
+  .d-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade),.35) 0%,rgba(var(--shade),.15) 40%,rgba(var(--shade),.9) 100%);pointer-events:none}
   .d-hero .ph-mark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(34vw,180px);height:min(34vw,180px);color:rgba(230,207,155,.35)}
   .d-hero .ph-mark.hide{display:none}
   .d-hero .wrap{position:relative;z-index:1;width:100%;padding-top:120px;padding-bottom:40px}
@@ -27,12 +27,34 @@
   .d-hero .motto{margin-top:10px;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--gold2)}
   .d-hero .when{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:14px}
   .d-hero .when svg{width:16px;height:16px;color:var(--gold2)}
-  .adm-btn{display:none;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--gold);background:rgba(16,41,31,.7);color:var(--gold2);font-size:13.5px;font-weight:500;cursor:pointer}
+  .adm-btn{display:none;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--gold);background:rgba(var(--shade),.7);color:var(--gold2);font-size:13.5px;font-weight:500;cursor:pointer}
   .adm-btn svg{width:16px;height:16px}
   body.is-admin .adm-btn{display:inline-flex}
+  .d-hero .hero-edit{position:absolute;right:max(16px,calc((100vw - 1000px)/2));bottom:24px;z-index:2}
+  .sec-head .btns{display:flex;flex-wrap:wrap;gap:8px}
+  @media (max-width:700px){ .d-hero .hero-edit{top:84px;bottom:auto;height:34px;font-size:12.5px} }
+  /* 사진 · 분위기 꾸미기 */
+  .st-row{padding:4px 0 18px;margin-bottom:16px;border-bottom:1px dashed var(--line)}
+  .st-lab{margin-bottom:10px;font-size:14px;font-weight:700}
+  .st-photo{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .st-thumb{position:relative;width:220px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,var(--pine3),var(--pine));display:grid;place-items:center;color:rgba(255,255,255,.6);font-size:13px}
+  .st-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .st-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:200px}
+  .st-btns .btn{height:40px;padding:0 16px;font-size:14px;cursor:pointer}
+  .st-btns .btn[hidden]{display:none}
+  .edit-form .st-pick{display:inline-flex;align-items:center;margin-top:0;font-size:14px;font-weight:500}
+  .st-note{flex-basis:100%;font-size:13px;color:var(--sub)}
+  .edit-form .st-focus{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:500}
+  .st-focus[hidden]{display:none!important}
+  .st-focus input{flex:1;max-width:300px;accent-color:var(--pine3)}
+  .st-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+  .st-themes button{display:grid;justify-items:center;gap:6px;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13.5px;cursor:pointer}
+  .st-themes button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;font-weight:700}
+  .st-themes i{position:relative;width:44px;height:44px;border-radius:50%}
+  .st-themes b{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;border:2px solid #fff}
 
   /* 부서 바꾸기 */
-  .tabs{position:sticky;top:64px;z-index:40;background:rgba(251,250,246,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .tabs{position:sticky;top:64px;z-index:40;background:rgba(var(--paper-rgb),.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
   .tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
   .tabs .wrap::-webkit-scrollbar{display:none}
   .tabs a{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--sub);background:#efebe1;transition:background .25s,color .25s}
@@ -109,6 +131,7 @@
 <!-- 부서 대표 사진 -->
 <div class="d-hero">
   <img class="photo" id="dPhoto" alt="" hidden>
+  <button type="button" class="adm-btn hero-edit" id="heroEdit"><svg><use href="#i-photo"/></svg>사진·분위기 바꾸기</button>
   <svg class="ph-mark" id="dMark" aria-hidden="true"><use href="#i-sprout"/></svg>
   <div class="wrap">
     <div class="kicker" id="dEn">Next Generation</div>
@@ -128,8 +151,9 @@
   <div class="wrap">
     <div class="sec-head">
       <div><div class="eyebrow">About</div><h2 id="introTitle">부서 소개</h2></div>
-      <button type="button" class="adm-btn" id="editBtn"><svg><use href="#i-edit"/></svg>소개 고치기</button>
+      <div class="btns"><button type="button" class="adm-btn" id="styleBtn"><svg><use href="#i-photo"/></svg>사진·분위기</button><button type="button" class="adm-btn" id="editBtn"><svg><use href="#i-edit"/></svg>소개 고치기</button></div>
     </div>
+    <div class="edit-form" id="styleForm"></div>
     <div class="intro">
       <div class="box">
         <h3>목적</h3>
@@ -169,6 +193,7 @@
 
 <script src="auth.js"></script>
 <script src="board.js"></script>
+<script src="pagestyle.js"></script>
 <script>
   /* ───── 부서 기본 정보 ─────
      목적·올해의 특징·담당은 관리자로 로그인하면 이 화면에서 바로 고칠 수 있습니다.
@@ -202,14 +227,16 @@
   $('tabs').querySelector('.on')?.scrollIntoView({inline: 'center', block: 'nearest'});
 
   // 소개 그리기 (대표 사진은 게시판의 가장 최근 사진이 자동으로 들어갑니다)
-  let info = { purpose: D.purpose, features: [], staff: '', photo: '' };
-  function renderInfo() {
+  let info = { purpose: D.purpose, features: [], staff: '', photo: '', theme: '', focus: 50 }, autoPhoto = '';
+  function renderInfo(look = info) {   // look: 꾸미기 창에서 미리 보는 사진·분위기
     document.title = `${D.name} | 구미송림교회`;
     $('dEn').textContent = D.en; $('dName').textContent = D.name; $('dMotto').textContent = D.motto; $('dWhen').textContent = D.when;
     $('dMark').querySelector('use').setAttribute('href', '#' + D.icon);
     $('introTitle').textContent = `${D.name} 소개`;
     const img = $('dPhoto');
-    if (info.photo) { img.src = info.photo; img.alt = `${D.name} 대표 사진`; img.hidden = false; $('dMark').classList.add('hide'); }
+    const src = look.photo || autoPhoto;
+    SRStyle.apply(look.theme); img.style.objectPosition = `50% ${look.focus ?? 50}%`;
+    if (src) { img.src = src; img.alt = `${D.name} 대표 사진`; img.hidden = false; $('dMark').classList.add('hide'); }
     else { img.hidden = true; $('dMark').classList.remove('hide'); }
     $('dPurpose').textContent = info.purpose || D.purpose;
     const f = (info.features || []).filter(Boolean);
@@ -220,8 +247,8 @@
 
   // 관리자 표시
   const me = () => SR.loginGet();
-  // 부서 소개는 관리자와 이 부서 담당자가 고칠 수 있습니다.
-  const canInfo = () => { const r = SR.role(); return r === 'admin' || (r === 'manager' && (me().boards || []).includes(K)); };
+  // 부서 소개 · 사진 · 분위기는 담당자 이상(관리자 · 중직자 · 이 부서 담당자)이 고칠 수 있습니다.
+  const canInfo = () => SR.canModerate(K);   // 관리자 · 중직자 · 이 게시판 담당자
   const syncLogin = () => document.body.classList.toggle('is-admin', SR.configured && canInfo());
   document.addEventListener('sr-login', syncLogin);
 
@@ -247,11 +274,16 @@
     const ok = await saveInfo({ purpose: ef.purpose.value.trim(), features: ef.features.value.split('\n').map(s => s.trim()).filter(Boolean), staff: ef.staff.value.trim() }, $('editMsg'));
     if (ok) setTimeout(() => ef.classList.remove('show'), 700);
   });
+  // ───── 사진 · 분위기 꾸미기 (pagestyle.js) ─────
+  const styler = SRStyle.mountEditor({ root: $('styleForm'), board: K, getInfo: () => info, getAuto: () => autoPhoto,
+    preview: look => renderInfo({ ...info, ...look }), save: saveInfo });
+  $('styleBtn').addEventListener('click', styler.open);
+  $('heroEdit').addEventListener('click', styler.open);
   // ───── 게시판 (board.js) ─────
   // 맨 위 대표 사진 = 게시판에 올라온 사진 가운데 가장 최근 사진
   function pickHeroPhoto(posts) {
     const p = posts.find(x => x.images && x.images.length);
-    info.photo = p ? p.images[0] : '';
+    autoPhoto = p ? p.images[0] : '';
     renderInfo();
   }
   SRBoard.mount($('deptBoard'), { board: K, type: 'post', eyebrow: 'Board', title: `${D.name} 게시판`, onPosts: pickHeroPhoto,
@@ -259,7 +291,7 @@
 
   // 부서 소개 불러오기
   if (SR.configured) SR.getJSON({ action: 'info', dept: K }).then(i => {
-    if (i.ok && i.info) { const {photo, ...rest} = i.info; info = Object.assign(info, rest); renderInfo(); }
+    if (i.ok && i.info) { info = Object.assign(info, i.info); renderInfo(); }
   }).catch(() => {});
   syncLogin();
 </script>

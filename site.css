@@ -2,7 +2,7 @@
 :root{
   --pine:#10291f; --pine2:#1b4234; --pine3:#2c5e4b;
   --gold:#c9a45c; --gold2:#e6cf9b;
-  --cream:#f7f4ed; --paper:#fbfaf6; --ink:#1b1f1d; --sub:#5d6661; --line:#e6e1d6;
+  --cream:#f7f4ed; --paper:#fbfaf6; --shade:16,41,31; --paper-rgb:251,250,246; --ink:#1b1f1d; --sub:#5d6661; --line:#e6e1d6;
   --serif:"Noto Serif KR",serif;
   --sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --ease:cubic-bezier(.2,.7,.2,1);
@@ -18,7 +18,7 @@ button,input,textarea{font:inherit;color:inherit}
 
 /* ───── 헤더 (첫 화면과 같음) ───── */
 header{position:fixed;inset:0 0 auto 0;z-index:60;transition:background .35s,box-shadow .35s,color .35s;color:#fff}
-header.solid{background:rgba(251,250,246,.92);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);box-shadow:0 1px 0 var(--line);color:var(--ink)}
+header.solid{background:rgba(var(--paper-rgb),.92);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);box-shadow:0 1px 0 var(--line);color:var(--ink)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px}
 .logo{flex:none;display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:-.01em}
 .logo svg{width:26px;height:26px;color:var(--gold)}

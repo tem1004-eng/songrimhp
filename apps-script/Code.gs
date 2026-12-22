@@ -52,7 +52,7 @@ const MAX_IMAGES = { album: 200 };   // 그 밖의 게시판은 4장 (+ 주보 �
 const MEMBERS = 'members', MEMBER_HEAD = ['key', 'name', 'createdAt', 'lastLogin', 'loginCount', 'role', 'position', 'boards'];
 const ROLES = { member: '성도', elder: '중직자', manager: '담당자' };
 const POSTS = 'posts', POST_HEAD = ['id', 'board', 'title', 'body', 'author', 'authorKey', 'images', 'createdAt', 'files', 'updatedAt'];
-const INFO = 'deptinfo', INFO_HEAD = ['dept', 'purpose', 'features', 'staff', 'updatedAt'];
+const INFO = 'deptinfo', INFO_HEAD = ['dept', 'purpose', 'features', 'staff', 'updatedAt', 'photo', 'theme', 'focus'];
 const EVENTS = 'events', EVENT_HEAD = ['id', 'start', 'end', 'time', 'title', 'place', 'cat', 'memo', 'createdAt'];
 const TZ = 'Asia/Seoul';
 
@@ -332,19 +332,27 @@ function getInfo_(dept) {
   if (!BOARDS[dept]) return { ok: false };
   const row = findRow_(tab_(INFO), INFO_HEAD.length, dept);
   if (!row) return { ok: true, info: null };
-  return { ok: true, info: { purpose: row.v[1], features: safeJSON_(row.v[2]), staff: row.v[3] } };
+  return { ok: true, info: infoOf_(row.v) };
+}
+// 소개 한 줄 → { 목적, 특징, 담당, 대표 사진(비우면 게시판 최근 사진), 분위기, 사진 위치 }
+function infoOf_(v) {
+  return { purpose: v[1], features: safeJSON_(v[2]), staff: v[3], photo: String(v[5] || ''), theme: String(v[6] || ''), focus: v[7] === '' || v[7] == null ? 50 : Number(v[7]) };
 }
 
 function setInfo_(d) {
   if (!BOARDS[d.dept]) return { ok: false, error: '없는 부서입니다.' };
   const who = whoIs_(d);
-  if (!(who && (who.admin || (who.role === 'manager' && who.boards.indexOf(d.dept) >= 0)))) return { ok: false, error: '관리자나 이 부서 담당자만 고칠 수 있습니다.' };
+  // 관리자 · 중직자 · 이 게시판 담당자 (= 담당자 이상)
+  if (!canModerate_(who, d.dept)) return { ok: false, error: '이 게시판 담당자 이상만 고칠 수 있습니다.' };
   const sh = tab_(INFO), row = findRow_(sh, INFO_HEAD.length, d.dept);
-  const cur = row ? { purpose: row.v[1], features: safeJSON_(row.v[2]), staff: row.v[3] } : { purpose: '', features: [], staff: '' };
+  const cur = row ? infoOf_(row.v) : { purpose: '', features: [], staff: '', photo: '', theme: '', focus: 50 };
   if (d.purpose != null) cur.purpose = clip_(d.purpose, 2000);
   if (Array.isArray(d.features)) cur.features = d.features.slice(0, 20).map(x => clip_(x, 200));
   if (d.staff != null) cur.staff = clip_(d.staff, 120);
-  const vals = [d.dept, cur.purpose, JSON.stringify(cur.features), cur.staff, new Date()];
+  if (d.photo != null) { if (d.photo && !isOurImage_(d.photo)) return { ok: false, error: '사진 주소가 잘못되었습니다.' }; cur.photo = String(d.photo); }
+  if (d.theme != null) cur.theme = /^[a-z]{0,12}$/.test(String(d.theme)) ? String(d.theme) : '';
+  if (d.focus != null) cur.focus = Math.max(0, Math.min(100, Math.round(Number(d.focus) || 0)));
+  const vals = [d.dept, cur.purpose, JSON.stringify(cur.features), cur.staff, new Date(), cur.photo, cur.theme, cur.focus];
   if (row) sh.getRange(row.r, 1, 1, vals.length).setValues([vals]); else sh.appendRow(vals);
   return { ok: true, info: cur };
 }
