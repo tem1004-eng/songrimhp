@@ -10,7 +10,7 @@
  * '구미송림교회 홈페이지 파일' 폴더(사진·주보 파일)에 저장됩니다.
  *
  * ───── 처음 한 번 설치하기 ─────
- *  1. 바로 아래 ADMIN_PASSWORD_FIRST 의 '' 안에 관리자 비밀번호를 적습니다. (길고 맞히기 어렵게)
+ *  1. 바로 아래 ADMINS 에 관리자 이름과 비밀번호를 적습니다. (비밀번호는 길고 맞히기 어렵게, 서로 다르게)
  *  2. 위쪽 함수 고르는 칸에서 setup 을 고르고 [실행] → 권한 검토 → 계정 선택
  *     → '고급' → '(안전하지 않음)으로 이동' → 허용
  *  3. [배포] → [새 배포] → 톱니바퀴에서 '웹 앱'
@@ -23,7 +23,16 @@
  * 비밀번호는 시트에 그대로 저장하지 않고, 비밀 소금값(SALT)을 섞은 해시로만 저장합니다.
  */
 
-const ADMIN_PASSWORD_FIRST = '';   // ← 처음 설치할 때만 여기에 관리자 비밀번호를 적고 setup 실행
+/* ───── 관리자 (2명) ─────
+ * 이름과 비밀번호를 적고 setup 을 실행하면 등록됩니다. 글쓴이 자리에 이 이름이 나옵니다.
+ *  - 이미 등록한 관리자는 password 를 '' 로 비워 두면 그대로 유지됩니다. (다시 적을 필요 없음)
+ *  - 비밀번호를 바꾸려면 새 비밀번호를 적고 setup 실행
+ *  - 관리자를 빼려면 password 에 '삭제' 라고 적고 setup 실행
+ * 등록이 끝나면 보안을 위해 password 는 다시 '' 로 지우고 저장해 두세요. */
+const ADMINS = [
+  { name: '관리자',   password: '' },
+  { name: '담임목사', password: '' }
+];
 
 /* 게시판별 글쓰기 권한: member = 로그인한 분, admin = 관리자만 */
 const BOARDS = {
@@ -56,18 +65,27 @@ function setup() {
   let folderId = cur.FOLDER_ID;
   if (folderId) try { DriveApp.getFolderById(folderId); } catch (e) { folderId = ''; }
   if (!folderId) folderId = DriveApp.createFolder('구미송림교회 홈페이지 파일').getId();
-  const pw = String(ADMIN_PASSWORD_FIRST || '').trim();
+  // 관리자 목록: 예전 한 명짜리(ADMIN_PASSWORD)는 '관리자'로 옮깁니다.
+  let admins = safeJSON_(cur.ADMINS);
+  if (!admins.length && cur.ADMIN_PASSWORD && cur.ADMIN_PASSWORD.indexOf('CHANGE_ME_') !== 0) admins = [{ name: '관리자', pw: cur.ADMIN_PASSWORD }];
+  ADMINS.forEach(a => {
+    const name = String(a.name || '').trim(), pw = String(a.password || '').trim();
+    if (!name || !pw) return;
+    admins = admins.filter(x => x.name !== name && x.pw !== pw);
+    if (pw !== '삭제') admins.push({ name: name, pw: pw });
+  });
   props.setProperties({
     SHEET_ID: ss.getId(),
     FOLDER_ID: folderId,
     SALT: cur.SALT || Utilities.getUuid(),
-    ADMIN_PASSWORD: pw || cur.ADMIN_PASSWORD || 'CHANGE_ME_' + Utilities.getUuid().slice(0, 8)
+    ADMINS: JSON.stringify(admins)
   });
+  props.deleteProperty('ADMIN_PASSWORD');
   Logger.log('자료 시트: ' + ss.getUrl());
-  Logger.log(props.getProperty('ADMIN_PASSWORD').indexOf('CHANGE_ME_') === 0
-    ? '⚠ 관리자 비밀번호가 아직 없습니다. 맨 위 ADMIN_PASSWORD_FIRST 에 적고 setup 을 다시 실행하세요.'
-    : '관리자 비밀번호가 설정되었습니다. 보안을 위해 ADMIN_PASSWORD_FIRST 는 다시 빈칸(\'\')으로 지우고 저장해도 됩니다.');
-  Logger.log('설치 완료! 이제 [배포] → [새 배포] → 웹 앱 으로 배포하세요.');
+  Logger.log(admins.length
+    ? '관리자 ' + admins.length + '명: ' + admins.map(a => a.name).join(', ') + '  (보안을 위해 ADMINS 의 password 는 다시 \'\' 로 지우고 저장해 두세요)'
+    : '⚠ 관리자가 아직 없습니다. 맨 위 ADMINS 에 이름과 비밀번호를 적고 setup 을 다시 실행하세요.');
+  Logger.log('설치 완료! 처음이면 [배포] → [새 배포] → 웹 앱, 이미 배포했다면 [배포] → [배포 관리] → 연필 → 버전: 새 버전 → [배포]');
 }
 /* 예전 이름 호환 */
 function setupBoards() { setup(); }
@@ -109,7 +127,8 @@ function doPost(e) {
 /** 관리자 비밀번호 확인: { adminPassword } → { ok, admin } */
 function check_(d) {
   if (tooMany_('adm')) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
-  return { ok: true, admin: isAdmin_(d.adminPassword) };
+  const name = adminName_(d.adminPassword);
+  return { ok: true, admin: !!name, name: name || '' };
 }
 
 /**
@@ -144,7 +163,8 @@ function login_(d) {
 
 /* 누가 보냈는지 확인: 관리자 비밀번호 또는 등록된 (비밀번호+이름) */
 function whoIs_(d) {
-  if (d.adminPassword && isAdmin_(d.adminPassword)) return { admin: true, name: '관리자', key: 'admin' };
+  const an = d.adminPassword ? adminName_(d.adminPassword) : '';
+  if (an) return { admin: true, name: an, key: 'admin' };
   const pw = String(d.password || '').trim(), name = String(d.name || '').trim();
   if (pw.length < 4 || !name) return null;
   const key = hash_(pw);
@@ -152,12 +172,13 @@ function whoIs_(d) {
   return hit ? { admin: false, name: hit[1], key: key + ':' + norm_(hit[1]) } : null;
 }
 
-function isAdmin_(pw) {
-  if (!pw || tooMany_('adm')) return false;
-  const admin = props_().ADMIN_PASSWORD;
-  const ok = !!admin && admin.indexOf('CHANGE_ME_') !== 0 && String(pw) === admin;
-  if (!ok) countFail_('adm');
-  return ok;
+function isAdmin_(pw) { return !!adminName_(pw); }
+/* 관리자 비밀번호가 맞으면 그 관리자 이름, 아니면 '' */
+function adminName_(pw) {
+  if (!pw || tooMany_('adm')) return '';
+  const hit = safeJSON_(props_().ADMINS).find(a => a.pw && String(pw) === a.pw);
+  if (!hit) countFail_('adm');
+  return hit ? hit.name : '';
 }
 
 function canWrite_(board, d) {

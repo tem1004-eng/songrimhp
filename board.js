@@ -10,7 +10,7 @@
   const fmt = t => { const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
   const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
   const me = () => SR.loginGet();
-  const auth = () => { const u = me() || {}; return { password: u.pw || '', name: u.kind === 'adm' ? '관리자' : (u.name || ''), adminPassword: u.kind === 'adm' ? u.pw : '' }; };
+  const auth = () => { const u = me() || {}; return { password: u.pw || '', name: u.name || '', adminPassword: u.kind === 'adm' ? u.pw : '' }; };
   const readURL = blob => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
 
   /* 사진 줄이기: 큰 사진도 긴 쪽 1600px 정도로 줄여 jpg 로 */

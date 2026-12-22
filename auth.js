@@ -47,7 +47,7 @@
     slot.hidden = !configured;
     if (!configured) return;
     slot.innerHTML = cur
-      ? `<span class="login-state">${cur.kind === 'adm' ? '관리자' : esc(cur.name || '일반') + '님'}</span><button type="button" class="login-pill out" data-login="out">로그아웃</button>`
+      ? `<span class="login-state">${cur.kind === 'adm' ? esc(cur.name || '관리자') + ' (관리자)' : esc(cur.name || '일반') + '님'}</span><button type="button" class="login-pill out" data-login="out">로그아웃</button>`
       : `<button type="button" class="login-pill" data-login="open">로그인</button>`;
   }
   function renderGate() {
@@ -92,7 +92,7 @@
       if (loginKind === 'adm') {
         const out = await postJSON({action: 'check', adminPassword: pw});
         if (!(out.ok && out.admin)) { err.className = 'lg-err'; err.textContent = '관리자 비밀번호가 맞지 않습니다.'; return; }
-        loginSet({kind: 'adm', pw}, false);
+        loginSet({kind: 'adm', pw, name: out.name || '관리자'}, false);
         return finish();
       }
       const out = await postJSON({action: 'login', password: pw});
