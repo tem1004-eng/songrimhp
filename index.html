@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="auth.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=swap&text=%EA%B5%AC%EB%AF%B8%EC%86%A1%EB%A6%BC%EA%B5%90%ED%9A%8C" rel="stylesheet">
 <style>
   :root{
     --pine:#10291f; --pine2:#1b4234; --pine3:#2c5e4b;
@@ -52,6 +53,8 @@
   .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 20%,rgba(230,207,155,.18),transparent 70%);pointer-events:none}
   .pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;color:#0b1f17;opacity:.9;pointer-events:none}
   .hero .hero-inner{position:relative;width:100%;padding:128px 22px 8px}
+  .hero .hero-more{padding-top:0;padding-bottom:64px}
+  .hero .hero-more .lead{margin-top:0}
   .kicker{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.22em;color:var(--gold2);text-transform:uppercase}
   .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
   .hero h1{margin-top:22px;font-family:var(--serif);font-weight:600;font-size:clamp(40px,10.5vw,76px);line-height:1.22;letter-spacing:-.03em}
@@ -286,6 +289,7 @@
   @media (max-width:960px){
     .viewer{margin-top:36px;margin-bottom:48px}
     .hero .hero-inner{padding-top:104px}
+    .hero .hero-more{padding-top:0;padding-bottom:56px}
     .v-card{flex-basis:78%;min-height:180px}
     .v-track{margin:0 -22px;padding:0 22px}
   }
@@ -293,6 +297,17 @@
     *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
     .reveal{opacity:1;transform:none}
   }
+
+/* 교회 이름: 로고 + 붓글씨(동해 독도) — 글씨체를 바꾸려면 아래 font-family 와 각 페이지 <head>의 글꼴 주소를 함께 바꿉니다 */
+.logo{gap:9px}
+.logo .logo-mark{flex:none;width:auto;height:34px}
+.logo .logo-name{font-family:"East Sea Dokdo",var(--serif);font-weight:400;font-size:36px;line-height:1;letter-spacing:.01em}
+.logo .logo-mark{margin-top:5px}
+@media (max-width:640px){
+  .logo{gap:7px}
+  .logo .logo-mark{height:28px}
+  .logo .logo-name{font-size:31px}
+}
 </style>
 </head>
 <body>
@@ -325,7 +340,7 @@
 
 <header id="header">
   <div class="wrap nav">
-    <a class="logo" href="#top"><svg><use href="#i-pine"/></svg>구미송림교회</a>
+    <a class="logo" href="#top"><img class="logo-mark" src="img/logo-mark.svg" alt=""><span class="logo-name">구미송림교회</span></a>
     <nav class="menu-scroll" id="menuScroll" aria-label="주요 메뉴">
       <ul class="menu">
         <li><a href="#about">교회소개</a></li>
@@ -352,12 +367,6 @@
   <div class="wrap hero-inner">
     <div class="kicker">Gumi Songrim Church</div>
     <h1>사마리아를 넘어<br><em>땅 끝까지</em></h1>
-    <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회에 오신 것을 환영합니다.</p>
-    <div class="cta">
-      <a class="btn btn-gold" href="#worship">예배 시간 보기 <svg><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-line" href="#visit">오시는 길</a>
-    </div>
-    <p class="verse">“너희는 가서 모든 민족을 제자로 삼아 … 내가 세상 끝날까지 너희와 항상 함께 있으리라”<cite>MATTHEW 28:19–20</cite></p>
   </div>
   <!-- 뷰어창: 제자양육 · 다음세대 · 교회소식 · 예배영상 -->
   <div class="viewer" id="viewer">
@@ -375,6 +384,15 @@
         <a class="v-go" href="https://www.youtube.com/channel/UCmUaO671PLcRWQmWs-qhLdg/videos" target="_blank" rel="noopener">유튜브 채널에서 보기<svg><use href="#i-arrow"/></svg></a>
       </div>
     </div>
+  </div>
+  <!-- 교회 소개 글 · 예배 시간 · 오시는 길 (뷰어창 아래) -->
+  <div class="wrap hero-inner hero-more">
+    <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회에 오신 것을 환영합니다.</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="#worship">예배 시간 보기 <svg><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-line" href="#visit">오시는 길</a>
+    </div>
+    <p class="verse">“너희는 가서 모든 민족을 제자로 삼아 … 내가 세상 끝날까지 너희와 항상 함께 있으리라”<cite>MATTHEW 28:19–20</cite></p>
   </div>
   <div class="scroll-hint">SCROLL</div>
 </div>
@@ -576,7 +594,7 @@
   <div class="wrap">
     <div class="row">
       <div>
-        <div class="logo"><svg><use href="#i-pine"/></svg>구미송림교회</div>
+        <div class="logo"><img class="logo-mark" src="img/logo-mark.svg" alt=""><span class="logo-name">구미송림교회</span></div>
         <p style="margin-top:12px">대한예수교장로회(합동) 구미노회</p>
       </div>
       <p>경북 구미시 고아읍 들성로 9길 4-53 (문성리 1272)<br>사무실 054-454-0176</p>

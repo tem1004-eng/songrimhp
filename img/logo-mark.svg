@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.5 4.3 26 36.2" role="img" aria-label="구미송림교회 로고">
+  <!-- 구미송림교회 로고 (파란 문 · 초록 문 사이의 십자가), 예전 홈페이지 logo.png 를 선으로 다시 그린 것 -->
+  <path fill="#00a2e5" d="M2 4.8 16 7.1V32.2L2 34.2z"/>
+  <path fill="#60bb46" d="M16 8.3 27 5.8V40L13 36.8V32.2H16z"/>
+  <path fill="#fff" d="M13 9h3v7h6.2v2H16v14.2h-3V18H7v-2h6z"/>
+</svg>

@@ -65,3 +65,14 @@ footer p{line-height:1.9}
   .menu a{height:32px;padding:0 12px;font-size:13px}
   section{padding:56px 0}
 }
+
+/* 교회 이름: 로고 + 붓글씨(동해 독도) — 글씨체를 바꾸려면 아래 font-family 와 각 페이지 <head>의 글꼴 주소를 함께 바꿉니다 */
+.logo{gap:9px}
+.logo .logo-mark{flex:none;width:auto;height:34px}
+.logo .logo-name{font-family:"East Sea Dokdo",var(--serif);font-weight:400;font-size:36px;line-height:1;letter-spacing:.01em}
+.logo .logo-mark{margin-top:5px}
+@media (max-width:640px){
+  .logo{gap:7px}
+  .logo .logo-mark{height:28px}
+  .logo .logo-name{font-size:31px}
+}
