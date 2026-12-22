@@ -150,7 +150,7 @@ function doPost(e) {
 function check_(d) {
   if (tooMany_('adm')) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
   const name = adminName_(d.adminPassword);
-  const rank = name ? safeJSON_(props_().ADMINS).findIndex(x => x.name === name) + 1 : 0;
+  const rank = name ? adminNames_().indexOf(name) + 1 : 0;
   return { ok: true, admin: !!name, name: name || '', rank: rank };
 }
 
@@ -233,10 +233,28 @@ function setRole_(d) {
 }
 
 function isAdmin_(pw) { return !!adminName_(pw); }
+/* 관리자 목록: 스크립트 속성에 직접 넣은 관리자 + setup 으로 등록한 관리자(ADMINS)
+ *  - 1관리자: 속성 SUPER_NAME / SUPER_PASSWORD
+ *  - 2관리자: 속성 ADMIN2_NAME / ADMIN2_PASSWORD
+ * (프로젝트 설정 → 스크립트 속성 → 속성 추가 에서 넣으면 바로 적용됩니다. 다시 배포하지 않아도 됩니다.) */
+function adminList_() {
+  const p = props_(), out = [];
+  [['SUPER_NAME', 'SUPER_PASSWORD'], ['ADMIN2_NAME', 'ADMIN2_PASSWORD']].forEach(([n, w]) => {
+    const name = String(p[n] || '').trim(), pw = String(p[w] || '').trim();
+    if (name && pw) out.push({ name: name, pw: pw });
+  });
+  return out.concat(safeJSON_(p.ADMINS));
+}
+/* 관리자 이름 순서(1관리자, 2관리자 …) */
+function adminNames_() {
+  const names = [];
+  adminList_().forEach(a => { if (names.indexOf(a.name) < 0) names.push(a.name); });
+  return names;
+}
 /* 관리자 비밀번호가 맞으면 그 관리자 이름, 아니면 '' */
 function adminName_(pw) {
   if (!pw || tooMany_('adm')) return '';
-  const hit = safeJSON_(props_().ADMINS).find(a => a.pw && String(pw) === a.pw);
+  const hit = adminList_().find(a => a.pw && String(pw) === a.pw);
   if (!hit) countFail_('adm');
   return hit ? hit.name : '';
 }
