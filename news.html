@@ -91,6 +91,26 @@
 
   /* 설교 영상 */
   .sermon{margin-top:24px}
+  .sm-board{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:16px;align-items:start}
+  .sm-item{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;transition:background .2s}
+  .sm-item:hover{background:var(--paper)}
+  .sm-item.on{background:var(--pine);color:#fff}
+  .sm-item .th{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#0b1712}
+  .sm-item .th img{width:100%;height:100%;object-fit:cover}
+  .sm-item.on .th::after{content:"재생 중";position:absolute;inset:auto 4px 4px auto;padding:1px 6px;border-radius:3px;background:var(--gold);color:var(--pine);font-size:10.5px;font-weight:700}
+  .sm-item b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.45}
+  .sm-item small{display:block;margin-top:3px;font-size:12.5px;color:var(--sub)}
+  .sm-item.on small{color:rgba(255,255,255,.65)}
+  .pager{display:flex;justify-content:center;align-items:center;gap:4px;padding:10px;border-top:1px solid var(--line);background:var(--paper)}
+  .pager button{min-width:36px;height:36px;padding:0 8px;border:1px solid transparent;border-radius:999px;background:none;font-size:14px;cursor:pointer}
+  .pager button.on{background:var(--pine);color:#fff;font-weight:700}
+  .pager button:disabled{opacity:.3;cursor:default}
+  .pager button:not(.on):not(:disabled):hover{border-color:var(--line);background:#fff}
+  .sm-view{padding:18px 18px 20px}
+  .sm-view .yt{box-shadow:none}
+  .sm-view h3{margin-top:16px;font-size:clamp(19px,4.6vw,24px)}
+  .sm-view .meta{border-bottom:0;padding-bottom:0}
+  .sm-view .meta a{margin-left:6px;color:var(--pine3);text-decoration:underline;text-underline-offset:3px}
   .yt{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0b1712;box-shadow:0 24px 50px -30px rgba(0,0,0,.6)}
   .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .yt-go{display:flex;align-items:center;gap:20px;margin-top:18px;padding:22px 24px;border-radius:8px;background:var(--pine);color:#fff;transition:background .25s}
@@ -112,6 +132,8 @@
   }
   @media (max-width:960px){
     .panel .board{grid-template-columns:1fr}
+    .sm-board{grid-template-columns:1fr}
+    .sm-view{order:-1;position:static}
     .n-hero{padding:100px 0 34px}
   }
   @media (max-width:640px){
@@ -230,7 +252,17 @@
     <section class="panel" id="p-sermon">
       <div class="sec-head"><div><div class="eyebrow">Sermon</div><h2>설교 영상</h2></div></div>
       <div class="sermon">
-        <div class="yt" id="ytBox"></div>
+        <div class="sm-board">
+          <div class="list sm-list">
+            <div class="sm-items" id="smList"><div class="empty-note">영상 목록을 불러오는 중…</div></div>
+            <div class="pager" id="smPager"></div>
+          </div>
+          <article class="viewer sm-view">
+            <div class="yt" id="ytBox"></div>
+            <h3 id="smTitle"></h3>
+            <div class="meta" id="smMeta"></div>
+          </article>
+        </div>
         <a class="yt-go" href="https://www.youtube.com/channel/UCmUaO671PLcRWQmWs-qhLdg/videos" target="_blank" rel="noopener">
           <span class="logo-yt"><svg><use href="#i-playfill"/></svg></span>
           <span><b>구미송림교회 유튜브 바로 가기</b><small>지난 설교와 예배 영상을 모두 볼 수 있습니다</small></span>
@@ -289,9 +321,7 @@
       mounted[t] = SRBoard.mount($('p-' + t), Object.assign({ board: t, select: params.get('id') }, BOARDS[t]));
     }
     if (t === 'calendar' && !calReady) { calReady = true; initCal(); }
-    if (t === 'sermon' && !$('ytBox').firstChild) {
-      $('ytBox').innerHTML = '<iframe src="https://www.youtube.com/embed/videoseries?list=UUmUaO671PLcRWQmWs-qhLdg&amp;rel=0&amp;playsinline=1" title="구미송림교회 설교 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-    }
+    if (t === 'sermon' && !smReady) { smReady = true; initSermons(); }
     document.title = `${$('toc').querySelector('.on').textContent.trim()} | 구미송림교회`;
     if (push) {
       history.pushState(null, '', '?t=' + t);
@@ -461,6 +491,55 @@
         </div>
       </div>`).join('') : `<div class="empty-note" style="border:0">이번 달에 올라온 일정이 없습니다.</div>`;
   }
+
+  /* ───── 설교 영상 ─────
+     videos.json: 유튜브 채널의 최근 영상 20개 (GitHub 가 3시간마다 자동으로 새로 받음)
+     왼쪽 목록은 7개씩 나누어 보여 주고, 고른 영상은 오른쪽 창에서 재생합니다. */
+  let smReady = false, vids = [], smPage = 0, smSel = null;
+  const PER = 7;
+  const ytFrame = src => `<iframe src="${src}" title="구미송림교회 설교 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const dot = d => d ? d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}. ${+m}. ${+dd}.`) : '';
+  async function initSermons() {
+    try {
+      const r = await fetch('videos.json?t=' + Math.floor(Date.now() / 6e5));
+      vids = ((await r.json()).videos || []).slice(0, 20);
+    } catch (e) { vids = []; }
+    if (!vids.length) {   // 목록을 못 읽으면 예전처럼 재생목록 플레이어
+      $('smList').innerHTML = '<div class="empty-note">영상 목록을 불러오지 못했습니다.<br>오른쪽에서 최신 영상부터 이어서 볼 수 있습니다.</div>';
+      $('ytBox').innerHTML = ytFrame('https://www.youtube.com/embed/videoseries?list=UUmUaO671PLcRWQmWs-qhLdg&rel=0&playsinline=1');
+      $('smTitle').textContent = '구미송림교회 설교 영상';
+      return;
+    }
+    const want = params.get('v'), i = Math.max(0, vids.findIndex(v => v.id === want));
+    smPage = Math.floor(i / PER); playVid(vids[i].id, false);
+  }
+  function drawSermons() {
+    const pages = Math.ceil(vids.length / PER);
+    $('smList').innerHTML = vids.slice(smPage * PER, smPage * PER + PER).map(v => `
+      <button type="button" class="sm-item${v.id === smSel ? ' on' : ''}" data-v="${esc(v.id)}" aria-pressed="${v.id === smSel}">
+        <span class="th"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy"></span>
+        <span><b>${esc(v.title)}</b><small>${dot(v.date)}</small></span></button>`).join('');
+    $('smPager').innerHTML = pages < 2 ? '' : `<button type="button" data-p="${smPage - 1}" ${smPage ? '' : 'disabled'} aria-label="앞 페이지">‹</button>`
+      + Array.from({ length: pages }, (_, k) => `<button type="button" data-p="${k}" class="${k === smPage ? 'on' : ''}" aria-label="${k + 1}페이지">${k + 1}</button>`).join('')
+      + `<button type="button" data-p="${smPage + 1}" ${smPage < pages - 1 ? '' : 'disabled'} aria-label="다음 페이지">›</button>`;
+  }
+  function playVid(id, auto) {
+    const v = vids.find(x => x.id === id); if (!v) return;
+    smSel = id;
+    $('ytBox').innerHTML = ytFrame(`https://www.youtube.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1${auto ? '&autoplay=1' : ''}`);
+    $('smTitle').textContent = v.title;
+    $('smMeta').innerHTML = `${dot(v.date)}${v.date ? ' 주일 설교 · ' : ''}<a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">유튜브에서 보기</a>`;
+    drawSermons();
+  }
+  $('smList').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    playVid(b.dataset.v, true);
+    if (matchMedia('(max-width:960px)').matches) document.querySelector('.sm-view').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('smPager').addEventListener('click', e => {
+    const b = e.target.closest('[data-p]'); if (!b || b.disabled) return;
+    smPage = +b.dataset.p; drawSermons();
+  });
 
   syncLogin();
   open(params.get('t') || 'notice');

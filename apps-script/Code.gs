@@ -30,8 +30,8 @@
  *  - 관리자를 빼려면 password 에 '삭제' 라고 적고 setup 실행
  * 등록이 끝나면 보안을 위해 password 는 다시 '' 로 지우고 저장해 두세요. */
 const ADMINS = [
-  { name: '관리자',   password: '' },
-  { name: '담임목사', password: '' }
+  { name: 'admin',      password: '' },
+  { name: '박상길목사', password: '' }
 ];
 
 /* 게시판별 글쓰기 권한: member = 로그인한 분, admin = 관리자만 */
@@ -65,14 +65,19 @@ function setup() {
   let folderId = cur.FOLDER_ID;
   if (folderId) try { DriveApp.getFolderById(folderId); } catch (e) { folderId = ''; }
   if (!folderId) folderId = DriveApp.createFolder('구미송림교회 홈페이지 파일').getId();
-  // 관리자 목록: 예전 한 명짜리(ADMIN_PASSWORD)는 '관리자'로 옮깁니다.
+  // 관리자 목록: 예전 한 명짜리(ADMIN_PASSWORD)는 첫 번째 관리자로 옮깁니다.
   let admins = safeJSON_(cur.ADMINS);
-  if (!admins.length && cur.ADMIN_PASSWORD && cur.ADMIN_PASSWORD.indexOf('CHANGE_ME_') !== 0) admins = [{ name: '관리자', pw: cur.ADMIN_PASSWORD }];
+  if (!admins.length && cur.ADMIN_PASSWORD && cur.ADMIN_PASSWORD.indexOf('CHANGE_ME_') !== 0) admins = [{ name: (ADMINS[0] && ADMINS[0].name) || '관리자', pw: cur.ADMIN_PASSWORD }];
   ADMINS.forEach(a => {
     const name = String(a.name || '').trim(), pw = String(a.password || '').trim();
     if (!name || !pw) return;
     admins = admins.filter(x => x.name !== name && x.pw !== pw);
     if (pw !== '삭제') admins.push({ name: name, pw: pw });
+  });
+  // 비밀번호 없이 이름만 바꾼 경우: 같은 순서에 있던 관리자의 이름을 바꿉니다.
+  ADMINS.forEach((a, i) => {
+    const name = String(a.name || '').trim();
+    if (name && !String(a.password || '').trim() && admins[i] && !admins.some(x => x.name === name)) admins[i].name = name;
   });
   props.setProperties({
     SHEET_ID: ss.getId(),
