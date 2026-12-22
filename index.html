@@ -45,12 +45,12 @@
   .menu a.active,header.solid .menu a.active{color:var(--pine);background:var(--gold);border-color:var(--gold);font-weight:700}
 
   /* ───── 히어로 ───── */
-  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden;
     /* 교회 사진이 생기면 아래 url('')에 사진 경로를 넣으세요. 예) url('photo/church.jpg') */
     background:linear-gradient(180deg,rgba(16,41,31,.35) 0%,rgba(16,41,31,.55) 45%,rgba(16,41,31,.96) 100%),var(--hero-photo,none) center/cover no-repeat,radial-gradient(120% 80% at 80% 0%,#3d7560 0%,#1b4234 45%,#10291f 100%)}
   .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 20%,rgba(230,207,155,.18),transparent 70%);pointer-events:none}
   .pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;color:#0b1f17;opacity:.9;pointer-events:none}
-  .hero-inner{position:relative;width:100%;padding:120px 22px 56px}
+  .hero .hero-inner{position:relative;width:100%;padding:56px 22px 56px}
   .kicker{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.22em;color:var(--gold2);text-transform:uppercase}
   .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
   .hero h1{margin-top:22px;font-family:var(--serif);font-weight:600;font-size:clamp(40px,10.5vw,76px);line-height:1.22;letter-spacing:-.03em}
@@ -232,6 +232,31 @@
 
     .gen-card p{display:none}
   }
+  /* ───── 뷰어창 4개 (오른쪽에서 왼쪽으로 돌아가며 보입니다) ───── */
+  .viewer{position:relative;z-index:2;width:100%;max-width:1120px;margin:96px auto 0;padding:0 22px}
+  .viewer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .viewer-head .kicker{font-size:12px}
+  .v-dots{display:flex;gap:6px}
+  .v-dots button{width:7px;height:7px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.3);cursor:pointer;transition:width .35s var(--ease),background .35s}
+  .v-dots button.on{width:22px;background:var(--gold)}
+  .v-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .v-track::-webkit-scrollbar{display:none}
+  .v-card{position:relative;isolation:isolate;flex:0 0 calc((100% - 42px)/4);min-height:200px;padding:22px 20px 20px;border-radius:6px;overflow:hidden;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;border:1px solid rgba(230,207,155,.28);box-shadow:0 20px 40px -24px rgba(0,0,0,.6);transition:border-color .4s}
+  .v-card:hover{border-color:rgba(230,207,155,.6)}
+  .v-card::before{content:"";position:absolute;inset:0;background:var(--bg);z-index:-1}
+  .v-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,16,11,.55));z-index:-1}
+  .v-card .v-ic{position:absolute;top:18px;right:18px;width:54px;height:54px;color:rgba(230,207,155,.9)}
+  .v-card .v-no{position:absolute;top:20px;left:20px;font-size:11px;letter-spacing:.22em;color:rgba(255,255,255,.6)}
+  .v-card h3{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .v-card p{margin-top:4px;font-size:13.5px;color:rgba(255,255,255,.75);line-height:1.6}
+  .v-card .v-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;font-weight:500;color:var(--gold2)}
+  .v-card .v-go svg{width:14px;height:14px}
+  .v-card.play .v-ic{width:58px;height:58px;padding:16px;border-radius:50%;background:rgba(201,164,92,.9);color:var(--pine)}
+  @media (max-width:960px){
+    .viewer{margin-top:84px}
+    .v-card{flex-basis:78%;min-height:180px}
+    .v-track{margin:0 -22px;padding:0 22px;scroll-padding:0 22px}
+  }
   /* ───── 로그인 (구미은혜로교회 방식: 휴대폰 뒷자리 4자리 + 처음 한 번 이름) ───── */
   .menu .login-li{display:flex;align-items:center;gap:4px}
   .menu .login-li[hidden]{display:none}
@@ -296,6 +321,7 @@
     <symbol id="i-photo" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="3" y="6" width="22" height="17" rx="2"/><circle cx="14" cy="14.5" r="4.5"/><path d="M10 6l1.5-3h5L18 6"/></symbol>
     <symbol id="i-play" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="3" y="6" width="22" height="16" rx="3"/><path d="M12 10.5v7l6-3.5z"/></symbol>
     <symbol id="i-chat" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4 6h20v13H11l-5 4v-4H4z"/><path d="M9 11h10M9 15h6"/></symbol>
+    <symbol id="i-playfill" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></symbol>
   </defs>
 </svg>
 
@@ -325,6 +351,16 @@
     <path fill="currentColor" opacity=".45" d="M0 200V120l18-30 14 22 20-48 22 40 16-26 20 36 26-58 24 50 16-24 22 38 24-54 22 46 18-28 20 34 26-50 22 44 14-20 16 26 20-36 20 34V200z"/>
     <path fill="currentColor" d="M0 200v-40l14-24 12 18 18-40 18 34 14-20 16 26 20-46 22 42 12-16 18 26 22-44 20 40 14-20 16 24 22-38 18 34 12-14 14 18 20-30 20 30V200z"/>
   </svg>
+  <!-- 뷰어창: 제자양육 · 다음세대 · 교회소식 · 예배영상 -->
+  <div class="viewer" id="viewer">
+    <div class="viewer-head"><div class="kicker">Songrim Today</div><div class="v-dots" id="vDots"></div></div>
+    <div class="v-track" id="vTrack" aria-label="바로 보기" aria-roledescription="carousel">
+      <a class="v-card" href="#disciple" style="--bg:linear-gradient(150deg,#2c5e4b,#10291f)"><span class="v-no">01</span><svg class="v-ic"><use href="#i-book"/></svg><h3>제자양육</h3><p>새가족반부터 사역자반까지, 5단계로 함께 자라 갑니다</p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p>영아부 · 주일학교 · 중고등부 · 청년부</p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card" href="#news" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p>공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card play" href="http://www.song-rim.org/bbs/zboard.php?id=youtube_sermon" target="_blank" rel="noopener" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)"><span class="v-no">04</span><svg class="v-ic"><use href="#i-playfill"/></svg><h3>예배영상</h3><p>주일 설교 영상을 다시 볼 수 있습니다</p><span class="v-go">영상 보기<svg><use href="#i-arrow"/></svg></span></a>
+    </div>
+  </div>
   <div class="wrap hero-inner">
     <div class="kicker">Gumi Songrim Church</div>
     <h1>사마리아를 넘어<br><em>땅 끝까지</em></h1>
@@ -588,6 +624,31 @@
     link.classList.add('active');
   }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
+  /* 뷰어창: 오른쪽에서 왼쪽으로 한 칸씩 돌아갑니다. 손가락으로 밀거나 마우스를 올리면 잠시 멈춥니다. */
+  (() => {
+    const track = document.getElementById('vTrack'), dotsBox = document.getElementById('vDots');
+    const cards = [...track.children];
+    // 끝에서 처음으로 자연스럽게 이어지도록 카드를 한 벌 더 붙입니다.
+    cards.forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1; track.appendChild(k); });
+    const all = [...track.children], n = cards.length;
+    const step = () => all[1].offsetLeft - all[0].offsetLeft;
+    const cur = () => Math.round(track.scrollLeft / step());
+    const go = i => track.scrollTo({left: i * step(), behavior: 'smooth'});
+    const wrapBack = () => { if (cur() >= n) track.scrollTo({left: (cur() - n) * step(), behavior: 'instant'}); };
+    const dots = cards.map((_, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${i + 1}번째 보기`);
+      b.addEventListener('click', () => { go(i); restart(); }); dotsBox.appendChild(b); return b;
+    });
+    const mark = () => { const i = cur() % n; dots.forEach((d, j) => d.classList.toggle('on', j === i)); };
+    const next = () => { wrapBack(); go(cur() + 1); };
+    let timer = null, paused = false;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const restart = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!paused && !document.hidden) next(); }, 3500); };
+    track.addEventListener('scroll', () => { mark(); clearTimeout(track._t); track._t = setTimeout(wrapBack, 250); }, {passive: true});
+    ['mouseenter', 'touchstart', 'focusin'].forEach(e => track.addEventListener(e, () => paused = true, {passive: true}));
+    ['mouseleave', 'touchend', 'focusout'].forEach(e => track.addEventListener(e, () => { paused = false; restart(); }, {passive: true}));
+    mark(); restart();
+  })();
   /* ───── 로그인 ─────
      구미은혜로교회(gmgc.kr)와 같은 방식입니다.
      - 비밀번호: 휴대폰 뒷자리 4자리 (일반) / 관리자 비밀번호 (관리자)
