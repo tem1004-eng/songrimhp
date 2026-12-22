@@ -1,71 +1,84 @@
 /**
- * 구미송림교회 홈페이지 백엔드 (구글 Apps Script)
+ * 구미송림교회 홈페이지 서버 (구글 Apps Script)
  *
- * 1) 로그인 — 구미은혜로교회(gmgc.kr)와 같은 방식
- *  - 일반: 휴대폰 뒷자리 4자리 + 처음 한 번 이름 등록
- *  - 관리자: 스크립트 속성 ADMIN_PASSWORD 에 넣은 비밀번호
- * 2) 다음세대 부서 게시판 (영아부·주일학교·중고등부·청년부)
- *  - 읽기: 누구나 / 쓰기: 로그인한 분 / 삭제: 쓴 분 또는 관리자
- *  - 사진은 구글 드라이브 '구미송림교회 게시판 사진' 폴더에 저장됩니다.
- * 3) 부서 소개(목적·올해의 특징·담당) — 관리자만 고칠 수 있습니다.
+ * 이 파일 하나로 홈페이지의 아래 기능이 모두 움직입니다.
+ *  - 로그인: 휴대폰 뒷자리 4자리 + 처음 한 번 이름 등록 / 관리자 비밀번호
+ *  - 게시판: 다음세대 4개 부서, 공지사항, 주보, 교회 앨범, 자유 게시판
+ *  - 이달의 일정(목회 달력)
+ *  - 부서 소개(목적·올해의 특징·담당)
+ * 자료는 구글 드라이브의 '구미송림교회 홈페이지 자료' 시트와
+ * '구미송림교회 홈페이지 파일' 폴더(사진·주보 파일)에 저장됩니다.
  *
- * 설치
- *  1. script.google.com 에서 새 프로젝트를 만들고 이 파일 내용을 붙여 넣습니다.
- *  2. 함수 목록에서 setup 을 골라 실행합니다(권한 허용).
- *     구글 드라이브에 '구미송림교회 회원 데이터' 시트와 '구미송림교회 게시판 사진' 폴더가 생깁니다.
- *     (예전에 setup 을 실행했다면, 코드를 바꾼 뒤 setupBoards 만 한 번 실행하세요.)
- *  3. 프로젝트 설정 → 스크립트 속성에서 ADMIN_PASSWORD 값을 원하는 관리자 비밀번호로 바꿉니다.
- *     (4자리가 아니라 길고 맞히기 어려운 비밀번호를 쓰세요.)
- *  4. 배포 → 새 배포 → 유형: 웹 앱, 실행 사용자: 나, 액세스 권한: 모든 사용자
- *  5. 나온 웹 앱 URL 을 index.html 의 API_URL 에 넣습니다.
+ * ───── 처음 한 번 설치하기 ─────
+ *  1. 바로 아래 ADMIN_PASSWORD_FIRST 의 '' 안에 관리자 비밀번호를 적습니다. (길고 맞히기 어렵게)
+ *  2. 위쪽 함수 고르는 칸에서 setup 을 고르고 [실행] → 권한 검토 → 계정 선택
+ *     → '고급' → '(안전하지 않음)으로 이동' → 허용
+ *  3. [배포] → [새 배포] → 톱니바퀴에서 '웹 앱'
+ *     → 실행 사용자: 나 / 액세스 권한: 모든 사용자 → [배포]
+ *  4. 나온 '웹 앱 URL'(https://script.google.com/macros/s/.../exec)을 홈페이지 담당자에게 보내 주세요.
+ *
+ * 코드를 새로 바꿔 붙여 넣었을 때는 setup 을 한 번 더 실행한 뒤
+ * [배포] → [배포 관리] → 연필 → 버전: 새 버전 → [배포] 하면 됩니다. (URL은 그대로)
  *
  * 비밀번호는 시트에 그대로 저장하지 않고, 비밀 소금값(SALT)을 섞은 해시로만 저장합니다.
  */
 
-const SHEET_NAME = 'members';
-const HEAD = ['key', 'name', 'createdAt', 'lastLogin', 'loginCount'];
-const POSTS = 'posts', POST_HEAD = ['id', 'board', 'title', 'body', 'author', 'authorKey', 'images', 'createdAt'];
-const INFO = 'deptinfo', INFO_HEAD = ['dept', 'purpose', 'features', 'staff', 'updatedAt'];
-const BOARDS = ['infant', 'kids', 'youth', 'young'];
+const ADMIN_PASSWORD_FIRST = '';   // ← 처음 설치할 때만 여기에 관리자 비밀번호를 적고 setup 실행
 
+/* 게시판별 글쓰기 권한: member = 로그인한 분, admin = 관리자만 */
+const BOARDS = {
+  infant: 'member', kids: 'member', youth: 'member', young: 'member',
+  notice: 'admin', bulletin: 'admin', album: 'member', free: 'member'
+};
+const MAX_IMAGES = { album: 200 };   // 그 밖의 게시판은 4장 (+ 주보 표지 1장)
+
+const MEMBERS = 'members', MEMBER_HEAD = ['key', 'name', 'createdAt', 'lastLogin', 'loginCount'];
+const POSTS = 'posts', POST_HEAD = ['id', 'board', 'title', 'body', 'author', 'authorKey', 'images', 'createdAt', 'files'];
+const INFO = 'deptinfo', INFO_HEAD = ['dept', 'purpose', 'features', 'staff', 'updatedAt'];
+const EVENTS = 'events', EVENT_HEAD = ['id', 'start', 'end', 'time', 'title', 'place', 'cat', 'memo', 'createdAt'];
+const TZ = 'Asia/Seoul';
+
+/* ───────── 설치 ───────── */
 function setup() {
-  const ss = SpreadsheetApp.create('구미송림교회 회원 데이터');
-  const sh = ss.getSheets()[0];
-  sh.setName(SHEET_NAME);
-  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
-  sh.setFrozenRows(1);
   const props = PropertiesService.getScriptProperties();
   const cur = props.getProperties();
-  props.setProperties({
-    SHEET_ID: ss.getId(),
-    SALT: cur.SALT || Utilities.getUuid(),
-    ADMIN_PASSWORD: cur.ADMIN_PASSWORD || 'CHANGE_ME_' + Utilities.getUuid().slice(0, 8)
-  });
-  setupBoards();
-  Logger.log('시트: ' + ss.getUrl());
-  Logger.log('스크립트 속성 ADMIN_PASSWORD 를 꼭 바꿔 주세요.');
-}
-
-/** 게시판 탭과 사진 폴더를 만듭니다. (이미 있으면 그대로 둡니다) */
-function setupBoards() {
-  const ss = SpreadsheetApp.openById(props_().SHEET_ID);
-  [[POSTS, POST_HEAD], [INFO, INFO_HEAD]].forEach(([name, head]) => {
-    if (ss.getSheetByName(name)) return;
-    const sh = ss.insertSheet(name);
+  let ss = null;
+  if (cur.SHEET_ID) try { ss = SpreadsheetApp.openById(cur.SHEET_ID); } catch (e) {}
+  if (!ss) ss = SpreadsheetApp.create('구미송림교회 홈페이지 자료');
+  [[MEMBERS, MEMBER_HEAD], [POSTS, POST_HEAD], [INFO, INFO_HEAD], [EVENTS, EVENT_HEAD]].forEach(([name, head], i) => {
+    let sh = ss.getSheetByName(name);
+    if (!sh && i === 0 && ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0) sh = ss.getSheets()[0].setName(name);
+    if (!sh) sh = ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]);
     sh.setFrozenRows(1);
   });
-  if (!props_().FOLDER_ID) {
-    const f = DriveApp.createFolder('구미송림교회 게시판 사진');
-    PropertiesService.getScriptProperties().setProperty('FOLDER_ID', f.getId());
-  }
+  ss.getSheetByName(EVENTS).getRange('B:C').setNumberFormat('@');
+  let folderId = cur.FOLDER_ID;
+  if (folderId) try { DriveApp.getFolderById(folderId); } catch (e) { folderId = ''; }
+  if (!folderId) folderId = DriveApp.createFolder('구미송림교회 홈페이지 파일').getId();
+  const pw = String(ADMIN_PASSWORD_FIRST || '').trim();
+  props.setProperties({
+    SHEET_ID: ss.getId(),
+    FOLDER_ID: folderId,
+    SALT: cur.SALT || Utilities.getUuid(),
+    ADMIN_PASSWORD: pw || cur.ADMIN_PASSWORD || 'CHANGE_ME_' + Utilities.getUuid().slice(0, 8)
+  });
+  Logger.log('자료 시트: ' + ss.getUrl());
+  Logger.log(props.getProperty('ADMIN_PASSWORD').indexOf('CHANGE_ME_') === 0
+    ? '⚠ 관리자 비밀번호가 아직 없습니다. 맨 위 ADMIN_PASSWORD_FIRST 에 적고 setup 을 다시 실행하세요.'
+    : '관리자 비밀번호가 설정되었습니다. 보안을 위해 ADMIN_PASSWORD_FIRST 는 다시 빈칸(\'\')으로 지우고 저장해도 됩니다.');
+  Logger.log('설치 완료! 이제 [배포] → [새 배포] → 웹 앱 으로 배포하세요.');
 }
+/* 예전 이름 호환 */
+function setupBoards() { setup(); }
 
+/* ───────── 요청 받기 ───────── */
 function doGet(e) {
   const q = (e && e.parameter) || {};
   try {
     if (q.action === 'board') return json_(listPosts_(q.board));
     if (q.action === 'info') return json_(getInfo_(q.dept));
+    if (q.action === 'events') return json_(listEvents_(q.from, q.to));
   } catch (err) {
     return json_({ ok: false, error: '불러오지 못했습니다.' });
   }
@@ -76,30 +89,33 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: '잘못된 요청입니다.' }); }
   try {
-    if (d.action === 'check') return json_(check_(d));
-    if (d.action === 'login') return json_(login_(d));
-    if (d.action === 'post') return json_(createPost_(d));
-    if (d.action === 'delete') return json_(deletePost_(d));
-    if (d.action === 'setinfo') return json_(setInfo_(d));
+    switch (d.action) {
+      case 'check': return json_(check_(d));
+      case 'login': return json_(login_(d));
+      case 'upload': return json_(upload_(d));
+      case 'post': return json_(createPost_(d));
+      case 'delete': return json_(deletePost_(d));
+      case 'setinfo': return json_(setInfo_(d));
+      case 'setevent': return json_(setEvent_(d));
+      case 'delevent': return json_(delEvent_(d));
+    }
     return json_({ ok: false, error: '알 수 없는 요청입니다.' });
   } catch (err) {
     return json_({ ok: false, error: '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' });
   }
 }
 
+/* ───────── 로그인 ───────── */
 /** 관리자 비밀번호 확인: { adminPassword } → { ok, admin } */
 function check_(d) {
   if (tooMany_('adm')) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
-  const admin = props_().ADMIN_PASSWORD;
-  const ok = !!admin && admin.indexOf('CHANGE_ME_') !== 0 && String(d.adminPassword || '') === admin;
-  if (!ok) countFail_('adm');
-  return { ok: true, admin: ok };
+  return { ok: true, admin: isAdmin_(d.adminPassword) };
 }
 
 /**
  * 일반 로그인
- *  - { password }        → { ok, status: 'exists' | 'new' }   (이 비밀번호로 등록한 분이 있는지)
- *  - { password, name }  → { ok, name }                        (이름이 등록돼 있으면 로그인, 없으면 새로 등록)
+ *  - { password }        → { ok, status: 'exists' | 'new' }
+ *  - { password, name }  → { ok, name }   (등록돼 있으면 로그인, 없으면 새로 등록)
  * 휴대폰 뒷자리는 여러 분이 같을 수 있으므로 비밀번호+이름을 한 사람으로 봅니다.
  */
 function login_(d) {
@@ -107,20 +123,14 @@ function login_(d) {
   if (pw.length < 4 || pw.length > 30) return { ok: false, error: '비밀번호는 4자 이상 입력해 주세요.' };
   const key = hash_(pw);
   const name = String(d.name || '').trim().slice(0, 40);
-  const sh = sheet_();
-
+  const sh = tab_(MEMBERS);
   if (!name) {
-    const exists = sh.getLastRow() > 1 &&
-      sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().some(r => r[0] === key);
+    const exists = rows_(sh, 1).some(r => r[0] === key);
     return { ok: true, status: exists ? 'exists' : 'new' };
   }
-
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
+  return locked_(() => {
     const now = new Date();
-    const n = sh.getLastRow() - 1;
-    const rows = n > 0 ? sh.getRange(2, 1, n, HEAD.length).getValues() : [];
+    const rows = rows_(sh, MEMBER_HEAD.length);
     for (let i = 0; i < rows.length; i++) {
       if (rows[i][0] === key && norm_(rows[i][1]) === norm_(name)) {
         sh.getRange(i + 2, 4, 1, 2).setValues([[now, Number(rows[i][4] || 0) + 1]]);
@@ -129,33 +139,73 @@ function login_(d) {
     }
     sh.appendRow([key, name, now, now, 1]);
     return { ok: true, name: name };
-  } finally {
-    lock.releaseLock();
-  }
+  });
 }
 
-/* ───── 부서 게시판 ───── */
+/* 누가 보냈는지 확인: 관리자 비밀번호 또는 등록된 (비밀번호+이름) */
+function whoIs_(d) {
+  if (d.adminPassword && isAdmin_(d.adminPassword)) return { admin: true, name: '관리자', key: 'admin' };
+  const pw = String(d.password || '').trim(), name = String(d.name || '').trim();
+  if (pw.length < 4 || !name) return null;
+  const key = hash_(pw);
+  const hit = rows_(tab_(MEMBERS), 2).find(r => r[0] === key && norm_(r[1]) === norm_(name));
+  return hit ? { admin: false, name: hit[1], key: key + ':' + norm_(hit[1]) } : null;
+}
+
+function isAdmin_(pw) {
+  if (!pw || tooMany_('adm')) return false;
+  const admin = props_().ADMIN_PASSWORD;
+  const ok = !!admin && admin.indexOf('CHANGE_ME_') !== 0 && String(pw) === admin;
+  if (!ok) countFail_('adm');
+  return ok;
+}
+
+function canWrite_(board, d) {
+  if (!BOARDS[board]) return { error: '없는 게시판입니다.' };
+  const who = whoIs_(d);
+  if (!who) return { error: '로그인한 분만 글을 쓸 수 있습니다. 다시 로그인해 주세요.' };
+  if (BOARDS[board] === 'admin' && !who.admin) return { error: '이 게시판은 관리자만 글을 쓸 수 있습니다.' };
+  return { who: who };
+}
+
+/* ───────── 파일 올리기 ─────────
+ * { board, kind:'image'|'file', data:'data:...;base64,...', name } → { ok, url } 또는 { ok, file }
+ * 사진이 많은 앨범은 한 장씩 먼저 올리고, 마지막에 post 로 글을 만듭니다. */
+function upload_(d) {
+  const c = canWrite_(d.board, d);
+  if (c.error) return { ok: false, error: c.error };
+  if (d.kind === 'file') {
+    const f = saveFile_(d.data, d.name);
+    return f ? { ok: true, file: f } : { ok: false, error: '파일을 올리지 못했습니다. (25MB까지)' };
+  }
+  const url = saveImage_(d.data);
+  return url ? { ok: true, url: url } : { ok: false, error: '사진을 올리지 못했습니다.' };
+}
+
+/* ───────── 게시판 ───────── */
 function listPosts_(board) {
-  if (BOARDS.indexOf(board) < 0) return { ok: false, error: '없는 게시판입니다.' };
-  const sh = tab_(POSTS);
-  const n = sh.getLastRow() - 1;
-  const rows = n > 0 ? sh.getRange(2, 1, n, POST_HEAD.length).getValues() : [];
-  const posts = rows.filter(r => r[1] === board).map(r => ({
+  if (!BOARDS[board]) return { ok: false, error: '없는 게시판입니다.' };
+  const posts = rows_(tab_(POSTS), POST_HEAD.length).filter(r => r[1] === board).map(r => ({
     id: String(r[0]), title: r[2], body: r[3], author: r[4],
-    images: safeJSON_(r[6]), createdAt: new Date(r[7]).getTime()
+    images: safeJSON_(r[6]), files: safeJSON_(r[8]), createdAt: new Date(r[7]).getTime()
   })).sort((a, b) => b.createdAt - a.createdAt);
   return { ok: true, posts: posts };
 }
 
 function createPost_(d) {
-  if (BOARDS.indexOf(d.board) < 0) return { ok: false, error: '없는 게시판입니다.' };
-  const who = whoIs_(d);
-  if (!who) return { ok: false, error: '로그인한 분만 글을 쓸 수 있습니다. 다시 로그인해 주세요.' };
-  const title = clip_(d.title, 100).trim(), body = clip_(d.body, 5000).trim();
-  if (!title || !body) return { ok: false, error: '제목과 내용을 써 주세요.' };
-  const images = (Array.isArray(d.images) ? d.images : []).slice(0, 4).map(saveImage_).filter(Boolean);
-  const post = { id: Utilities.getUuid(), title: title, body: body, author: who.name, images: images, createdAt: Date.now() };
-  tab_(POSTS).appendRow([post.id, d.board, title, body, who.name, who.key, JSON.stringify(images), new Date(post.createdAt)]);
+  const c = canWrite_(d.board, d);
+  if (c.error) return { ok: false, error: c.error };
+  const title = clip_(d.title, 100).trim(), body = clip_(d.body, 10000).trim();
+  if (!title) return { ok: false, error: '제목을 써 주세요.' };
+  const max = MAX_IMAGES[d.board] || 5;
+  const images = (Array.isArray(d.images) ? d.images : []).slice(0, max)
+    .map(x => isOurImage_(x) ? x : saveImage_(x)).filter(Boolean);
+  const files = (Array.isArray(d.files) ? d.files : []).slice(0, 5)
+    .filter(f => f && /^[\w-]{10,}$/.test(String(f.id)))
+    .map(f => ({ id: String(f.id), name: clip_(f.name, 120), size: Number(f.size) || 0, url: fileUrl_(f.id) }));
+  if (!body && !images.length && !files.length) return { ok: false, error: '내용을 써 주세요.' };
+  const post = { id: Utilities.getUuid(), title: title, body: body, author: c.who.name, images: images, files: files, createdAt: Date.now() };
+  tab_(POSTS).appendRow([post.id, d.board, title, body, c.who.name, c.who.key, JSON.stringify(images), new Date(post.createdAt), JSON.stringify(files)]);
   return { ok: true, post: post };
 }
 
@@ -163,33 +213,33 @@ function deletePost_(d) {
   const who = whoIs_(d);
   if (!who) return { ok: false, error: '다시 로그인해 주세요.' };
   const sh = tab_(POSTS);
-  const n = sh.getLastRow() - 1;
-  const rows = n > 0 ? sh.getRange(2, 1, n, POST_HEAD.length).getValues() : [];
-  for (let i = 0; i < rows.length; i++) {
-    if (String(rows[i][0]) !== String(d.id) || rows[i][1] !== d.board) continue;
-    if (!who.admin && rows[i][5] !== who.key) return { ok: false, error: '쓴 분이나 관리자만 지울 수 있습니다.' };
-    safeJSON_(rows[i][6]).forEach(url => {
-      const m = /id=([\w-]+)/.exec(url);
-      if (m) try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) {}
-    });
-    sh.deleteRow(i + 2);
-    return { ok: true };
-  }
-  return { ok: false, error: '글을 찾지 못했습니다.' };
+  return locked_(() => {
+    const rows = rows_(sh, POST_HEAD.length);
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) !== String(d.id) || rows[i][1] !== d.board) continue;
+      if (!who.admin && rows[i][5] !== who.key) return { ok: false, error: '쓴 분이나 관리자만 지울 수 있습니다.' };
+      const ids = safeJSON_(rows[i][6]).map(u => (/id=([\w-]+)/.exec(u) || [])[1])
+        .concat(safeJSON_(rows[i][8]).map(f => f.id));
+      ids.filter(Boolean).forEach(id => { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} });
+      sh.deleteRow(i + 2);
+      return { ok: true };
+    }
+    return { ok: false, error: '글을 찾지 못했습니다.' };
+  });
 }
 
-/* ───── 부서 소개 ───── */
+/* ───────── 부서 소개 ───────── */
 function getInfo_(dept) {
-  if (BOARDS.indexOf(dept) < 0) return { ok: false };
-  const row = findInfo_(dept);
+  if (!BOARDS[dept]) return { ok: false };
+  const row = findRow_(tab_(INFO), INFO_HEAD.length, dept);
   if (!row) return { ok: true, info: null };
   return { ok: true, info: { purpose: row.v[1], features: safeJSON_(row.v[2]), staff: row.v[3] } };
 }
 
 function setInfo_(d) {
-  if (BOARDS.indexOf(d.dept) < 0) return { ok: false, error: '없는 부서입니다.' };
+  if (!BOARDS[d.dept]) return { ok: false, error: '없는 부서입니다.' };
   if (!isAdmin_(d.adminPassword)) return { ok: false, error: '관리자만 고칠 수 있습니다.' };
-  const sh = tab_(INFO), row = findInfo_(d.dept);
+  const sh = tab_(INFO), row = findRow_(sh, INFO_HEAD.length, d.dept);
   const cur = row ? { purpose: row.v[1], features: safeJSON_(row.v[2]), staff: row.v[3] } : { purpose: '', features: [], staff: '' };
   if (d.purpose != null) cur.purpose = clip_(d.purpose, 2000);
   if (Array.isArray(d.features)) cur.features = d.features.slice(0, 20).map(x => clip_(x, 200));
@@ -199,80 +249,117 @@ function setInfo_(d) {
   return { ok: true, info: cur };
 }
 
-function findInfo_(dept) {
-  const sh = tab_(INFO);
-  const n = sh.getLastRow() - 1;
-  const rows = n > 0 ? sh.getRange(2, 1, n, INFO_HEAD.length).getValues() : [];
-  for (let i = 0; i < rows.length; i++) if (rows[i][0] === dept) return { r: i + 2, v: rows[i] };
-  return null;
+/* ───────── 이달의 일정 (목회 달력) ───────── */
+function listEvents_(from, to) {
+  const ok = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  if (!ok(from) || !ok(to)) return { ok: false, error: '날짜가 잘못되었습니다.' };
+  const events = rows_(tab_(EVENTS), EVENT_HEAD.length).map(r => ({
+    id: String(r[0]), start: day_(r[1]), end: day_(r[2]) || day_(r[1]), time: String(r[3] || ''),
+    title: r[4], place: r[5], cat: r[6], memo: r[7]
+  })).filter(e => e.start && e.start <= to && e.end >= from)
+    .sort((a, b) => (a.start + a.time).localeCompare(b.start + b.time));
+  return { ok: true, events: events };
 }
 
-/* 누가 썼는지 확인: 관리자 비밀번호 또는 등록된 (비밀번호+이름) */
-function whoIs_(d) {
-  if (d.adminPassword && isAdmin_(d.adminPassword)) return { admin: true, name: '관리자', key: 'admin' };
-  const pw = String(d.password || '').trim(), name = String(d.name || '').trim();
-  if (pw.length < 4 || !name) return null;
-  const key = hash_(pw);
-  const sh = sheet_();
-  const n = sh.getLastRow() - 1;
-  const rows = n > 0 ? sh.getRange(2, 1, n, 2).getValues() : [];
-  const hit = rows.find(r => r[0] === key && norm_(r[1]) === norm_(name));
-  return hit ? { admin: false, name: hit[1], key: key + ':' + norm_(hit[1]) } : null;
+function setEvent_(d) {
+  if (!isAdmin_(d.adminPassword)) return { ok: false, error: '관리자만 일정을 올릴 수 있습니다.' };
+  const e = d.event || {};
+  const start = day_(e.start), end = day_(e.end) || start;
+  if (!start || !String(e.title || '').trim()) return { ok: false, error: '날짜와 일정 이름을 써 주세요.' };
+  if (end < start) return { ok: false, error: '끝나는 날이 시작하는 날보다 빠릅니다.' };
+  const ev = { id: e.id ? String(e.id) : Utilities.getUuid(), start: start, end: end, time: clip_(e.time, 40),
+    title: clip_(e.title, 80).trim(), place: clip_(e.place, 60), cat: clip_(e.cat, 20), memo: clip_(e.memo, 500) };
+  const sh = tab_(EVENTS);
+  return locked_(() => {
+    const vals = [ev.id, ev.start, ev.end, ev.time, ev.title, ev.place, ev.cat, ev.memo, new Date()];
+    const row = e.id && findRow_(sh, EVENT_HEAD.length, ev.id);
+    if (row) sh.getRange(row.r, 1, 1, vals.length).setValues([vals]); else sh.appendRow(vals);
+    return { ok: true, event: ev };
+  });
 }
 
-function isAdmin_(pw) {
-  if (tooMany_('adm')) return false;
-  const admin = props_().ADMIN_PASSWORD;
-  const ok = !!admin && admin.indexOf('CHANGE_ME_') !== 0 && String(pw || '') === admin;
-  if (!ok && pw) countFail_('adm');
-  return ok;
+function delEvent_(d) {
+  if (!isAdmin_(d.adminPassword)) return { ok: false, error: '관리자만 지울 수 있습니다.' };
+  const sh = tab_(EVENTS);
+  return locked_(() => {
+    const row = findRow_(sh, EVENT_HEAD.length, String(d.id));
+    if (!row) return { ok: false, error: '일정을 찾지 못했습니다.' };
+    sh.deleteRow(row.r);
+    return { ok: true };
+  });
 }
 
-/* 사진(data:image/jpeg;base64,...)을 드라이브에 저장하고 볼 수 있는 주소를 돌려줍니다 */
+/* ───────── 드라이브 저장 ───────── */
+function folder_() {
+  if (!props_().FOLDER_ID) setup();
+  return DriveApp.getFolderById(props_().FOLDER_ID);
+}
+
+/* 사진(data:image/jpeg;base64,...) → 볼 수 있는 주소 */
 function saveImage_(dataUrl) {
-  const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(dataUrl || ''));
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/.exec(String(dataUrl || ''));
   if (!m) return null;
   const bytes = Utilities.base64Decode(m[2]);
-  if (bytes.length > 5 * 1024 * 1024) return null;
-  if (!props_().FOLDER_ID) setupBoards();
-  const file = DriveApp.getFolderById(props_().FOLDER_ID)
-    .createFile(Utilities.newBlob(bytes, m[1], 'board-' + Date.now() + '.jpg'));
+  if (bytes.length > 8 * 1024 * 1024) return null;
+  const file = folder_().createFile(Utilities.newBlob(bytes, m[1], 'photo-' + Date.now() + '.' + m[1].split('/')[1]));
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return 'https://drive.google.com/thumbnail?sz=w1600&id=' + file.getId();
 }
+function isOurImage_(u) { return /^https:\/\/drive\.google\.com\/thumbnail\?sz=w1600&id=[\w-]+$/.test(String(u || '')); }
 
+/* 주보 같은 파일(한글·PDF 등) → { id, name, size, url } */
+function saveFile_(dataUrl, name) {
+  const m = /^data:([\w.+\/-]*);base64,(.+)$/.exec(String(dataUrl || ''));
+  if (!m) return null;
+  const bytes = Utilities.base64Decode(m[2]);
+  if (bytes.length > 25 * 1024 * 1024) return null;
+  const safe = clip_(String(name || 'file').replace(/[\\\/:*?"<>|]/g, '_'), 120) || 'file';
+  const file = folder_().createFile(Utilities.newBlob(bytes, m[1] || 'application/octet-stream', safe));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { id: file.getId(), name: safe, size: bytes.length, url: fileUrl_(file.getId()) };
+}
+function fileUrl_(id) { return 'https://drive.google.com/uc?export=download&id=' + id; }
+
+/* ───────── 도우미 ───────── */
 function tab_(name) {
-  let sh = SpreadsheetApp.openById(props_().SHEET_ID).getSheetByName(name);
-  if (!sh) { setupBoards(); sh = SpreadsheetApp.openById(props_().SHEET_ID).getSheetByName(name); }
+  const ss = SpreadsheetApp.openById(props_().SHEET_ID);
+  let sh = ss.getSheetByName(name);
+  if (!sh) { setup(); sh = SpreadsheetApp.openById(props_().SHEET_ID).getSheetByName(name); }
   return sh;
+}
+function rows_(sh, cols) {
+  const n = sh.getLastRow() - 1;
+  return n > 0 ? sh.getRange(2, 1, n, cols).getValues() : [];
+}
+function findRow_(sh, cols, id) {
+  const rows = rows_(sh, cols);
+  for (let i = 0; i < rows.length; i++) if (String(rows[i][0]) === String(id)) return { r: i + 2, v: rows[i] };
+  return null;
+}
+function locked_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function day_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  const s = String(v || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
 }
 function safeJSON_(s) { try { const v = JSON.parse(s || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function clip_(s, n) { return String(s == null ? '' : s).slice(0, n); }
 
 /* 관리자 비밀번호를 계속 틀리면 10분 동안 막습니다. */
-function tooMany_(k) {
-  return Number(CacheService.getScriptCache().get('fail:' + k) || 0) >= 10;
-}
+function tooMany_(k) { return Number(CacheService.getScriptCache().get('fail:' + k) || 0) >= 10; }
 function countFail_(k) {
   const c = CacheService.getScriptCache();
   c.put('fail:' + k, String(Number(c.get('fail:' + k) || 0) + 1), 600);
 }
 
 function norm_(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
-
 function hash_(pw) {
   const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, props_().SALT + ':' + pw, Utilities.Charset.UTF_8);
   return Utilities.base64EncodeWebSafe(raw);
 }
-
 function props_() { return PropertiesService.getScriptProperties().getProperties(); }
-
-function sheet_() {
-  const sh = SpreadsheetApp.openById(props_().SHEET_ID).getSheetByName(SHEET_NAME);
-  if (!sh) throw new Error('setup 을 먼저 실행해 주세요.');
-  return sh;
-}
-
-function json_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
