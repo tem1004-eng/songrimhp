@@ -92,3 +92,12 @@
   .list-items{max-height:340px}
   .viewer{position:static;min-height:0;padding:22px 20px}
 }
+/* ───── 찬양(유튜브) 게시판 ───── */
+.li .th.yt{width:96px;height:54px;object-fit:cover;border-radius:4px}
+.yt-card{position:relative;display:block;width:100%;margin-top:18px;padding:0;border:0;border-radius:6px;overflow:hidden;background:#000;cursor:pointer}
+.yt-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;opacity:.88;transition:opacity .2s}
+.yt-card:hover img{opacity:1}
+.yt-card .yt-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 22px;border-radius:999px;background:rgba(16,41,31,.88);color:#fff;font:inherit;font-size:15px;font-weight:700;white-space:nowrap}
+.yt-prev{display:flex;align-items:center;gap:12px;min-height:0;font-size:13.5px;color:var(--pine3)}
+.yt-prev img{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+.yt-prev .bad{color:#b3402e}

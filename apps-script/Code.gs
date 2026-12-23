@@ -9,7 +9,7 @@
  *      성도         : 로그인한 모든 분. 글을 쓰고, 자기 글을 고치고 지울 수 있음
  *      방문자       : 로그인하지 않은 분. 읽기만
  *    중직자·담당자는 관리자가 홈페이지의 '회원 관리' 화면에서 정합니다.
- *  - 게시판: 다음세대 4개 부서, 공지사항, 주보, 교회 앨범, 자유 게시판
+ *  - 게시판: 다음세대 4개 부서, 제자양육 5개 과정, 공지사항, 주보, 교회 앨범, 자유 게시판, 찬양 나눔
  *  - 이달의 일정(목회 달력)
  *  - 부서 소개(목적·올해의 특징·담당)
  *  - 성경읽기 통독 기록 (bible.html: 읽은 장 · 이어읽기 자리를 회원별로 저장해 여러 기기에서 이어 읽기)
@@ -46,7 +46,8 @@ const BOARDS = {
   infant: 'member', kids: 'member', youth: 'member', young: 'member',
   // 제자양육 과정 (course.html)
   newcomer: 'member', assurance: 'member', growth: 'member', disciple: 'member', minister: 'member',
-  notice: 'admin', bulletin: 'admin', album: 'member', free: 'member'
+  notice: 'admin', bulletin: 'admin', album: 'member', free: 'member',
+  praise: 'member'   // 찬송가 듣기 (hymn.html): 유튜브 찬양 나눔
 };
 const MAX_IMAGES = { album: 200 };   // 그 밖의 게시판은 4장 (+ 주보 표지 1장)
 

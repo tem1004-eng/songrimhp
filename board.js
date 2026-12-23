@@ -117,6 +117,17 @@
     } catch (e) { return null; }
   }
 
+  /* ───── 유튜브 링크 (찬양 게시판) ─────
+     글 내용의 첫 줄에 유튜브 주소(https://youtu.be/영상번호)를 두고, 그 아래에 소개 글을 둡니다. */
+  function ytId(u) {
+    const t = String(u || '').trim();
+    const m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/.exec(t) || /^([\w-]{11})$/.exec(t);
+    return m ? m[1] : '';
+  }
+  const ytSplit = body => { const lines = String(body || '').split('\n'); const id = ytId(lines[0]); return { id, text: (id ? lines.slice(1) : lines).join('\n').trim() }; };
+  const ytJoin = (id, text) => 'https://youtu.be/' + id + (text ? '\n\n' + text : '');
+  const ytThumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
   /* ───── 게시판 하나 붙이기 ───── */
   function mount(root, opt) {
     const o = Object.assign({ type: 'post', admin: false, eyebrow: 'Board', title: '게시판', writeLabel: '글쓰기',
@@ -138,6 +149,10 @@
           <label class="pic-add"><svg><use href="#i-paper"/></svg>주보 파일 고르기<input type="file" class="bd-file" accept=".hwp,.hwpx,.pdf,.docx,.doc,image/*"></label>
           <label class="pic-add"><svg><use href="#i-photo"/></svg>미리보기 사진 직접 고르기 <small>(첫 장이 안 나올 때)</small><input type="file" class="bd-cfile" accept="image/*"></label>
           <label><span class="lab">메모 <small>(넣지 않아도 됩니다)</small></span><textarea class="field" name="body" rows="3" maxlength="2000"></textarea></label>`
+        : T === 'video' ? `
+          <label><span class="lab">유튜브 링크 <small>(유튜브에서 '공유' → '복사'한 주소를 붙여 넣으세요)</small></span><input class="field" name="link" inputmode="url" placeholder="https://youtu.be/..." required></label>
+          <div class="yt-prev bd-ytprev"></div>
+          <label><span class="lab">소개 글 <small>(어떤 찬양인지, 은혜받은 점 등 · 넣지 않아도 됩니다)</small></span><textarea class="field" name="body" rows="4" maxlength="3000"></textarea></label>`
         : `
           <label><textarea class="field" name="body" rows="${T === 'album' ? 3 : 6}" maxlength="10000" placeholder="${T === 'album' ? '사진 설명 (넣지 않아도 됩니다)' : '내용을 쓰세요'}" ${T === 'post' ? 'required' : ''}></textarea></label>
           <div class="pics bd-pics"></div>
@@ -172,12 +187,12 @@
       if (!o.paged && i0 >= shown) shown = i0 + 1;
       const slice = o.paged ? posts.slice(pg * o.pageSize, (pg + 1) * o.pageSize) : posts.slice(0, shown);
       list.innerHTML = slice.map(p => {
-        const im = (p.images || [])[0];
+        const im = T === 'video' ? (ytSplit(p.body).id ? ytThumb(ytSplit(p.body).id) : '') : (p.images || [])[0];
         const extra = T === 'album' ? ` · <span class="n">사진 ${(p.images || []).length}장</span>`
-          : T === 'file' ? '' : ((p.images || []).length ? ` · <span class="n">사진</span>` : '');
+          : T === 'file' || T === 'video' ? '' : ((p.images || []).length ? ` · <span class="n">사진</span>` : '');
         return `<button type="button" class="li${p.id === sel ? ' on' : ''}" data-id="${esc(p.id)}" aria-pressed="${p.id === sel}">
           <span><h3>${esc(p.title)}</h3><div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${extra}</div></span>
-          ${im ? `<img class="th${T === 'file' ? ' doc' : ''}" src="${esc(im)}" alt="" loading="lazy">` : ''}</button>`;
+          ${im ? `<img class="th${T === 'file' ? ' doc' : T === 'video' ? ' yt' : ''}" src="${esc(im)}" alt="" loading="lazy">` : ''}</button>`;
       }).join('');
       q('.bd-more').hidden = o.paged || posts.length <= shown;
       const pager = q('.bd-pager');
@@ -206,6 +221,10 @@
             <span class="cnt">${idx + 1} / ${imgs.length}</span></div>
           <div class="alb-strip">${imgs.map((s, k) => `<button type="button" data-k="${k}" class="${k === idx ? 'on' : ''}" aria-label="사진 ${k + 1}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div>
         </div>`;
+      } else if (T === 'video') {
+        const v = ytSplit(p.body);
+        media = v.id ? `<button type="button" class="yt-card" data-play="${esc(p.id)}" aria-label="${esc(p.title)} 위 창에서 듣기"><img src="${ytThumb(v.id)}" alt=""><span class="yt-btn">▶ 위 창에서 듣기</span></button>
+          <div class="dl"><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><svg><use href="#i-arrow"/></svg>유튜브에서 보기</a></div>` : '';
       } else if (T === 'file') {
         const f = (p.files || [])[0];
         media = (imgs[0] ? imgs.map((s, k) => `<a class="doc-view" href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="${esc(p.title)} ${k + 1}면" loading="lazy"></a>`).join('')
@@ -218,7 +237,7 @@
         <h3>${esc(p.title)}</h3>
         <div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${p.updatedAt ? ' (고침)' : ''}${T === 'album' ? ` · 사진 ${imgs.length}장` : ''}</div>
         ${media}
-        ${p.body ? `<p>${esc(p.body)}</p>` : ''}
+        ${(T === 'video' ? ytSplit(p.body).text : p.body) ? `<p>${esc(T === 'video' ? ytSplit(p.body).text : p.body)}</p>` : ''}
         <div class="nav-row">
           <button type="button" data-go="${i - 1}" ${i > 0 ? '' : 'disabled'}>← 최근 글</button>
           ${canDel ? `<span class="mod"><button type="button" class="edit">수정</button><button type="button" class="del">삭제</button></span>` : ''}
@@ -246,10 +265,11 @@
       if (e.target.closest('.prev')) return showPic(idx - 1);
       if (e.target.closest('.next')) return showPic(idx + 1);
       const k = e.target.closest('[data-k]'); if (k) return showPic(+k.dataset.k);
+      const pl = e.target.closest('[data-play]'); if (pl) { const p = posts.find(x => x.id === pl.dataset.play); if (p && o.onPlay) o.onPlay(p); return; }
       if (e.target.closest('.edit')) {
         const p = posts.find(x => x.id === sel); if (!p) return;
         reset(); editing = p.id;
-        wf.classList.add('show', 'editing'); wf.title.value = p.title; if (wf.body) wf.body.value = p.body || '';
+        wf.classList.add('show', 'editing'); wf.title.value = p.title; if (T === 'video') { const v = ytSplit(p.body); wf.link.value = v.id ? 'https://youtu.be/' + v.id : ''; wf.body.value = v.text; drawYt(); } else if (wf.body) wf.body.value = p.body || '';
         wf.querySelector('[type="submit"]').textContent = '고친 내용 저장';
         wf.scrollIntoView({ behavior: 'smooth', block: 'center' }); wf.title.focus({ preventScroll: true });
         return;
@@ -268,7 +288,14 @@
     root.addEventListener('keydown', e => { if (T === 'album' && e.target.closest('.alb')) { if (e.key === 'ArrowLeft') showPic(idx - 1); if (e.key === 'ArrowRight') showPic(idx + 1); } });
 
     /* 글쓰기 */
-    const reset = () => { editing = null; wf.classList.remove('editing'); wf.querySelector('[type="submit"]').textContent = '올리기'; wf.reset(); if (titleHint) wf.title.value = nextSundayTitle(); pics = []; cover = null; file = null; drawPics(); drawFile(); msg.textContent = ''; bar.hidden = true; };
+    const bodyOut = () => T === 'video' ? ytJoin(ytId(wf.link.value), (wf.body?.value || '').trim()) : (wf.body?.value || '').trim();
+    function drawYt() {
+      const box = q('.bd-ytprev'); if (!box) return;
+      const id = ytId(wf.link.value);
+      box.innerHTML = id ? `<img src="${ytThumb(id)}" alt=""><span>링크 확인됨 ✔</span>` : (wf.link.value.trim() ? '<span class="bad">유튜브 주소가 아닌 것 같습니다.</span>' : '');
+    }
+    wf.link?.addEventListener('input', drawYt);
+    const reset = () => { editing = null; wf.classList.remove('editing'); wf.querySelector('[type="submit"]').textContent = '올리기'; wf.reset(); if (titleHint) wf.title.value = nextSundayTitle(); pics = []; cover = null; file = null; drawPics(); drawFile(); drawYt(); msg.textContent = ''; bar.hidden = true; };
     function drawPics() {
       const box = q('.bd-pics'); if (!box) return;
       const show = T === 'album' ? pics.slice(0, 23) : pics;
@@ -323,7 +350,7 @@
       if (editing) {   // 글 고치기: 제목과 내용만
         busy = true; btn.disabled = true; msg.className = 'msg ok'; msg.textContent = '저장하는 중…';
         try {
-          const out = await SR.postJSON({ action: 'edit', board: o.board, id: editing, title: wf.title.value.trim(), body: (wf.body?.value || '').trim(), ...A });
+          const out = await SR.postJSON({ action: 'edit', board: o.board, id: editing, title: wf.title.value.trim(), body: bodyOut(), ...A });
           if (!out.ok) throw new Error(out.error);
           const p = posts.find(x => x.id === editing);
           if (p) Object.assign(p, { title: out.title, body: out.body, updatedAt: out.updatedAt });
@@ -332,12 +359,13 @@
         finally { busy = false; btn.disabled = false; }
         return;
       }
+      if (T === 'video' && !ytId(wf.link.value)) { msg.className = 'msg'; msg.textContent = '유튜브 링크를 확인해 주세요. (유튜브에서 공유 → 복사한 주소)'; return; }
       if (T === 'file' && !file) { msg.className = 'msg'; msg.textContent = '주보 파일을 골라 주세요.'; return; }
       if (T === 'album' && !pics.length) { msg.className = 'msg'; msg.textContent = '사진을 골라 주세요.'; return; }
       busy = true; btn.disabled = true; msg.className = 'msg ok';
       const step = (t, r) => { msg.textContent = t; if (r != null) { bar.hidden = false; bar.firstChild.style.width = Math.round(r * 100) + '%'; } };
       try {
-        const body = { action: 'post', board: o.board, title: wf.title.value.trim(), body: (wf.body?.value || '').trim(), images: [], files: [], ...A };
+        const body = { action: 'post', board: o.board, title: wf.title.value.trim(), body: bodyOut(), images: [], files: [], ...A };
         if (T === 'post') { step(pics.length ? '사진과 함께 올리는 중…' : '올리는 중…'); body.images = pics; }
         if (T === 'file') {
           step('주보 파일을 올리는 중…', 0.15);
@@ -384,5 +412,5 @@
     return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 주보`;
   }
 
-  window.SRBoard = { mount, makeCover, shrink };
+  window.SRBoard = { mount, makeCover, shrink, ytId, ytSplit };
 })();
