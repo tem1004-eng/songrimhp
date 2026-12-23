@@ -298,6 +298,13 @@
   .v-notice li::before{content:"";flex:none;width:4px;height:4px;margin-bottom:3px;border-radius:50%;background:var(--gold2);align-self:center}
   .v-notice b{flex:1;min-width:0;font-weight:500;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .v-notice small{flex:none;font-size:11.5px;color:rgba(255,255,255,.55)}
+  /* 다음세대 카드: 부서별 대표 사진이 차례로 바뀝니다 */
+  .v-slides{position:absolute;inset:0;z-index:-1;overflow:hidden}
+  .v-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.4s ease,transform 6s ease-out}
+  .v-slides img.on{opacity:1;transform:scale(1.12)}
+  .gen-v.has-photo::after{background:linear-gradient(180deg,rgba(5,16,11,.15) 20%,rgba(5,16,11,.78))}
+  .gen-names span{transition:color .6s,font-weight .6s}
+  .gen-names span.on{color:var(--gold2);font-weight:700}
   .v-card.video{justify-content:flex-start;padding-top:0}
   .v-card.video .v-player{position:relative;margin:0 -20px 14px;aspect-ratio:16/9;background:#000;border-bottom:1px solid rgba(230,207,155,.28)}
   .v-card.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -389,7 +396,7 @@
     <div class="viewer-head"><div class="kicker">Songrim Today</div><div class="v-dots" id="vDots"></div></div>
     <div class="v-track" id="vTrack" aria-label="바로 보기" aria-roledescription="carousel">
       <a class="v-card" href="#disciple" style="--bg:linear-gradient(150deg,#2c5e4b,#10291f)"><span class="v-no">01</span><svg class="v-ic"><use href="#i-book"/></svg><h3>제자양육</h3><p>새가족반부터 사역자반까지, 5단계로 함께 자라 갑니다</p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="v-card" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p>영아부 · 주일학교 · 중고등부 · 청년부</p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card gen-v" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><div class="v-slides" aria-hidden="true"></div><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p class="gen-names"><span data-d="infant">영아부</span> · <span data-d="kids">주일학교</span> · <span data-d="youth">중고등부</span> · <span data-d="young">청년부</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
       <a class="v-card news-card" href="news.html?t=notice" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p class="v-notice-def">공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><ul class="v-notice" hidden></ul><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
       <div class="v-card video" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)">
         <!-- 구미송림교회 유튜브 채널(UCmUaO671PLcRWQmWs-qhLdg)의 업로드 목록: 새 설교가 올라오면 자동으로 맨 앞에 나옵니다 -->
@@ -739,6 +746,37 @@
         c.querySelector('.v-notice-def').hidden = true; c.querySelector('.v-go').firstChild.textContent = '공지 모두 보기';
       });
     }).catch(() => {});
+    // 다음세대 칸: 영아부 · 주일학교 · 중고등부 · 청년부의 대표 사진을 차례로 보여 줍니다.
+    // 대표 사진은 부서 페이지에서 정한 사진, 정하지 않았으면 그 게시판의 최근 사진입니다.
+    const DEPTS = [['infant', '영아부'], ['kids', '주일학교'], ['youth', '중고등부'], ['young', '청년부']];
+    Promise.all(DEPTS.map(async ([d, name]) => {
+      try {
+        const info = (await SR.getJSON({ action: 'info', dept: d })).info || {};
+        let url = info.photo || '';
+        if (!url) { const b = await SR.getJSON({ action: 'board', board: d }); const p = (b.posts || []).find(x => (x.images || []).length); url = p ? p.images[0] : ''; }
+        return url ? { d, name, url, focus: info.focus == null || info.focus === '' ? 50 : Number(info.focus) } : null;
+      } catch (e) { return null; }
+    })).then(list => {
+      const slides = list.filter(Boolean);
+      if (!slides.length) return;
+      const cards = [...document.querySelectorAll('.v-card.gen-v')];
+      cards.forEach(c => {
+        c.classList.add('has-photo');
+        c.querySelector('.v-slides').innerHTML = slides.map(x => `<img src="${SR.esc(x.url)}" alt="" style="object-position:50% ${x.focus}%" loading="lazy">`).join('');
+      });
+      let k = -1;
+      const show = () => {
+        k = (k + 1) % slides.length;
+        cards.forEach(c => {
+          c.querySelectorAll('.v-slides img').forEach((im, i) => im.classList.toggle('on', i === k));
+          c.querySelectorAll('.gen-names span').forEach(sp => sp.classList.toggle('on', sp.dataset.d === slides[k].d));
+          c.href = 'dept.html?d=' + slides[k].d;   // 누르면 지금 보이는 부서 페이지로 갑니다
+        });
+      };
+      show();
+      if (slides.length > 1) setInterval(show, 4500);
+    });
+
     // 공지 한 줄을 누르면 그 공지로 바로 갑니다
     document.addEventListener('click', e => {
       const li = e.target.closest('.v-card.news-card .v-notice li');
