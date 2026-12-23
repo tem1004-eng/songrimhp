@@ -131,11 +131,11 @@
   /* ───── 게시판 하나 붙이기 ───── */
   function mount(root, opt) {
     const o = Object.assign({ type: 'post', admin: false, eyebrow: 'Board', title: '게시판', writeLabel: '글쓰기',
-      empty: '아직 올라온 글이 없습니다.<br>첫 글을 남겨 주세요.', pageSize: 15 }, opt);
+      empty: '아직 올라온 글이 없습니다.<br>첫 글을 남겨 주세요.', pageSize: 15, fileWord: '주보' }, opt);
     const T = o.type;
     let posts = [], shown = o.pageSize, sel = o.select || null, pics = [], cover = null, file = null, idx = 0, busy = false, editing = null;
 
-    const titleHint = T === 'file' ? nextSundayTitle() : '';
+    const titleHint = T === 'file' && o.fileWord === '주보' ? nextSundayTitle() : '';
     root.innerHTML = `
       <div class="sec-head">
         <div><div class="eyebrow">${esc(o.eyebrow)}</div><h2>${esc(o.title)}</h2></div>
@@ -144,9 +144,9 @@
       <form class="bd-write">
         <label><input class="field" name="title" maxlength="100" placeholder="제목" value="${esc(titleHint)}" required></label>
         ${T === 'file' ? `
-          <span class="lab f">주보 파일 <small>(한글 hwp·hwpx, PDF, 사진)</small></span>
+          <span class="lab f">${esc(o.fileWord)} 파일 <small>(한글 hwp·hwpx, PDF, 사진)</small></span>
           <div class="file-pick"><div class="ph bd-cov">미리보기</div><div class="info bd-finfo"><b>아직 고른 파일이 없습니다</b><small>파일을 고르면 첫 장이 미리보기로 만들어집니다.</small></div></div>
-          <label class="pic-add"><svg><use href="#i-paper"/></svg>주보 파일 고르기<input type="file" class="bd-file" accept=".hwp,.hwpx,.pdf,.docx,.doc,image/*"></label>
+          <label class="pic-add"><svg><use href="#i-paper"/></svg>${esc(o.fileWord)} 파일 고르기<input type="file" class="bd-file" accept=".hwp,.hwpx,.pdf,.docx,.doc,image/*"></label>
           <label class="pic-add"><svg><use href="#i-photo"/></svg>미리보기 사진 직접 고르기 <small>(첫 장이 안 나올 때)</small><input type="file" class="bd-cfile" accept="image/*"></label>
           <label><span class="lab">메모 <small>(넣지 않아도 됩니다)</small></span><textarea class="field" name="body" rows="3" maxlength="2000"></textarea></label>`
         : T === 'video' ? `
@@ -360,7 +360,7 @@
         return;
       }
       if (T === 'video' && !ytId(wf.link.value)) { msg.className = 'msg'; msg.textContent = '유튜브 링크를 확인해 주세요. (유튜브에서 공유 → 복사한 주소)'; return; }
-      if (T === 'file' && !file) { msg.className = 'msg'; msg.textContent = '주보 파일을 골라 주세요.'; return; }
+      if (T === 'file' && !file) { msg.className = 'msg'; msg.textContent = o.fileWord + ' 파일을 골라 주세요.'; return; }
       if (T === 'album' && !pics.length) { msg.className = 'msg'; msg.textContent = '사진을 골라 주세요.'; return; }
       busy = true; btn.disabled = true; msg.className = 'msg ok';
       const step = (t, r) => { msg.textContent = t; if (r != null) { bar.hidden = false; bar.firstChild.style.width = Math.round(r * 100) + '%'; } };
@@ -368,7 +368,7 @@
         const body = { action: 'post', board: o.board, title: wf.title.value.trim(), body: bodyOut(), images: [], files: [], ...A };
         if (T === 'post') { step(pics.length ? '사진과 함께 올리는 중…' : '올리는 중…'); body.images = pics; }
         if (T === 'file') {
-          step('주보 파일을 올리는 중…', 0.15);
+          step(o.fileWord + ' 파일을 올리는 중…', 0.15);
           const up = await SR.postJSON({ action: 'upload', board: o.board, kind: 'file', fileName: file.name, data: await readURL(file), ...A });
           if (!up.ok) throw new Error(up.error);
           body.files = [up.file]; if (cover) body.images = [cover];
