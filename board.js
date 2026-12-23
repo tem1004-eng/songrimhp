@@ -11,6 +11,16 @@
   const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
   const me = () => SR.loginGet();
   const auth = () => SR.auth();
+  /* 이모티콘: 글쓰기와 답글 칸 아래의 😊 단추를 누르면 고를 수 있습니다 */
+  const EMOJI = ['😊','🙏','❤️','👍','🙌','👏','🎉','😂','🥰','😇','🤗','😢','✝️','📖','🕊️','⛪','🎵','🌿','🌸','💐','✨','🔥','💪','☀️','🌈','🍀','🎄','🎁'];
+  const emoHTML = forWhat => `<div class="emo" data-for="${forWhat}"><button type="button" class="emo-btn" aria-label="이모티콘 넣기" aria-expanded="false">😊 이모티콘</button><div class="emo-list" hidden>${EMOJI.map(e => `<button type="button" data-emo="${e}">${e}</button>`).join('')}</div></div>`;
+  function insertAt(ta, text) {
+    if (!ta) return;
+    const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
+    ta.value = ta.value.slice(0, a) + text + ta.value.slice(b);
+    ta.focus(); ta.selectionStart = ta.selectionEnd = a + text.length;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   const readURL = blob => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
 
   /* 사진 줄이기: 큰 사진도 긴 쪽 1600px 정도로 줄여 jpg 로 */
@@ -167,6 +177,14 @@
       </div>`;
     const q = s => root.querySelector(s);
     const wf = q('.bd-write'), msg = q('.bd-msg'), bar = q('.bd-bar');
+    if (wf.body) wf.body.closest('label').insertAdjacentHTML('afterend', emoHTML('body'));
+    root.addEventListener('click', e => {
+      const t = e.target.closest('.emo-btn');
+      if (t) { const l = t.nextElementSibling; l.hidden = !l.hidden; t.setAttribute('aria-expanded', String(!l.hidden)); return; }
+      const em = e.target.closest('[data-emo]');
+      if (em) { const box = em.closest('.emo'); insertAt(box.dataset.for === 'body' ? wf.body : q('.c-in'), em.dataset.emo); }
+    });
+    root.addEventListener('keydown', e => { if (e.target.closest('.c-in') && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sendComment(); });
     const canWrite = () => { const u = me(); return u && (!o.admin || u.kind === 'adm'); };
     const syncBtn = () => { q('.bd-wbtn').hidden = !SR.configured || (o.admin && me()?.kind !== 'adm'); };
 
@@ -191,7 +209,7 @@
         const extra = T === 'album' ? ` · <span class="n">사진 ${(p.images || []).length}장</span>`
           : T === 'file' || T === 'video' ? '' : ((p.images || []).length ? ` · <span class="n">사진</span>` : '');
         return `<button type="button" class="li${p.id === sel ? ' on' : ''}" data-id="${esc(p.id)}" aria-pressed="${p.id === sel}">
-          <span><h3>${esc(p.title)}</h3><div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${extra}</div></span>
+          <span><h3>${esc(p.title)}</h3><div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${extra}${(p.comments || []).length ? ` · <span class="n">답글 ${p.comments.length}</span>` : ''}</div></span>
           ${im ? `<img class="th${T === 'file' ? ' doc' : T === 'video' ? ' yt' : ''}" src="${esc(im)}" alt="" loading="lazy">` : ''}</button>`;
       }).join('');
       q('.bd-more').hidden = o.paged || posts.length <= shown;
@@ -238,6 +256,7 @@
         <div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${p.updatedAt ? ' (고침)' : ''}${T === 'album' ? ` · 사진 ${imgs.length}장` : ''}</div>
         ${media}
         ${(T === 'video' ? ytSplit(p.body).text : p.body) ? `<p>${esc(T === 'video' ? ytSplit(p.body).text : p.body)}</p>` : ''}
+        ${commentsHTML(p)}
         <div class="nav-row">
           <button type="button" data-go="${i - 1}" ${i > 0 ? '' : 'disabled'}>← 최근 글</button>
           ${canDel ? `<span class="mod"><button type="button" class="edit">수정</button><button type="button" class="del">삭제</button></span>` : ''}
@@ -245,6 +264,30 @@
         </div>`;
       const strip = q('.alb-strip .on');
       if (strip) strip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    /* 답글 */
+    function commentsHTML(p) {
+      const u = me(), list = p.comments || [];
+      const canDelC = c => SR.configured && u && (SR.canModerate(o.board) || (u.kind !== 'adm' && u.name === c.author) || (u.kind === 'adm' && u.name === c.author));
+      return `<section class="cmts">
+        <h4>답글 <b>${list.length}</b></h4>
+        ${list.length ? `<ul>${list.map(c => `<li><div class="c-meta"><b>${esc(c.author)}</b><time>${fmt(c.createdAt)}</time>${canDelC(c) ? `<button type="button" class="c-del" data-cdel="${esc(c.id)}">삭제</button>` : ''}</div><p>${esc(c.body)}</p></li>`).join('')}</ul>` : ''}
+        ${!SR.configured ? '' : u ? `<div class="c-form"><textarea class="field c-in" rows="2" maxlength="1000" placeholder="답글을 남겨 주세요"></textarea><div class="c-row">${emoHTML('cmt')}<button type="button" class="btn c-send">답글 달기</button></div><div class="c-msg" role="status"></div></div>`
+          : `<button type="button" class="btn line c-login">로그인하고 답글 달기</button>`}
+      </section>`;
+    }
+    async function sendComment() {
+      const p = posts.find(x => x.id === sel), ta = q('.c-in'), btn = q('.c-send'), m = q('.c-msg');
+      if (!p || !ta) return;
+      const body = ta.value.trim(); if (!body) { ta.focus(); return; }
+      btn.disabled = true; m.textContent = '올리는 중…';
+      try {
+        const out = await SR.postJSON({ action: 'comment', board: o.board, postId: p.id, body, ...auth() });
+        if (!out.ok) throw new Error(out.error);
+        (p.comments = p.comments || []).push(out.comment);
+        render(); o.onPosts && o.onPosts(posts);
+        q('.cmts li:last-child')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } catch (err) { btn.disabled = false; m.textContent = err.message || '답글을 올리지 못했습니다.'; }
     }
     const choose = id => {
       sel = id; idx = 0; render();
@@ -265,6 +308,20 @@
       if (e.target.closest('.prev')) return showPic(idx - 1);
       if (e.target.closest('.next')) return showPic(idx + 1);
       const k = e.target.closest('[data-k]'); if (k) return showPic(+k.dataset.k);
+      if (e.target.closest('.c-send')) return sendComment();
+      if (e.target.closest('.c-login')) return SR.openLogin();
+      const cd = e.target.closest('[data-cdel]');
+      if (cd) {
+        if (!confirm('이 답글을 삭제할까요?')) return;
+        try {
+          const out = await SR.postJSON({ action: 'delcomment', board: o.board, id: cd.dataset.cdel, ...auth() });
+          if (!out.ok) throw new Error(out.error);
+          const p = posts.find(x => x.id === sel); if (p) p.comments = (p.comments || []).filter(c => c.id !== cd.dataset.cdel);
+          render(); o.onPosts && o.onPosts(posts);
+        } catch (err) { alert(err.message || '삭제하지 못했습니다.'); }
+        return;
+      }
+      if (e.target.closest('.emo')) return;
       const pl = e.target.closest('[data-play]'); if (pl) { const p = posts.find(x => x.id === pl.dataset.play); if (p && o.onPlay) o.onPlay(p); return; }
       if (e.target.closest('.edit')) {
         const p = posts.find(x => x.id === sel); if (!p) return;

@@ -12,6 +12,7 @@
  *  - 게시판: 다음세대 4개 부서, 제자양육 5개 과정, 공지사항, 주보, 교회 앨범, 자유 게시판, 찬양 나눔, 선교 소식, QT 은혜 나눔
  *  - 이달의 일정(목회 달력)
  *  - 부서 소개(목적·올해의 특징·담당)
+ *  - 답글(댓글): 모든 게시판의 글마다 로그인한 분이 답글을 달 수 있음 (이모티콘 포함)
  *  - 성경읽기 통독 기록 (bible.html: 읽은 장 · 이어읽기 자리를 회원별로 저장해 여러 기기에서 이어 읽기)
  * 자료는 구글 드라이브의 '구미송림교회 홈페이지 자료' 시트와
  * '구미송림교회 홈페이지 파일' 폴더(사진·주보 파일)에 저장됩니다.
@@ -58,6 +59,7 @@ const ROLES = { member: '성도', elder: '중직자', manager: '담당자' };
 const POSTS = 'posts', POST_HEAD = ['id', 'board', 'title', 'body', 'author', 'authorKey', 'images', 'createdAt', 'files', 'updatedAt'];
 const INFO = 'deptinfo', INFO_HEAD = ['dept', 'purpose', 'features', 'staff', 'updatedAt', 'photo', 'theme', 'focus'];
 const EVENTS = 'events', EVENT_HEAD = ['id', 'start', 'end', 'time', 'title', 'place', 'cat', 'memo', 'createdAt'];
+const COMMENTS = 'comments', COMMENT_HEAD = ['id', 'board', 'postId', 'body', 'author', 'authorKey', 'createdAt'];
 const BIBLE = 'bible', BIBLE_HEAD = ['key', 'name', 'updatedAt', 'data1', 'data2', 'data3', 'data4'];
 const TZ = 'Asia/Seoul';
 
@@ -68,7 +70,7 @@ function setup() {
   let ss = null;
   if (cur.SHEET_ID) try { ss = SpreadsheetApp.openById(cur.SHEET_ID); } catch (e) {}
   if (!ss) ss = SpreadsheetApp.create('구미송림교회 홈페이지 자료');
-  [[MEMBERS, MEMBER_HEAD], [POSTS, POST_HEAD], [INFO, INFO_HEAD], [EVENTS, EVENT_HEAD], [BIBLE, BIBLE_HEAD]].forEach(([name, head], i) => {
+  [[MEMBERS, MEMBER_HEAD], [POSTS, POST_HEAD], [INFO, INFO_HEAD], [EVENTS, EVENT_HEAD], [BIBLE, BIBLE_HEAD], [COMMENTS, COMMENT_HEAD]].forEach(([name, head], i) => {
     let sh = ss.getSheetByName(name);
     if (!sh && i === 0 && ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0) sh = ss.getSheets()[0].setName(name);
     if (!sh) sh = ss.insertSheet(name);
@@ -139,6 +141,8 @@ function doPost(e) {
       case 'setinfo': return json_(setInfo_(d));
       case 'setevent': return json_(setEvent_(d));
       case 'delevent': return json_(delEvent_(d));
+      case 'comment': return json_(addComment_(d));
+      case 'delcomment': return json_(delComment_(d));
       case 'bibleSave': return json_(bibleSave_(d));
       case 'bibleGet': return json_(bibleGet_(d));
     }
@@ -294,6 +298,12 @@ function listPosts_(board) {
     images: safeJSON_(r[6]), files: safeJSON_(r[8]), createdAt: new Date(r[7]).getTime(),
     updatedAt: r[9] ? new Date(r[9]).getTime() : 0
   })).sort((a, b) => b.createdAt - a.createdAt);
+  // 글마다 답글을 붙여 보냅니다 (오래된 답글부터)
+  const byPost = {};
+  rows_(tab_(COMMENTS), COMMENT_HEAD.length).filter(r => r[1] === board).forEach(r => {
+    (byPost[r[2]] = byPost[r[2]] || []).push({ id: String(r[0]), body: r[3], author: r[4], createdAt: new Date(r[6]).getTime() });
+  });
+  posts.forEach(p => { p.comments = (byPost[p.id] || []).sort((a, b) => a.createdAt - b.createdAt); });
   return { ok: true, posts: posts };
 }
 
@@ -330,6 +340,34 @@ function deletePost_(d) {
       return { ok: true };
     }
     return { ok: false, error: '글을 찾지 못했습니다.' };
+  });
+}
+
+/* ───────── 답글 ─────────
+ * 로그인한 분은 누구나 모든 게시판의 글에 답글을 달 수 있습니다. (관리자만 글을 쓰는 공지·주보에도)
+ * 지우기: 쓴 분 · 관리자 · 중직자 · 그 게시판 담당자 */
+function addComment_(d) {
+  const who = whoIs_(d);
+  if (!who) return { ok: false, error: '로그인한 뒤에 답글을 달 수 있습니다.' };
+  if (!BOARDS[d.board]) return { ok: false, error: '없는 게시판입니다.' };
+  const body = clip_(d.body, 1000).trim();
+  if (!body) return { ok: false, error: '답글을 써 주세요.' };
+  const post = findRow_(tab_(POSTS), 2, d.postId);
+  if (!post || post.v[1] !== d.board) return { ok: false, error: '글을 찾지 못했습니다.' };
+  const c = { id: Utilities.getUuid(), body: body, author: who.name, createdAt: Date.now() };
+  tab_(COMMENTS).appendRow([c.id, d.board, String(d.postId), body, who.name, who.key, new Date(c.createdAt)]);
+  return { ok: true, comment: c };
+}
+function delComment_(d) {
+  const who = whoIs_(d);
+  if (!who) return { ok: false, error: '다시 로그인해 주세요.' };
+  const sh = tab_(COMMENTS);
+  return locked_(() => {
+    const hit = findRow_(sh, COMMENT_HEAD.length, d.id);
+    if (!hit || hit.v[1] !== d.board) return { ok: false, error: '답글을 찾지 못했습니다.' };
+    if (hit.v[5] !== who.key && !canModerate_(who, d.board)) return { ok: false, error: '쓴 분이나 관리자·중직자·담당자만 지울 수 있습니다.' };
+    sh.deleteRow(hit.r);
+    return { ok: true };
   });
 }
 

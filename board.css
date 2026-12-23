@@ -101,3 +101,28 @@
 .yt-prev{display:flex;align-items:center;gap:12px;min-height:0;font-size:13.5px;color:var(--pine3)}
 .yt-prev img{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
 .yt-prev .bad{color:#b3402e}
+/* ───── 답글 · 이모티콘 ───── */
+.cmts{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.cmts h4{font-size:15px;font-weight:600;color:var(--ink)}
+.cmts h4 b{color:var(--gold);font-weight:700}
+.cmts ul{list-style:none;margin:12px 0 0;padding:0}
+.cmts li{padding:12px 14px;border-radius:8px;background:var(--cream);margin-bottom:8px}
+.cmts .c-meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.cmts .c-meta b{color:var(--ink);font-weight:600}
+.cmts .c-del{margin-left:auto;padding:2px 10px;border:1px solid #e3b5b5;border-radius:999px;background:#fff;color:#a33;font:inherit;font-size:12px;cursor:pointer}
+.cmts li p{margin-top:4px;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.c-form{margin-top:12px}
+.c-form textarea{width:100%;resize:vertical}
+.c-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+.c-row .btn{height:40px;padding:0 18px;font-size:14px}
+.c-msg{margin-top:6px;font-size:13px;color:#b3402e}
+.c-login{margin-top:12px;height:40px;font-size:14px}
+.emo{position:relative;flex:1;min-width:0}
+.emo-btn{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:13.5px;color:var(--sub);cursor:pointer}
+.emo-btn:hover,.emo-btn[aria-expanded="true"]{border-color:var(--gold);color:var(--ink)}
+.bd-write .emo{margin:-4px 0 14px}
+.emo-list{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:420px;box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.emo-list[hidden]{display:none}
+.emo-list button{width:40px;height:40px;border:0;border-radius:8px;background:none;font-size:22px;line-height:1;cursor:pointer}
+.emo-list button:hover{background:var(--cream)}
+.c-form textarea.field{min-height:0;height:72px}
