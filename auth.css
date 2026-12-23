@@ -37,13 +37,11 @@ header.solid .login-pill.out{border-color:var(--line)}
   .login-pill{height:32px;padding:0 12px;font-size:13px}
   .login-state{height:32px;font-size:13px}
 }
-/* 휴대폰: 메뉴 줄을 옆으로 밀어도 로그인·로그아웃 단추는 오른쪽 끝에 붙어 있습니다 */
+/* 휴대폰: 로그인·로그아웃 단추는 메뉴 단추들 바로 오른쪽에 붙어 메뉴와 함께 좌우로 움직입니다 */
 @media (max-width:640px){
-  header .nav{-webkit-mask-image:none;mask-image:none;padding-right:0}
-  .nav > .login-out{position:sticky;right:0;z-index:2;align-self:stretch;padding:0 12px 0 22px;gap:4px;background:linear-gradient(90deg,rgba(16,41,31,0),#163528 20px)}
-  header.solid .nav > .login-out{background:linear-gradient(90deg,rgba(251,250,246,0),#fbfaf6 20px)}
+  header .nav{padding-right:12px}
+  header .menu{padding-right:0}
+  .nav > .login-out{position:static;gap:4px;padding-left:0;margin-left:-5px}
   .nav > .login-out .login-state{display:none}
   .nav > .login-out .login-pill{padding:0 11px}
-  .nav > .login-out .login-pill.out{background:rgba(255,255,255,.12)}
-  header.solid .nav > .login-out .login-pill.out{background:#fff}
 }
