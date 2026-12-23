@@ -12,6 +12,7 @@
  *  - 게시판: 다음세대 4개 부서, 제자양육 5개 과정, 공지사항, 주보, 교회 앨범, 자유 게시판, 찬양 나눔, 선교 소식, QT 은혜 나눔
  *  - 이달의 일정(목회 달력)
  *  - 부서 소개(목적·올해의 특징·담당)
+ *  - 섬기는 사람들(교역자 · 장로 · 시무집사 · 권사): 관리자가 사진과 이름을 고치고 더할 수 있음
  *  - 답글(댓글): 모든 게시판의 글마다 로그인한 분이 답글을 달 수 있음 (이모티콘 포함)
  *  - 성경읽기 통독 기록 (bible.html: 읽은 장 · 이어읽기 자리를 회원별로 저장해 여러 기기에서 이어 읽기)
  * 자료는 구글 드라이브의 '구미송림교회 홈페이지 자료' 시트와
@@ -59,6 +60,7 @@ const ROLES = { member: '성도', elder: '중직자', manager: '담당자' };
 const POSTS = 'posts', POST_HEAD = ['id', 'board', 'title', 'body', 'author', 'authorKey', 'images', 'createdAt', 'files', 'updatedAt'];
 const INFO = 'deptinfo', INFO_HEAD = ['dept', 'purpose', 'features', 'staff', 'updatedAt', 'photo', 'theme', 'focus'];
 const EVENTS = 'events', EVENT_HEAD = ['id', 'start', 'end', 'time', 'title', 'place', 'cat', 'memo', 'createdAt'];
+const PEOPLE = 'people', PEOPLE_HEAD = ['key', 'data', 'updatedAt'];
 const COMMENTS = 'comments', COMMENT_HEAD = ['id', 'board', 'postId', 'body', 'author', 'authorKey', 'createdAt'];
 const BIBLE = 'bible', BIBLE_HEAD = ['key', 'name', 'updatedAt', 'data1', 'data2', 'data3', 'data4'];
 const TZ = 'Asia/Seoul';
@@ -70,7 +72,7 @@ function setup() {
   let ss = null;
   if (cur.SHEET_ID) try { ss = SpreadsheetApp.openById(cur.SHEET_ID); } catch (e) {}
   if (!ss) ss = SpreadsheetApp.create('구미송림교회 홈페이지 자료');
-  [[MEMBERS, MEMBER_HEAD], [POSTS, POST_HEAD], [INFO, INFO_HEAD], [EVENTS, EVENT_HEAD], [BIBLE, BIBLE_HEAD], [COMMENTS, COMMENT_HEAD]].forEach(([name, head], i) => {
+  [[MEMBERS, MEMBER_HEAD], [POSTS, POST_HEAD], [INFO, INFO_HEAD], [EVENTS, EVENT_HEAD], [BIBLE, BIBLE_HEAD], [COMMENTS, COMMENT_HEAD], [PEOPLE, PEOPLE_HEAD]].forEach(([name, head], i) => {
     let sh = ss.getSheetByName(name);
     if (!sh && i === 0 && ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0) sh = ss.getSheets()[0].setName(name);
     if (!sh) sh = ss.insertSheet(name);
@@ -117,6 +119,7 @@ function doGet(e) {
   try {
     if (q.action === 'board') return json_(listPosts_(q.board));
     if (q.action === 'info') return json_(getInfo_(q.dept));
+    if (q.action === 'people') return json_(getPeople_());
     if (q.action === 'events') return json_(listEvents_(q.from, q.to));
   } catch (err) {
     return json_({ ok: false, error: '불러오지 못했습니다.' });
@@ -141,6 +144,7 @@ function doPost(e) {
       case 'setinfo': return json_(setInfo_(d));
       case 'setevent': return json_(setEvent_(d));
       case 'delevent': return json_(delEvent_(d));
+      case 'setpeople': return json_(setPeople_(d));
       case 'comment': return json_(addComment_(d));
       case 'delcomment': return json_(delComment_(d));
       case 'bibleSave': return json_(bibleSave_(d));
@@ -280,7 +284,8 @@ function canWrite_(board, d) {
  * { board, kind:'image'|'file', data:'data:...;base64,...', fileName } → { ok, url } 또는 { ok, file }
  * 사진이 많은 앨범은 한 장씩 먼저 올리고, 마지막에 post 로 글을 만듭니다. */
 function upload_(d) {
-  const c = canWrite_(d.board, d);
+  // 섬기는 사람들 사진은 관리자만 올립니다
+  const c = d.board === 'people' ? (isAdmin_(d.adminPassword) ? {} : { error: '관리자만 올릴 수 있습니다.' }) : canWrite_(d.board, d);
   if (c.error) return { ok: false, error: c.error };
   if (d.kind === 'file') {
     const f = saveFile_(d.data, d.fileName);
@@ -420,6 +425,33 @@ function setInfo_(d) {
   const vals = [d.dept, cur.purpose, JSON.stringify(cur.features), cur.staff, new Date(), cur.photo, cur.theme, cur.focus];
   if (row) sh.getRange(row.r, 1, 1, vals.length).setValues([vals]); else sh.appendRow(vals);
   return { ok: true, info: cur };
+}
+
+/* ───────── 섬기는 사람들 ─────────
+ * 항목: staff(교역자) · elder(장로) · deacon(시무집사) · kwonsa(권사)
+ * 내용: [{ title: '시무장로', people: [{ name, note, photo }] }]  — 저장한 적 없는 항목은 홈페이지의 people.json 을 씁니다 */
+const PEOPLE_KEYS = ['staff', 'elder', 'deacon', 'kwonsa'];
+function getPeople_() {
+  const out = {};
+  rows_(tab_(PEOPLE), PEOPLE_HEAD.length).forEach(r => { if (PEOPLE_KEYS.indexOf(r[0]) >= 0) out[r[0]] = safeJSON_(r[1]); });
+  return { ok: true, people: out };
+}
+function setPeople_(d) {
+  if (!isAdmin_(d.adminPassword)) return { ok: false, error: '관리자만 고칠 수 있습니다.' };
+  if (PEOPLE_KEYS.indexOf(d.key) < 0) return { ok: false, error: '없는 항목입니다.' };
+  const okPhoto = u => !u || isOurImage_(u) || /^img\/people\/[\w.-]+$/.test(String(u));
+  const groups = (Array.isArray(d.groups) ? d.groups : []).slice(0, 12).map(g => ({
+    title: clip_(g && g.title, 30).trim(),
+    people: (Array.isArray(g && g.people) ? g.people : []).slice(0, 80).map(p => ({
+      name: clip_(p && p.name, 40).trim(), note: clip_(p && p.note, 120).trim(), photo: okPhoto(p && p.photo) ? String((p && p.photo) || '') : ''
+    })).filter(p => p.name)
+  })).filter(g => g.title || g.people.length);
+  const sh = tab_(PEOPLE);
+  return locked_(() => {
+    const row = findRow_(sh, PEOPLE_HEAD.length, d.key), vals = [d.key, JSON.stringify(groups), new Date()];
+    if (row) sh.getRange(row.r, 1, 1, 3).setValues([vals]); else sh.appendRow(vals);
+    return { ok: true, groups: groups };
+  });
 }
 
 /* ───────── 이달의 일정 (목회 달력) ───────── */

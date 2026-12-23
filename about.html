@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>교회소개 | 구미송림교회</title>
+<meta name="description" content="구미송림교회 교회소개 - 담임목사 인사말, 섬기는 사람들, 연혁, 예배와 모임안내, 위치안내">
+<meta name="theme-color" content="#10291f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="auth.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=swap&text=%EA%B5%AC%EB%AF%B8%EC%86%A1%EB%A6%BC%EA%B5%90%ED%9A%8C" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="board.css">
+<style>
+  .wrap{max-width:1100px}
+  .p-top{padding:104px 0 0;color:#fff;background:radial-gradient(120% 90% at 80% 0%,var(--pine3) 0%,var(--pine2) 45%,var(--pine) 100%)}
+  .kicker{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--gold2);text-transform:uppercase}
+  .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
+  .p-top h1{margin-top:12px;font-family:var(--serif);font-weight:600;font-size:clamp(32px,7vw,48px);letter-spacing:-.03em}
+  .p-top .lead{margin-top:8px;color:rgba(255,255,255,.75);font-size:15px}
+  .subnav{display:flex;gap:4px;margin-top:34px;overflow-x:auto;scrollbar-width:none}
+  .subnav::-webkit-scrollbar{display:none}
+  .subnav a{flex:none;padding:14px 22px 16px;border-radius:10px 10px 0 0;font-size:15px;font-weight:500;color:rgba(255,255,255,.72);transition:background .25s,color .25s}
+  .subnav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .subnav a.on{background:var(--cream);color:var(--ink);font-weight:700}
+  main{background:var(--cream);padding:56px 0 96px;min-height:50vh}
+  .pane{display:none;animation:fadeUp .5s var(--ease)}
+  .pane.on{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .h2{font-family:var(--serif);font-size:clamp(26px,5vw,34px);font-weight:600;letter-spacing:-.02em}
+  .h2+.sub{margin-top:6px;color:var(--sub);font-size:15px}
+  /* 인사말 */
+  .greet{max-width:760px;margin:0 auto;text-align:center}
+  .greet-title{font-family:var(--serif);font-size:clamp(24px,5.4vw,32px);font-weight:600;color:var(--pine3)}
+  .greet-photo{margin:28px auto 0;max-width:560px;border-radius:10px;overflow:hidden;box-shadow:0 24px 50px -26px rgba(16,41,31,.45);border:6px solid #fff}
+  .greet-photo img{display:block;width:100%;height:auto}
+  .greet-verse{margin:26px auto 0;max-width:620px;padding:18px 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-family:var(--serif);font-size:15px;line-height:1.9;color:var(--sub)}
+  .greet-verse cite{display:block;margin-top:6px;font-style:normal;font-size:13px;letter-spacing:.06em;color:var(--gold)}
+  .quote-mark{margin:30px auto 0;font-family:var(--serif);font-size:64px;line-height:.6;color:var(--gold);height:30px}
+  .greet blockquote{margin-top:14px;font-family:var(--serif);font-size:clamp(17px,4.4vw,20px);line-height:2;color:var(--ink)}
+  .greet blockquote p+p{margin-top:12px}
+  .greet blockquote b{font-weight:600;color:var(--pine3);background:linear-gradient(transparent 62%,rgba(230,207,155,.55) 62%)}
+  .sig{margin-top:38px;display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+  .sig small{font-size:13px;color:var(--sub);letter-spacing:.06em}
+  .sig strong{font-family:var(--serif);font-size:22px;font-weight:600}
+  /* 연혁 */
+  .decnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+  .decnav a{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--ink)}
+  .decnav a:hover{border-color:var(--gold)}
+  .dec{margin-top:44px;scroll-margin-top:90px}
+  .dec h3{display:flex;align-items:center;gap:14px;font-family:var(--serif);font-size:24px;font-weight:600;color:var(--pine3)}
+  .dec h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .dec ol{list-style:none;margin:18px 0 0;padding:0 0 0 8px;border-left:2px solid rgba(201,164,92,.35)}
+  .dec li{position:relative;display:grid;grid-template-columns:120px 1fr;gap:18px;padding:14px 0 14px 24px}
+  .dec li::before{content:"";position:absolute;left:-7px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--cream);border:2px solid var(--gold)}
+  .dec li:hover::before{background:var(--gold)}
+  .dec time{font-weight:600;color:var(--gold);font-size:15px;padding-top:1px;font-variant-numeric:tabular-nums}
+  .dec b{font-size:16px;font-weight:600;color:var(--ink)}
+  .dec p{margin-top:3px;font-size:14.5px;color:var(--sub);line-height:1.7}
+  /* 예배 */
+  .wtab{margin-top:30px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 18px 40px -30px rgba(16,41,31,.5);border:1px solid var(--line)}
+  .wtab h3{padding:16px 22px;background:var(--pine);color:#fff;font-family:var(--serif);font-size:19px;font-weight:600}
+  .wtab table{width:100%;border-collapse:collapse;font-size:15px}
+  .wtab th{padding:11px 22px;text-align:left;font-size:12.5px;font-weight:600;letter-spacing:.08em;color:var(--gold);background:#faf7ef;border-bottom:1px solid var(--line)}
+  .wtab td{padding:14px 22px;border-bottom:1px solid var(--line)}
+  .wtab tr:last-child td{border-bottom:0}
+  .wtab td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  .wtab td:nth-child(2){color:var(--pine3);font-weight:500}
+  .wtab td:nth-child(3){color:var(--sub);font-size:14px}
+  .wtab td small{display:block;color:var(--sub);font-weight:400;font-size:12.5px}
+  .wverse{margin-top:40px;padding:26px;text-align:center;font-family:var(--serif);font-size:16px;line-height:1.9;color:var(--sub);border-top:1px solid var(--line)}
+  .wverse cite{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--gold)}
+  /* 위치 */
+  .mapgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;margin-top:30px}
+  .mapbox{border-radius:12px;overflow:hidden;border:6px solid #fff;box-shadow:0 18px 40px -26px rgba(16,41,31,.5);min-height:380px;background:#e9e4d6}
+  .mapbox iframe{display:block;width:100%;height:100%;min-height:380px;border:0}
+  .mapinfo{display:flex;flex-direction:column;gap:18px}
+  .mapinfo .card{padding:22px 24px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+  .mapinfo dt{font-size:12px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+  .mapinfo dd{margin:4px 0 14px;font-size:16px;font-weight:500}
+  .mapinfo dd:last-child{margin-bottom:0}
+  .mapinfo dd small{display:block;font-size:13px;color:var(--sub);font-weight:400}
+  .mapinfo dd a{color:var(--pine3)}
+  .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mbtns a{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:10px;font-size:14.5px;font-weight:600;color:#fff;background:var(--pine)}
+  .mbtns a.kakao{background:#f7d94c;color:#3a2e0b}
+  .mbtns a.naver{background:#03a94d}
+  .road{margin-top:26px;border-radius:12px;overflow:hidden;border:6px solid #fff;box-shadow:0 18px 40px -26px rgba(16,41,31,.5);position:relative}
+  .road img{display:block;width:100%}
+  .road figcaption{position:absolute;left:14px;bottom:14px;padding:6px 12px;border-radius:999px;background:rgba(16,41,31,.75);color:#fff;font-size:13px}
+  @media (max-width:860px){ .mapgrid{grid-template-columns:1fr} }
+  @media (max-width:640px){
+    .p-top{padding-top:92px}
+    .subnav a{padding:12px 15px 14px;font-size:14px}
+    main{padding:40px 0 80px}
+    .dec li{grid-template-columns:1fr;gap:2px;padding-left:20px}
+    .wtab th,.wtab td{padding:12px 12px}
+    .wtab table{font-size:14px}
+    .mapbox,.mapbox iframe{min-height:300px}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pine" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M16 3 9 12h4l-6 8h5l-6 7h20l-6-7h5l-6-8h4z"/><path d="M16 27v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V18"/><path d="M20 22c0-6-4-10-11-10 0 7 4 10 11 10z"/><path d="M20 18c0-5 3-9 10-9 0 6-3 9-10 9z"/><path d="M12 34h16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 11c-3-2-8-3-13-2v21c5-1 10 0 13 2 3-2 8-3 13-2V9c-5-1-10 0-13 2z"/><path d="M20 11v21"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 35c-6 0-10-4-10-10 0-7 7-10 7-18 4 3 6 6 6 10 2-1 3-3 3-5 3 3 4 7 4 13 0 6-4 10-10 10z"/><path d="M20 35c-2.5 0-4-2-4-4.5 0-3 4-5 4-8 2 2 4 4.5 4 8 0 2.5-1.5 4.5-4 4.5z"/></symbol>
+    <symbol id="i-hands" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="11" r="4"/><circle cx="27" cy="11" r="4"/><path d="M5 33v-5a8 8 0 0 1 16 0"/><path d="M19 28a8 8 0 0 1 16 0v5"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="3" y="6" width="22" height="17" rx="2"/><circle cx="14" cy="14.5" r="4.5"/><path d="M10 6l1.5-3h5L18 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs>
+</svg>
+
+<header id="header">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><img class="logo-mark" src="img/logo-mark.svg" alt=""><span class="logo-name">구미송림교회</span></a>
+    <nav class="menu-scroll" aria-label="주요 메뉴">
+      <ul class="menu">
+        <li><a class="active" href="about.html" aria-current="page">교회소개</a></li>
+        <li><a href="index.html#worship">예배안내</a></li>
+        <li><a href="index.html#disciple">제자양육</a></li>
+        <li><a href="index.html#next">다음세대</a></li>
+        <li><a href="index.html#mission">선교·말씀</a></li>
+        <li><a href="index.html#news">교회소식</a></li>
+        <li><a href="index.html#visit">오시는 길</a></li>
+        <li class="login-li" id="loginSlot" hidden></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="p-top">
+  <div class="wrap">
+    <div class="kicker">About Us</div>
+    <h1>교회소개</h1>
+    <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회입니다.</p>
+    <nav class="subnav" aria-label="교회소개 메뉴">
+      <a href="about.html" data-p="greet">담임 인사말</a><a href="people.html">섬기는 사람들</a><a href="about.html?p=history" data-p="history">우리교회 연혁</a><a href="about.html?p=worship" data-p="worship">예배와 모임안내</a><a href="about.html?p=map" data-p="map">교회위치안내</a>
+    </nav>
+  </div>
+</section>
+<main>
+  <div class="wrap">
+    <article class="pane" id="greet">
+      <div class="greet">
+    <p class="greet-title">사마리아를 넘어 땅끝까지</p>
+    <figure class="greet-photo"><img src="img/pastor.jpg" alt="박상길 담임목사와 사모" width="1200" height="1049" loading="lazy"></figure>
+    <p class="greet-verse">“너희는 가서 모든 민족을 제자로 삼아 아버지와 아들과 성령의 이름으로 세례를 베풀고 내가 너희에게 분부한 모든 것을 가르쳐 지키게 하라 볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라 하시니라”<cite>마태복음 28:19-20</cite></p>
+    <div class="quote-mark">“</div>
+    <blockquote>
+      <p>사랑하는 성도 여러분!</p>
+      <p>저희 송림교회는 대한예수교장로회(합동) 구미노회에 소속한 교회이며, 1992년 설립된 이래 하나님의 은혜 가운데 건강한 교회로 부흥을 해 온 교회입니다.</p>
+      <p>2018년도에 교회를 송림에서 문성으로 이전을 하고, 교회는 더 건강한 교회로 성장을 하고 있습니다.</p>
+      <p>송림교회는 <b>예수 제자를 양육하고, 세계를 품고 선교하고, 다음세대를 세우는</b> 사역을 감당하는 교회입니다.</p>
+    </blockquote>
+        <div class="sig"><small>구미송림교회 담임목사</small><strong>박상길</strong></div>
+      </div>
+    </article>
+
+    <article class="pane" id="history">
+      <h2 class="h2">우리교회 연혁</h2>
+      <p class="sub">1992년 3명이 모여 드린 첫 예배에서부터 오늘까지, 하나님께서 인도하신 발자취입니다.</p>
+      <nav class="decnav"><a href="#d2020">2020년대</a><a href="#d2010">2010년대</a><a href="#d2000">2000년대</a><a href="#d1990">1990년대</a></nav>
+      <div class="dec" id="d2020"><h3>2020년대</h3><ol><li><time>2021.10.23</time><div><b>임직식</b><p>장로: 조규주 김신기 박세광 안수집사: 장인탁 최의수 김재민 이홍희</p><p>권 사: 주현숙 정근자 양정애 김미경 천현숙 박영인 이은희</p><p>권사취임: 박정숙</p></div></li><li><time>2021.08</time><div><b>국외 선교사 후원하다</b><p>0국 : 백부장, 이소망 카메룬: 이태주,우미성 우스리스크: 전학진,김귀영 인도네시아: 조인수, 송수미 베트남: 안드레, 김미령</p><p>국내 선교사 후원하다</p><p>밀알 선교회(경산) 이정운 목사</p></div></li><li><time>2021.02</time><div><b>사택 매입하다</b></div></li><li><time>2021.01</time><div><b>현장예배와 줌예배를 병행해서 드리다</b></div></li><li><time>2020.08.30</time><div><b>주일 낮예배를 1부(9시30분) 2부(11시)로 나누어 드리다</b></div></li></ol></div><div class="dec" id="d2010"><h3>2010년대</h3><ol><li><time>2019.08</time><div><b>교육관 신축하다(30평)</b></div></li><li><time>2019.06.06</time><div><b>전교인 국내 선교지 탐방(양화진)</b></div></li><li><time>2019.01.19</time><div><b>송림교회 입당 감사예배</b></div></li><li><time>2018.08</time><div><b>구미시 고아읍 문성리 1272,1273번지(구미시 고아읍 들성로 9길 4-53) 226평 매입하고 리모델링하다</b></div></li><li><time>2018.01.07</time><div><b>정두순 전도사(중고청 담당) 부임하다(2020.11.22.사임)</b><p>오현경 전도사(유초등부 담당) 부임하다(2020.11.22.사임)</p></div></li><li><time>2017.08</time><div><b>여름 사역 수련회를 하다 장소: 완도(비견도,금일도)</b></div></li><li><time>2017.01.06</time><div><b>성경적 소그룹 세미나 강사:김종우목사(나눔과 섬김의 교회)</b></div></li><li><time>2016.08.02</time><div><b>전교인 여름 수련회(예향교회와 연합,장소:YPC리조트) 송림문화센터(매주토요일)를 열다</b></div></li><li><time>2015.11.30</time><div><b>행복 나눔 축제를 시작하다(매년 실시)</b></div></li><li><time>2015.08.02</time><div><b>단기선교(중고청년부, 필리핀 앙헬레스 김길연선교사)탐방하다</b></div></li><li><time>2014.06.21</time><div><b>담임목사 위임식 및 임직식</b><p>담임목사: 박상길</p><p>장 로: 이명호</p><p>안수집사: 조규주, 김신기, 박세광</p><p>권 사: 권언숙 남경순 양정임 권순자</p></div></li><li><time>2014.03</time><div><b>스타렉스 12인승 차량구입하다</b></div></li><li><time>2014.03</time><div><b>교육관3층에서 사택이사하다(송평구길 63)</b></div></li><li><time>2014.02</time><div><b>김팔순, 황옥자 명예권사 추대하다</b></div></li><li><time>2013.12.29</time><div><b>김경호 교육목사 부임하다(2014.11.02 사임.)</b></div></li><li><time>2013.07.07</time><div><b>박상길 목사 부임하다 교육관 3층으로 사택이사하다</b></div></li><li><time>2013.03.10</time><div><b>윤석구 목사 사임하다</b></div></li><li><time>2012.11</time><div><b>필리핀 앙헬레스 김길연 선교사 교회 건축 후원하다(1천만원)</b></div></li><li><time>2010.08</time><div><b>구미시 고아읍 괴평리 377-3번지 무지개 아파트 상가 3층(14평) 추가 구입하다</b></div></li><li><time>2010.01</time><div><b>인도네시아 마카사르 백한흠 선교사 후원하다(~현재)</b></div></li></ol></div><div class="dec" id="d2000"><h3>2000년대</h3><ol><li><time>2004.02</time><div><b>교회 대학생 매학기 장학금 지급하다(~현재)</b></div></li><li><time>2001.08</time><div><b>정현주 전도사 부임하다(~2002.06)</b></div></li><li><time>2001.01</time><div><b>백한흠 강도사 부임하다(~2001.07 사임)</b></div></li><li><time>2000.06</time><div><b>사택 구입하다 구미시 고아읍 괴평리 377번지 무지개아파트 (28평)</b></div></li><li><time>2000.01</time><div><b>필리핀 앙헬레스 김길연 선교사 후원(~현재)</b></div></li></ol></div><div class="dec" id="d1990"><h3>1990년대</h3><ol><li><time>1999.05.11</time><div><b>송림교회 헌당예배 드리다</b></div></li><li><time>1999.03</time><div><b>박운섭 전도사 부임(~2000.04 사임)</b></div></li><li><time>1998.12.28</time><div><b>구미시 고아읍 괴평리 377-3번지 무지개 아파트 상가 2층(64평), 3층(50평) 구입하다</b></div></li><li><time>1998.03.10</time><div><b>제24회 구미노회시 노회 가입하다</b></div></li><li><time>1997.10.14</time><div><b>윤석구 목사 안수 받다</b></div></li><li><time>1997.08</time><div><b>이스타나 9인승 승합차 구입하다</b></div></li><li><time>1993.04.30</time><div><b>송림교회 로고확정 및 사용하다</b></div></li><li><time>1993.04.23</time><div><b>윤석구 전도사 부임하다(2013.03 사임)</b></div></li><li><time>1993.03.05</time><div><b>구미시 고아면 송림리 88번지 이명호 집사 부속건물(30평)로 교회 이전하다</b></div></li><li><time>1992.09.06</time><div><b>구미시 고아면 송림리 76번지 김옥선 권사 문간방(3평)에서 3명이 모여 첫예배 드림으로 교회개척하다</b></div></li></ol></div>
+    </article>
+
+    <article class="pane" id="worship">
+      <h2 class="h2">예배와 모임안내</h2>
+      <p class="sub">함께 예배드리는 시간입니다. 처음 오신 분도 언제든 환영합니다.</p>
+      <div class="wtab"><h3>정기 예배</h3><table><thead><tr><th>집회</th><th>시간</th><th>장소</th></tr></thead><tbody>
+        <tr><td>주일 1부 예배</td><td>주일 오전 9:00</td><td>본당</td></tr><tr><td>주일 2부 예배</td><td>주일 오전 10:30</td><td>본당</td></tr><tr><td>주일 3부 예배<small>청소년 ~ 청년부</small></td><td>주일 오후 1:00</td><td>본당</td></tr><tr><td>주일 오후예배</td><td>주일 오후 2:00</td><td>본당</td></tr><tr><td>수요 예배</td><td>수요일 오후 8:00</td><td>본당</td></tr><tr><td>새벽기도회</td><td>월 ~ 금 오전 5:30</td><td>본당</td></tr><tr><td>세대통합예배</td><td>매달 넷째 주일 오후 2:00</td><td>본당 (영아부 ~ 한나회 전교인)</td></tr><tr><td>금요성령집회</td><td>매달 둘째 주 금요일 오후 9:00</td><td>본당 (영아부 ~ 한나회 전교인)</td></tr>
+      </tbody></table></div>
+      <div class="wtab"><h3>교육부서 예배</h3><table><thead><tr><th>부서</th><th>시간</th><th>장소</th></tr></thead><tbody>
+        <tr><td><a href="dept.html?d=infant">영아부</a></td><td>주일 낮 12:30</td><td>교육관</td></tr><tr><td><a href="dept.html?d=kids">주일학교</a></td><td>주일 오전 10:20</td><td>교육관</td></tr><tr><td><a href="dept.html?d=youth">중고등부</a></td><td>주일 오후 1:00</td><td>본당</td></tr><tr><td><a href="dept.html?d=young">청년부</a></td><td>주일 오후 1:00</td><td>본당</td></tr>
+      </tbody></table></div>
+      <p class="wverse">그러므로 형제들아 내가 하나님의 모든 자비하심으로 너희를 권하노니 너희 몸을 하나님이 기뻐하시는 거룩한 산 제물로 드리라 이는 너희가 드릴 영적 예배니라<cite>로마서 12:1</cite></p>
+    </article>
+
+    <article class="pane" id="map">
+      <h2 class="h2">교회위치안내</h2>
+      <p class="sub">구미시 고아읍 문성리, 들성로 9길에 있습니다.</p>
+      <div class="mapgrid">
+        <div class="mapbox"><iframe data-src="https://maps.google.com/maps?q=36.1617034,128.3481003&amp;z=17&amp;hl=ko&amp;output=embed" title="구미송림교회 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <div class="mapinfo">
+          <dl class="card">
+            <dt>주소</dt><dd>경북 구미시 고아읍 들성로 9길 4-53<small>(문성리 1272) · 우편번호 39146</small></dd>
+            <dt>전화</dt><dd>사무실 <a href="tel:054-454-0176">054-454-0176</a></dd>
+          </dl>
+          <div class="mbtns">
+            <a class="naver" href="https://map.naver.com/p/search/%EA%B5%AC%EB%AF%B8%EC%8B%9C%20%EA%B3%A0%EC%95%84%EC%9D%8D%20%EB%93%A4%EC%84%B1%EB%A1%9C9%EA%B8%B8%204-53" target="_blank" rel="noopener">네이버 지도</a>
+            <a class="kakao" href="https://map.kakao.com/link/search/%EA%B5%AC%EB%AF%B8%EC%8B%9C%20%EA%B3%A0%EC%95%84%EC%9D%8D%20%EB%93%A4%EC%84%B1%EB%A1%9C9%EA%B8%B8%204-53" target="_blank" rel="noopener">카카오맵</a>
+            <a href="https://map.kakao.com/link/to/구미송림교회,36.1617034,128.3481003" target="_blank" rel="noopener" style="grid-column:1/-1">카카오맵으로 길찾기</a>
+          </div>
+        </div>
+      </div>
+      <figure class="road"><img src="img/roadview.jpg" alt="구미송림교회 건물 모습" loading="lazy" width="960" height="540"><figcaption>교회 건물 모습</figcaption></figure>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <a class="logo" href="index.html"><img class="logo-mark" src="img/logo-mark.svg" alt=""><span class="logo-name">구미송림교회</span></a>
+      <p style="margin-top:12px">대한예수교장로회(합동) 구미노회</p>
+    </div>
+    <p>경북 구미시 고아읍 들성로 9길 4-53 (문성리 1272)<br>사무실 054-454-0176</p>
+  </div>
+</footer>
+
+<script src="auth.js"></script>
+<script>
+(() => {
+  const header = document.getElementById('header');
+  const onScroll = () => header.classList.toggle('solid', scrollY > 60);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const T = { greet: '담임 인사말', history: '우리교회 연혁', worship: '예배와 모임안내', map: '교회위치안내' };
+  const show = p => {
+    if (!T[p]) p = 'greet';
+    document.querySelectorAll('.pane').forEach(x => x.classList.toggle('on', x.id === p));
+    document.querySelectorAll('.subnav a').forEach(a => a.classList.toggle('on', a.dataset.p === p));
+    document.title = T[p] + ' · 교회소개 | 구미송림교회';
+    if (p === 'map') { const f = document.querySelector('.mapbox iframe'); if (!f.src) f.src = f.dataset.src; }
+  };
+  document.querySelectorAll('.subnav a[data-p]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); show(a.dataset.p);
+  }));
+  show(new URLSearchParams(location.search).get('p'));
+})();
+</script>
+</body>
+</html>

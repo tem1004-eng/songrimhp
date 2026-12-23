@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>섬기는 사람들 | 구미송림교회</title>
+<meta name="description" content="구미송림교회 섬기는 사람들 - 교역자, 장로, 시무집사, 권사">
+<meta name="theme-color" content="#10291f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="auth.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=swap&text=%EA%B5%AC%EB%AF%B8%EC%86%A1%EB%A6%BC%EA%B5%90%ED%9A%8C" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="board.css">
+<style>
+  .wrap{max-width:1100px}
+  .p-top{padding:104px 0 0;color:#fff;background:radial-gradient(120% 90% at 80% 0%,var(--pine3) 0%,var(--pine2) 45%,var(--pine) 100%)}
+  .kicker{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--gold2);text-transform:uppercase}
+  .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
+  .p-top h1{margin-top:12px;font-family:var(--serif);font-weight:600;font-size:clamp(32px,7vw,48px);letter-spacing:-.03em}
+  .p-top .lead{margin-top:8px;color:rgba(255,255,255,.75);font-size:15px}
+  .subnav{display:flex;gap:4px;margin-top:34px;overflow-x:auto;scrollbar-width:none}
+  .subnav::-webkit-scrollbar{display:none}
+  .subnav a{flex:none;padding:14px 22px 16px;border-radius:10px 10px 0 0;font-size:15px;font-weight:500;color:rgba(255,255,255,.72);transition:background .25s,color .25s}
+  .subnav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .subnav a.on{background:var(--cream);color:var(--ink);font-weight:700}
+  .h2{font-family:var(--serif);font-size:clamp(26px,5vw,34px);font-weight:600;letter-spacing:-.02em}
+  .h2+.sub{margin-top:6px;color:var(--sub);font-size:15px}
+  .tabs{display:flex;gap:8px;margin:24px 0 40px;flex-wrap:wrap}
+  .tabs a{padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:500;color:var(--sub);transition:all .25s}
+  .tabs a:hover{border-color:var(--gold);color:var(--ink)}
+  .tabs a.on{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600}
+  [hidden]{display:none!important}
+  main{background:var(--cream);padding:46px 0 90px;min-height:50vh}
+  .grp{margin-top:46px}
+  .grp:first-child{margin-top:0}
+  .grp-h{display:flex;align-items:center;gap:14px}
+  .grp-h h2{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+  .grp-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .grp-h small{font-size:13px;color:var(--gold);font-weight:600}
+  .ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px;margin-top:22px}
+  .pc{position:relative;text-align:center}
+  .pc .ph{position:relative;aspect-ratio:300/381;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#e9e4d6,#d9d1bc);box-shadow:0 18px 34px -22px rgba(16,41,31,.55);border:5px solid #fff;transition:transform .45s var(--ease),box-shadow .45s}
+  .pc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .pc .ph .none{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:44px;color:rgba(16,41,31,.35)}
+  .pc:hover .ph{transform:translateY(-5px);box-shadow:0 26px 40px -22px rgba(16,41,31,.6)}
+  .pc h3{margin-top:14px;font-family:var(--serif);font-size:18px;font-weight:600}
+  .pc h3 small{font-family:var(--sans,inherit);font-size:13px;font-weight:500;color:var(--gold);margin-left:4px}
+  .pc p{margin-top:2px;font-size:13px;color:var(--sub)}
+  /* 담임목사: 크게 */
+  .ppl.lead1{grid-template-columns:minmax(0,260px) 1fr;align-items:center;gap:36px}
+  .ppl.lead1 .pc{text-align:left}
+  .lead-txt{font-family:var(--serif);font-size:17px;line-height:1.9;color:var(--ink)}
+  .lead-txt b{display:block;font-size:28px;font-weight:600;margin-bottom:6px}
+  .lead-txt small{display:block;margin-top:14px;font-family:inherit;font-size:14px;color:var(--sub)}
+  .empty{padding:60px 0;text-align:center;color:var(--sub)}
+  /* 관리자 편집 */
+  .admbar{display:none;margin-bottom:28px;padding:14px 18px;border-radius:10px;background:#fff;border:1px dashed var(--gold);align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+  body.can-edit .admbar{display:flex}
+  .admbar .sp{flex:1}
+  .btn.sm{height:38px;padding:0 16px;font-size:13.5px}
+  .ed .pc .tools{display:flex;justify-content:center;gap:4px;margin-top:8px;flex-wrap:wrap}
+  .pc .tools{display:none}
+  .pc .tools button,.grp-tools button{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+  .pc .tools button.del,.grp-tools button.del{color:#a33;border-color:#e3b5b5}
+  .ed .pc input,.ed .grp-h input{width:100%;margin-top:8px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14px;text-align:center;background:#fff}
+  .ed .grp-h input{width:auto;max-width:220px;margin:0;font-family:var(--serif);font-size:20px;text-align:left}
+  .ed .pc .ph{cursor:pointer}
+  .ed .pc .ph::after{content:"사진 바꾸기";position:absolute;left:0;right:0;bottom:0;padding:8px;background:rgba(16,41,31,.72);color:#fff;font-size:12.5px}
+  .grp-tools{display:none;gap:4px}
+  .ed .grp-tools{display:flex}
+  .addp{display:none;place-items:center;aspect-ratio:300/381;border:2px dashed var(--line);border-radius:12px;background:none;font:inherit;font-size:14px;color:var(--sub);cursor:pointer}
+  .ed .addp{display:grid}
+  .addp:hover{border-color:var(--gold);color:var(--ink)}
+  .ed .ppl.lead1{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+  .ed .lead-txt{display:none}
+  .addg{display:none;margin-top:40px}
+  .ed .addg{display:inline-flex}
+  .msg{font-size:13.5px;color:var(--pine3)}
+  .msg.err{color:#b3402e}
+  @media (max-width:640px){
+    .p-top{padding-top:92px}
+    .subnav a{padding:12px 15px 14px;font-size:14px}
+    .tabs a{padding:9px 16px;font-size:14px}
+    .ppl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .ppl.lead1{grid-template-columns:1fr;gap:18px}
+    .ppl.lead1 .pc{max-width:220px;margin:0 auto;text-align:center}
+    .lead-txt{text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pine" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M16 3 9 12h4l-6 8h5l-6 7h20l-6-7h5l-6-8h4z"/><path d="M16 27v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V18"/><path d="M20 22c0-6-4-10-11-10 0 7 4 10 11 10z"/><path d="M20 18c0-5 3-9 10-9 0 6-3 9-10 9z"/><path d="M12 34h16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 11c-3-2-8-3-13-2v21c5-1 10 0 13 2 3-2 8-3 13-2V9c-5-1-10 0-13 2z"/><path d="M20 11v21"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M20 35c-6 0-10-4-10-10 0-7 7-10 7-18 4 3 6 6 6 10 2-1 3-3 3-5 3 3 4 7 4 13 0 6-4 10-10 10z"/><path d="M20 35c-2.5 0-4-2-4-4.5 0-3 4-5 4-8 2 2 4 4.5 4 8 0 2.5-1.5 4.5-4 4.5z"/></symbol>
+    <symbol id="i-hands" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="11" r="4"/><circle cx="27" cy="11" r="4"/><path d="M5 33v-5a8 8 0 0 1 16 0"/><path d="M19 28a8 8 0 0 1 16 0v5"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="3" y="6" width="22" height="17" rx="2"/><circle cx="14" cy="14.5" r="4.5"/><path d="M10 6l1.5-3h5L18 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs>
+</svg>
+
+<header id="header">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><img class="logo-mark" src="img/logo-mark.svg" alt=""><span class="logo-name">구미송림교회</span></a>
+    <nav class="menu-scroll" aria-label="주요 메뉴">
+      <ul class="menu">
+        <li><a class="active" href="about.html" aria-current="page">교회소개</a></li>
+        <li><a href="index.html#worship">예배안내</a></li>
+        <li><a href="index.html#disciple">제자양육</a></li>
+        <li><a href="index.html#next">다음세대</a></li>
+        <li><a href="index.html#mission">선교·말씀</a></li>
+        <li><a href="index.html#news">교회소식</a></li>
+        <li><a href="index.html#visit">오시는 길</a></li>
+        <li class="login-li" id="loginSlot" hidden></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="p-top">
+  <div class="wrap">
+    <div class="kicker">About Us</div>
+    <h1>교회소개</h1>
+    <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회입니다.</p>
+    <nav class="subnav" aria-label="교회소개 메뉴">
+      <a href="about.html">담임 인사말</a><a href="people.html" class="on">섬기는 사람들</a><a href="about.html?p=history">우리교회 연혁</a><a href="about.html?p=worship">예배와 모임안내</a><a href="about.html?p=map">교회위치안내</a>
+    </nav>
+  </div>
+</section>
+<main>
+  <div class="wrap">
+    <h2 class="h2">섬기는 사람들</h2>
+    <p class="sub">구미송림교회를 함께 섬기는 교역자와 직분자들을 소개합니다.</p>
+    <nav class="tabs" id="tabs" aria-label="섬기는 사람들 구분">
+      <a href="?t=staff" data-t="staff">교역자</a><a href="?t=elder" data-t="elder">장로</a><a href="?t=deacon" data-t="deacon">시무집사</a><a href="?t=kwonsa" data-t="kwonsa">권사</a>
+    </nav>
+    <div class="admbar" id="admbar">
+      <span>관리자: 사진과 이름을 고치거나 새 분을 더할 수 있습니다.</span><span class="sp"></span><span class="msg" id="msg" role="status"></span>
+      <button type="button" class="btn line sm" id="edBtn">편집하기</button>
+      <button type="button" class="btn sm" id="saveBtn" hidden>저장하기</button>
+      <button type="button" class="btn line sm" id="cancelBtn" hidden>취소</button>
+    </div>
+    <div id="list"></div>
+    <button type="button" class="btn line sm addg" id="addGroup">＋ 묶음 더하기 (예: 은퇴장로)</button>
+    <input type="file" id="pick" accept="image/*" hidden>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <a class="logo" href="index.html"><img class="logo-mark" src="img/logo-mark.svg" alt=""><span class="logo-name">구미송림교회</span></a>
+      <p style="margin-top:12px">대한예수교장로회(합동) 구미노회</p>
+    </div>
+    <p>경북 구미시 고아읍 들성로 9길 4-53 (문성리 1272)<br>사무실 054-454-0176</p>
+  </div>
+</footer>
+
+<script src="auth.js"></script>
+<script src="board.js"></script>
+<script>
+(() => {
+  const header = document.getElementById('header');
+  const onScroll = () => header.classList.toggle('solid', scrollY > 60);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  const NAMES = { staff: '교역자', elder: '장로', deacon: '시무집사', kwonsa: '권사' };
+  let key = new URLSearchParams(location.search).get('t'); if (!NAMES[key]) key = 'staff';
+  const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let base = {}, saved = {}, groups = [], editing = false, pickFor = null;
+  const isAdmin = () => { const u = window.SR && SR.loginGet && SR.loginGet(); return !!(u && u.kind === 'adm' && SR.configured); };
+  const clone = x => JSON.parse(JSON.stringify(x || []));
+  const msg = (t, err) => { $('msg').textContent = t || ''; $('msg').className = 'msg' + (err ? ' err' : ''); };
+  // 이름 "박상길 목사" → 이름 + 직분
+  const split = n => { const m = /^(.*\S)\s+(\S+)$/.exec(n || ''); return m ? [m[1], m[2]] : [n, '']; };
+
+  function draw() {
+    document.body.classList.toggle('can-edit', isAdmin());
+    $('list').classList.toggle('ed', editing); document.querySelector('main').classList.toggle('ed', editing);
+    if (!groups.length && !editing) { $('list').innerHTML = '<p class="empty">아직 소개할 분이 없습니다.</p>'; return; }
+    $('list').innerHTML = groups.map((g, gi) => {
+      const lead = !editing && key === 'staff' && g.title === '담임목사' && g.people.length === 1;
+      const cards = g.people.map((p, pi) => {
+        const [nm, ti] = split(p.name);
+        return `<div class="pc" data-g="${gi}" data-p="${pi}">
+          <div class="ph" ${editing ? 'role="button" tabindex="0" data-photo' : ''}>${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">` : `<span class="none">${esc((nm || '?').slice(0, 1))}</span>`}</div>
+          ${editing ? `<input data-f="name" value="${esc(p.name)}" placeholder="이름과 직분 (예: 홍길동 장로)"><input data-f="note" value="${esc(p.note)}" placeholder="한 줄 소개 (없어도 됩니다)">
+            <div class="tools"><button type="button" data-mv="-1" aria-label="앞으로">◀</button><button type="button" data-mv="1" aria-label="뒤로">▶</button><button type="button" class="del" data-delp>빼기</button></div>`
+          : lead ? '' : `<h3>${esc(nm)}${ti ? `<small>${esc(ti)}</small>` : ''}</h3>${p.note ? `<p>${esc(p.note)}</p>` : ''}`}
+        </div>`;
+      }).join('');
+      const p0 = g.people[0] || {};
+      return `<div class="grp" data-g="${gi}">
+        <div class="grp-h">${editing ? `<input data-gt value="${esc(g.title)}" placeholder="묶음 이름">` : `<h2>${esc(g.title)}</h2>`}${!editing && g.people.length > 1 ? `<small>${g.people.length}명</small>` : ''}
+          <span class="grp-tools"><button type="button" data-gmv="-1">위로</button><button type="button" data-gmv="1">아래로</button><button type="button" class="del" data-delg>묶음 지우기</button></span></div>
+        <div class="ppl${lead ? ' lead1' : ''}">${cards}${lead ? `<div class="lead-txt"><b>${esc(split(p0.name)[0])} <small style="display:inline;font-size:16px;color:var(--gold)">${esc(split(p0.name)[1])}</small></b>${p0.note ? esc(p0.note) + '<br>' : ''}제자되고, 제자 삼는 건강한 교회를 꿈꾸며<br>구미송림교회를 섬기고 있습니다.<small><a href="about.html" style="color:var(--gold);font-weight:600">담임목사 인사말 보기 →</a></small></div>` : ''}${editing ? `<button type="button" class="addp" data-addp>＋ 사람 더하기</button>` : ''}</div>
+      </div>`;
+    }).join('');
+  }
+  function show() {
+    document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === key));
+    groups = clone(saved[key] || base[key]); editing = false; setEd(); draw();
+    document.title = NAMES[key] + ' · 섬기는 사람들 · 교회소개 | 구미송림교회';
+  }
+  function setEd() { $('edBtn').hidden = editing; $('saveBtn').hidden = $('cancelBtn').hidden = !editing; }
+  // 편집 중 입력값을 groups 에 담기
+  function collect() {
+    document.querySelectorAll('#list [data-gt]').forEach(i => { groups[i.closest('.grp').dataset.g].title = i.value; });
+    document.querySelectorAll('#list .pc input').forEach(i => { const c = i.closest('.pc'); groups[c.dataset.g].people[c.dataset.p][i.dataset.f] = i.value; });
+  }
+  document.querySelectorAll('#tabs a').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); if (editing && !confirm('저장하지 않은 내용이 있습니다. 다른 항목으로 갈까요?')) return;
+    key = a.dataset.t; history.replaceState(null, '', '?t=' + key); msg(''); show();
+  }));
+  $('edBtn').onclick = () => { editing = true; setEd(); draw(); msg(''); };
+  $('cancelBtn').onclick = () => { show(); msg(''); };
+  $('addGroup').onclick = () => { collect(); groups.push({ title: '', people: [] }); draw(); document.querySelector('#list .grp:last-child [data-gt]').focus(); };
+  $('list').addEventListener('click', e => {
+    if (!editing) return;
+    const t = e.target, c = t.closest('.pc'), g = t.closest('.grp');
+    if (t.closest('[data-photo]')) { pickFor = c; $('pick').value = ''; $('pick').click(); return; }
+    collect();
+    const gi = g && Number(g.dataset.g);
+    if (t.closest('[data-addp]')) { groups[gi].people.push({ name: '', note: '', photo: '' }); draw(); const ins = document.querySelectorAll(`#list .grp[data-g="${gi}"] .pc:last-of-type input`); ins[0] && ins[0].focus(); return; }
+    if (t.closest('[data-delp]')) { const p = groups[gi].people[c.dataset.p]; if (confirm(`${p.name || '이 분'}을(를) 목록에서 뺄까요?`)) { groups[gi].people.splice(c.dataset.p, 1); draw(); } return; }
+    const mv = t.closest('[data-mv]');
+    if (mv) { const a = groups[gi].people, i = Number(c.dataset.p), j = i + Number(mv.dataset.mv); if (j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], a[i]]; draw(); } return; }
+    const gm = t.closest('[data-gmv]');
+    if (gm) { const j = gi + Number(gm.dataset.gmv); if (j >= 0 && j < groups.length) { [groups[gi], groups[j]] = [groups[j], groups[gi]]; draw(); } return; }
+    if (t.closest('[data-delg]') && confirm(`'${groups[gi].title || '이 묶음'}' 묶음과 그 안의 ${groups[gi].people.length}명을 지울까요?`)) { groups.splice(gi, 1); draw(); }
+  });
+  $('list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-photo]')) e.target.click(); });
+  $('pick').onchange = async () => {
+    const f = $('pick').files[0], c = pickFor; if (!f || !c) return;
+    collect(); msg('사진을 올리는 중…');
+    try {
+      const data = await SRBoard.shrink(f, 900, 0.86);
+      const out = await SR.postJSON({ action: 'upload', board: 'people', kind: 'image', data, ...SR.auth() });
+      if (!out.ok) throw new Error(out.error);
+      groups[c.dataset.g].people[c.dataset.p].photo = out.url; draw(); msg('사진을 바꿨습니다. [저장하기]를 눌러야 홈페이지에 반영됩니다.');
+    } catch (err) { msg(err.message || '사진을 올리지 못했습니다.', true); }
+  };
+  $('saveBtn').onclick = async () => {
+    collect();
+    const clean = groups.map(g => ({ title: g.title.trim(), people: g.people.filter(p => p.name.trim()) })).filter(g => g.title || g.people.length);
+    $('saveBtn').disabled = true; msg('저장하는 중…');
+    try {
+      const out = await SR.postJSON({ action: 'setpeople', key, groups: clean, ...SR.auth() });
+      if (!out.ok) throw new Error(out.error);
+      saved[key] = out.groups; show(); msg('저장했습니다.');
+    } catch (err) { msg(err.message || '저장하지 못했습니다.', true); }
+    $('saveBtn').disabled = false;
+  };
+  addEventListener('beforeunload', e => { if (editing) { e.preventDefault(); e.returnValue = ''; } });
+
+  // 기본 명단(people.json: 예전 홈페이지에서 옮긴 것) 위에 관리자가 저장한 내용을 덮어씁니다
+  fetch('people.json').then(r => r.json()).then(j => { base = j; show(); }).catch(() => show());
+  if (window.SR && SR.configured) SR.getJSON({ action: 'people' }).then(out => { if (out.ok && out.people) { saved = out.people; if (!editing) show(); } }).catch(() => {});
+  addEventListener('sr-login', () => { if (!editing) draw(); });
+})();
+</script>
+</body>
+</html>

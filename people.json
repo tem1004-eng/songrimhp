@@ -1,0 +1,165 @@
+{
+ "staff": [
+  {
+   "title": "담임목사",
+   "people": [
+    {
+     "name": "박상길 목사",
+     "note": "",
+     "photo": "img/people/51f60763cb.jpg"
+    }
+   ]
+  },
+  {
+   "title": "전도사",
+   "people": [
+    {
+     "name": "조금숙 전도사",
+     "note": "",
+     "photo": "img/people/feacbfead3.jpg"
+    }
+   ]
+  },
+  {
+   "title": "직원",
+   "people": [
+    {
+     "name": "김지현 간사",
+     "note": "",
+     "photo": "img/people/79d253d16b.jpg"
+    }
+   ]
+  }
+ ],
+ "elder": [
+  {
+   "title": "시무장로",
+   "people": [
+    {
+     "name": "이명호 장로",
+     "note": "",
+     "photo": "img/people/345404569c.jpg"
+    },
+    {
+     "name": "김신기 장로",
+     "note": "",
+     "photo": "img/people/c6d4e5a239.jpg"
+    },
+    {
+     "name": "박세광 장로",
+     "note": "",
+     "photo": "img/people/bb2ec6dc9f.jpg"
+    }
+   ]
+  },
+  {
+   "title": "은퇴장로",
+   "people": [
+    {
+     "name": "조규주 장로",
+     "note": "",
+     "photo": "img/people/d6f3619577.jpg"
+    }
+   ]
+  }
+ ],
+ "deacon": [
+  {
+   "title": "시무집사",
+   "people": [
+    {
+     "name": "장인탁 집사",
+     "note": "",
+     "photo": "img/people/a9434d5d51.jpg"
+    },
+    {
+     "name": "최의수 집사",
+     "note": "",
+     "photo": "img/people/ce93c9aef9.jpg"
+    },
+    {
+     "name": "김재민 집사",
+     "note": "",
+     "photo": "img/people/e63c9681f7.jpg"
+    },
+    {
+     "name": "이홍희 집사",
+     "note": "",
+     "photo": "img/people/f9b216ab4c.jpg"
+    }
+   ]
+  }
+ ],
+ "kwonsa": [
+  {
+   "title": "시무권사",
+   "people": [
+    {
+     "name": "권언숙 권사",
+     "note": "",
+     "photo": "img/people/5791d02886.jpg"
+    },
+    {
+     "name": "남경순 권사",
+     "note": "",
+     "photo": "img/people/77a393b910.jpg"
+    },
+    {
+     "name": "양정임 권사",
+     "note": "",
+     "photo": "img/people/f26cb97c32.jpg"
+    },
+    {
+     "name": "주현숙 권사",
+     "note": "",
+     "photo": "img/people/b6b7d15621.jpg"
+    },
+    {
+     "name": "양정애 권사",
+     "note": "",
+     "photo": "img/people/402a95953d.jpg"
+    },
+    {
+     "name": "김미경 권사",
+     "note": "",
+     "photo": "img/people/f40c275f81.jpg"
+    },
+    {
+     "name": "천현숙 권사",
+     "note": "",
+     "photo": "img/people/c795a0ff95.jpg"
+    },
+    {
+     "name": "박영인 권사",
+     "note": "",
+     "photo": "img/people/cc5a0c650b.jpg"
+    },
+    {
+     "name": "이은희 권사",
+     "note": "",
+     "photo": "img/people/2638ae8d7a.jpg"
+    },
+    {
+     "name": "박정숙 권사",
+     "note": "",
+     "photo": "img/people/2b46be848e.jpg"
+    }
+   ]
+  },
+  {
+   "title": "명예권사",
+   "people": [
+    {
+     "name": "김팔순 권사",
+     "note": "",
+     "photo": "img/people/3ff15c982d.jpg"
+    },
+    {
+     "name": "강윤선 권사",
+     "note": "",
+     "photo": "img/people/25c2c640ce.jpg"
+    }
+   ]
+  }
+ ]
+}
