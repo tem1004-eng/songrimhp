@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>찬송가 듣기 | 구미송림교회</title>
-<meta name="description" content="구미송림교회 찬송가 듣기 - 성도들이 소개한 유튜브 찬양을 이어서 듣고 나눕니다">
+<title>찬송가와 찬양 듣기 | 구미송림교회</title>
+<meta name="description" content="구미송림교회 찬송가와 찬양 듣기 - 성도들이 소개한 유튜브 찬양을 이어서 듣고 나눕니다">
 <meta name="theme-color" content="#10291f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,14 @@
   .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
   .hy-top h1{margin-top:12px;font-family:var(--serif);font-weight:600;font-size:clamp(32px,7vw,48px);letter-spacing:-.03em}
   .hy-top .lead{margin-top:8px;color:rgba(255,255,255,.78);font-size:15px}
-  .player{max-width:860px;margin:26px auto 0}
+  .player{max-width:640px;margin:26px auto 0;transition:max-width .45s cubic-bezier(.2,.7,.2,1)}
+  .player.big{max-width:1000px}
+  .sizes{display:flex;justify-content:flex-end;gap:4px;margin-bottom:8px}
+  .sizes button{height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;color:rgba(255,255,255,.75);font:inherit;font-size:12.5px;cursor:pointer;transition:background .2s,color .2s}
+  .sizes button:hover{color:#fff;background:rgba(255,255,255,.1)}
+  .sizes button[aria-pressed="true"]{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff;font-weight:600}
+  .screen:fullscreen{border-radius:0;aspect-ratio:auto}
+  @media (max-width:700px){ .sizes [data-size=normal],.sizes [data-size=big]{display:none} }
   .screen{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.35)}
   .screen #yt, .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .screen .idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;color:rgba(255,255,255,.75);font-size:15px}
@@ -84,9 +91,10 @@
 <section class="hy-top">
   <div class="wrap">
     <div class="kicker">Praise Together</div>
-    <h1>찬송가 듣기</h1>
+    <h1>찬송가와 찬양 듣기</h1>
     <p class="lead">성도들이 소개한 찬양을 차례로 이어 들어요. 좋은 찬양을 만나면 아래 게시판에 유튜브 링크로 나눠 주세요.</p>
-    <div class="player">
+    <div class="player" id="player">
+      <div class="sizes" role="group" aria-label="화면 크기"><button type="button" data-size="normal" aria-pressed="true">보통</button><button type="button" data-size="big" aria-pressed="false">크게 보기</button><button type="button" data-size="full">⤢ 전체화면</button></div>
       <div class="screen"><div id="yt"></div><div class="idle" id="idle">찬양을 불러오는 중…</div></div>
       <div class="now">
         <div class="info"><small id="nowNo">NOW PLAYING</small><b id="nowTitle">—</b><span id="nowBy"></span></div>
@@ -118,7 +126,23 @@
 <script src="auth.js"></script>
 <script src="board.js"></script>
 <script>
-/* 찬송가 듣기: 성도들이 올린 유튜브 찬양을 위 창에서 차례로 이어 듣고, 아래 게시판(목록 · 글 보기)에서 나눕니다. */
+/* 화면 크기: 보통 · 크게 보기 · 전체화면 (고른 크기는 다음에도 기억합니다) */
+(() => {
+  const pl = document.getElementById('player');
+  const set = m => {
+    pl.classList.toggle('big', m === 'big');
+    pl.querySelectorAll('[data-size]').forEach(b => b.dataset.size !== 'full' && b.setAttribute('aria-pressed', String(b.dataset.size === m)));
+    try { localStorage.setItem('srHymnSize', m); } catch (e) {}
+  };
+  try { set(localStorage.getItem('srHymnSize') === 'big' ? 'big' : 'normal'); } catch (e) {}
+  pl.querySelector('.sizes').addEventListener('click', e => {
+    const b = e.target.closest('[data-size]'); if (!b) return;
+    if (b.dataset.size !== 'full') return set(b.dataset.size);
+    const sc = pl.querySelector('.screen');
+    try { (sc.requestFullscreen || sc.webkitRequestFullscreen).call(sc); } catch (err) {}
+  });
+})();
+/* 찬송가와 찬양 듣기: 성도들이 올린 유튜브 찬양을 위 창에서 차례로 이어 듣고, 아래 게시판(목록 · 글 보기)에서 나눕니다. */
 (() => {
   const $ = id => document.getElementById(id);
   const header = $('header');

@@ -1,31 +1,40 @@
-/* 선교·말씀 안의 네 페이지(국내·해외 선교 · 오늘의 QT · 성경 읽기 · 찬송가 듣기)를
+/* 선교·말씀 안의 네 페이지(국내·해외 선교 · 오늘의 QT · 성경 읽기 · 찬송가와 찬양 듣기)를
  * 위쪽 메뉴 바로 아래 줄에 늘 보여 주어, 어디서든 한 번에 옮겨 갈 수 있게 합니다.
  * 각 페이지의 </header> 바로 뒤에서 불러 씁니다. */
 (() => {
-  const PAGES = [['mission.html', '국내·해외 선교'], ['qt.html', '오늘의 QT'], ['bible.html', '성경 읽기'], ['hymn.html', '찬송가 듣기']];
+  const PAGES = [['mission.html', '국내·해외 선교'], ['qt.html', '오늘의 QT'], ['bible.html', '성경 읽기'], ['hymn.html', '찬송가와 찬양 듣기']];
   const here = (location.pathname.split('/').pop() || '').toLowerCase();
   const header = document.getElementById('header');
   if (!header) return;
   const st = document.createElement('style');
   st.textContent = `
-  .mw-sub{display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:2px 16px 10px}
+  .mw-sub{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;height:42px;padding:0 max(16px,calc((100% - 1100px)/2 + 22px));background:rgba(5,16,11,.32);border-top:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   .mw-sub::-webkit-scrollbar{display:none}
-  .mw-sub a{flex:none;display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:rgba(255,255,255,.88);font-size:13.5px;font-weight:500;text-decoration:none;transition:background .25s,color .25s,border-color .25s}
-  .mw-sub a:hover{background:rgba(255,255,255,.16);color:#fff}
-  .mw-sub a.on{background:var(--gold2,#e6cf9b);border-color:var(--gold2,#e6cf9b);color:var(--pine,#10291f);font-weight:700}
-  header.solid .mw-sub a{background:#fff;border-color:var(--line,#e3ddd0);color:var(--ink,#1b1b1b)}
-  header.solid .mw-sub a:hover{border-color:var(--gold,#c9a45c)}
-  header.solid .mw-sub a.on{background:var(--pine,#10291f);border-color:var(--pine,#10291f);color:#fff}
+  .mw-sub .mw-lab{flex:none;display:inline-flex;align-items:center;gap:8px;margin-right:12px;padding-right:14px;border-right:1px solid rgba(255,255,255,.2);font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--gold2,#e6cf9b);white-space:nowrap}
+  .mw-sub .mw-lab::before{content:"";width:7px;height:7px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;margin-top:-4px}
+  .mw-sub a{position:relative;flex:none;display:inline-flex;align-items:center;height:42px;padding:0 13px;color:rgba(255,255,255,.72);font-size:13.5px;font-weight:500;text-decoration:none;transition:color .2s}
+  .mw-sub a:hover{color:#fff}
+  .mw-sub a::after{content:"";position:absolute;left:13px;right:13px;bottom:0;height:2px;border-radius:2px;background:var(--gold2,#e6cf9b);transform:scaleX(0);transition:transform .25s}
+  .mw-sub a:hover::after{transform:scaleX(.5)}
+  .mw-sub a.on{color:#fff;font-weight:700}
+  .mw-sub a.on::after{transform:none}
+  header.solid .mw-sub{background:#f3efe4;border-top-color:var(--line,#e3ddd0)}
+  header.solid .mw-sub .mw-lab{color:var(--gold,#b48a3c);border-right-color:var(--line,#e3ddd0)}
+  header.solid .mw-sub a{color:var(--sub,#5b5b5b)}
+  header.solid .mw-sub a:hover,header.solid .mw-sub a.on{color:var(--ink,#1b1b1b)}
+  header.solid .mw-sub a::after{background:var(--pine,#10291f)}
   body.mw .p-top,body.mw .hy-top{padding-top:150px}
   @media (max-width:640px){
-    .mw-sub{justify-content:flex-start;padding:0 12px 8px;gap:5px}
-    .mw-sub a{height:32px;padding:0 13px;font-size:13px}
+    .mw-sub{height:38px;padding:0 12px}
+    .mw-sub .mw-lab{margin-right:6px;padding-right:10px;font-size:12px}
+    .mw-sub a{height:38px;padding:0 10px;font-size:13px}
+    .mw-sub a::after{left:10px;right:10px}
     body.mw .p-top,body.mw .hy-top{padding-top:134px}
   }`;
   document.head.appendChild(st);
   const nav = document.createElement('nav');
   nav.className = 'mw-sub'; nav.setAttribute('aria-label', '선교·말씀 메뉴');
-  nav.innerHTML = PAGES.map(([f, t]) => `<a href="${f}"${f === here ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
+  nav.innerHTML = '<span class="mw-lab">선교·말씀</span>' + PAGES.map(([f, t]) => `<a href="${f}"${f === here ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
   header.appendChild(nav);
   document.body.classList.add('mw');
   nav.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
