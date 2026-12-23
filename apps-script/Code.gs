@@ -228,7 +228,12 @@ function listMembers_(d) {
   const members = rows_(tab_(MEMBERS), MEMBER_HEAD.length).map((r, i) => Object.assign({
     id: i + 2, name: r[1], createdAt: t(r[2]), lastLogin: t(r[3]), loginCount: Number(r[4] || 0)
   }, roleOf_(r), { boards: safeJSON_(r[7]) }));
-  return { ok: true, members: members, boards: Object.keys(BOARDS) };
+  // 성경통독 현황을 회원마다 붙입니다 (관리자 기록은 따로)
+  const bible = bibleSummaries_();
+  const rows = rows_(tab_(MEMBERS), MEMBER_HEAD.length);
+  members.forEach((m, i) => { m.bible = bible[rows[i][0] + ':' + norm_(rows[i][1])] || null; });
+  const admins = Object.keys(bible).filter(k => k.indexOf('adm:') === 0).map(k => Object.assign({ name: bible[k].name }, bible[k]));
+  return { ok: true, members: members, boards: Object.keys(BOARDS), adminBible: admins };
 }
 function setRole_(d) {
   if (!isAdmin_(d.adminPassword)) return { ok: false, error: '관리자만 바꿀 수 있습니다.' };
@@ -531,6 +536,27 @@ function fileUrl_(id) { return 'https://drive.google.com/uc?export=download&id='
  * 시트 한 칸에는 5만 글자까지만 들어가므로 4칸(data1~data4)에 나누어 저장합니다. */
 const BIBLE_CHUNK = 45000;
 function bibleKey_(who) { return who.admin ? 'adm:' + norm_(who.name) : who.key; }
+/* 성경통독 요약(관리자 회원 목록용): 읽은 장 수 · 구약/신약 · 마지막으로 읽은 장 */
+function bibleSummaries_() {
+  const out = {};
+  rows_(tab_(BIBLE), BIBLE_HEAD.length).forEach(r => {
+    let v = null;
+    try { v = JSON.parse(r.slice(3).join('')); } catch (e) {}
+    if (!v || typeof v.read !== 'object') return;
+    const old = (Number(v.v) || 1) < 2;   // 옛 책 순서 기록은 새 순서로 맞춥니다
+    let n = 0, ot = 0, nt = 0, last = null;
+    Object.keys(v.read || {}).forEach(k => {
+      const m = /^(\d+)-(\d+)$/.exec(k); if (!m) return;
+      let bi = Number(m[1]); if (old) bi = bi === 1 ? 12 : (bi >= 2 && bi <= 12 ? bi - 1 : bi);
+      const t = Number(v.read[k]) || 0;
+      n++; if (bi < 39) ot++; else nt++;
+      if (!last || t > last.t) last = { bi: bi, c: Number(m[2]), t: t };
+    });
+    const u = r[2] instanceof Date ? r[2].getTime() : (r[2] ? new Date(r[2]).getTime() : 0);
+    out[String(r[0])] = { name: String(r[1] || ''), n: n, ot: ot, nt: nt, last: last, updated: u };
+  });
+  return out;
+}
 function bibleGet_(d) {
   const who = whoIs_(d);
   if (!who) return { ok: false, error: '다시 로그인해 주세요.' };

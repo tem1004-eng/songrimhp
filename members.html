@@ -55,6 +55,21 @@
   .save{height:38px;padding:0 16px;font-size:14px}
   .save[hidden]{display:none}
   .mem .msg{grid-column:1/-1;min-height:0;margin:0;text-align:right}
+  /* 성경통독 현황 */
+  .bp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--sub)}
+  .bp .lab{font-weight:700;color:var(--ink)}
+  .bp .bar{flex:1 1 160px;max-width:260px;height:9px;border-radius:999px;background:#efebe1;overflow:hidden}
+  .bp .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),#d9b56b)}
+  .bp .pct{font-weight:700;color:var(--ink)}
+  .bp .pct small{font-weight:500;color:var(--sub)}
+  .bp .none{color:#a3a09a}
+  .tools .opt{display:flex;gap:8px;align-items:stretch}
+  .tools .opt .search{width:220px;flex:none}
+  .sortby{height:auto;margin:0;padding:0 12px;font-size:14px;width:auto}
+  @media (max-width:640px){ .tools .opt{width:100%} .tools .opt .search{flex:1;width:auto;min-width:0} }
+  .adm-bible{margin-top:34px}
+  .adm-bible h3{font-size:17px;margin-bottom:10px}
+  .adm-bible .mem{grid-template-columns:1fr}
   .gate{margin-top:10px;padding:48px 24px;border-radius:8px;background:#fff;border:1px dashed var(--line);text-align:center;color:var(--sub)}
   .gate .btn{margin-top:16px}
   @media (max-width:860px){
@@ -132,7 +147,16 @@
   const BOARD_NAMES = { infant: '영아부', kids: '주일학교', youth: '중고등부', young: '청년부',
     newcomer: '새가족반', assurance: '확신반', growth: '성장반', disciple: '제자반', minister: '사역자반', album: '교회 앨범', free: '자유 게시판', praise: '찬양 나눔', mission: '선교 소식', qt: 'QT 은혜 나눔', newfam: '새가족 앨범' };
 
-  let members = [], filter = 'all', query = '';
+  const BOOKS = ["창세기","출애굽기","레위기","민수기","신명기","여호수아","사사기","룻기","사무엘상","사무엘하","열왕기상","열왕기하","역대상","역대하","에스라","느헤미야","에스더","욥기","시편","잠언","전도서","아가","이사야","예레미야","예레미야애가","에스겔","다니엘","호세아","요엘","아모스","오바댜","요나","미가","나훔","하박국","스바냐","학개","스가랴","말라기","마태복음","마가복음","누가복음","요한복음","사도행전","로마서","고린도전서","고린도후서","갈라디아서","에베소서","빌립보서","골로새서","데살로니가전서","데살로니가후서","디모데전서","디모데후서","디도서","빌레몬서","히브리서","야고보서","베드로전서","베드로후서","요한일서","요한이서","요한삼서","유다서","요한계시록"];
+  // 성경통독 한 줄: 막대 · 읽은 장 · 구약/신약 · 마지막으로 읽은 장
+  const bibleLine = b => {
+    if (!b || !b.n) return '<div class="bp"><span class="lab">📖 성경통독</span><span class="none">아직 읽은 기록이 없습니다</span></div>';
+    const pct = Math.min(100, b.n / 1189 * 100), p = pct < 1 ? pct.toFixed(1) : Math.round(pct);
+    const last = b.last && BOOKS[b.last.bi] ? `최근 <b>${BOOKS[b.last.bi]} ${b.last.c}장</b> (${date(b.last.t)})` : '';
+    return `<div class="bp"><span class="lab">📖 성경통독</span><span class="bar"><i style="width:${pct}%"></i></span>
+      <span class="pct">${p}% <small>${b.n} / 1189장</small></span><span>구약 ${b.ot}/929 · 신약 ${b.nt}/260</span><span>${last}</span></div>`;
+  };
+  let members = [], filter = 'all', query = '', sortBy = 'login', adminBible = [];
   const counts = () => { const c = { member: 0, elder: 0, manager: 0 }; members.forEach(m => c[m.role]++); return c; };
   function drawTiers() {
     const c = counts();
@@ -153,7 +177,7 @@
     try {
       const out = await SR.postJSON({ action: 'members', ...SR.auth() });
       if (!out.ok) throw new Error(out.error);
-      members = (out.members || []).sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0));
+      members = out.members || []; adminBible = out.adminBible || [];
     } catch (e) { $('area').innerHTML = `<div class="gate">${esc(e.message || '불러오지 못했습니다.')}</div>`; return; }
     $('area').innerHTML = `
       <div class="tools">
@@ -163,9 +187,12 @@
           <button type="button" data-f="manager">담당자</button>
           <button type="button" data-f="member">성도</button>
         </div>
-        <input class="field search" id="q" placeholder="이름 찾기" aria-label="이름 찾기">
+        <div class="opt"><select class="field sortby" id="sortBy" aria-label="정렬"><option value="login">최근 로그인 순</option><option value="bible">성경통독 많은 순</option><option value="name">이름 순</option></select>
+        <input class="field search" id="q" placeholder="이름 찾기" aria-label="이름 찾기"></div>
       </div>
-      <div class="members" id="list"></div>`;
+      <div class="members" id="list"></div>
+      ${adminBible.length ? `<div class="adm-bible"><h3>관리자 성경통독</h3><div class="members">${adminBible.map(a => `<div class="mem"><div class="who"><b>${esc(a.name)}</b><span class="tag" style="background:#10291f1f;color:#10291f">관리자</span></div>${bibleLine(a)}</div>`).join('')}</div></div>` : ''}`;
+    $('sortBy').onchange = e => { sortBy = e.target.value; draw(); };
     $('filters').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
     $('q').oninput = e => { query = e.target.value.trim(); draw(); };
     drawTiers(); draw();
@@ -182,11 +209,13 @@
         <button type="button" class="btn save" hidden>저장</button>
       </div>
       <div class="bds"><span>맡은 게시판</span>${Object.entries(BOARD_NAMES).map(([k, v]) => `<label><input type="checkbox" value="${k}" ${(m.boards || []).includes(k) ? 'checked' : ''}>${v}</label>`).join('')}</div>
+      ${bibleLine(m.bible)}
       <div class="msg" role="status"></div>
     </div>`;
   }
   function draw() {
-    const list = members.filter(m => (filter === 'all' || m.role === filter) && (!query || m.name.includes(query)));
+    const by = { login: (a, b) => (b.lastLogin || 0) - (a.lastLogin || 0), bible: (a, b) => ((b.bible && b.bible.n) || 0) - ((a.bible && a.bible.n) || 0) || (b.lastLogin || 0) - (a.lastLogin || 0), name: (a, b) => String(a.name).localeCompare(String(b.name), 'ko') };
+    const list = members.filter(m => (filter === 'all' || m.role === filter) && (!query || m.name.includes(query))).sort(by[sortBy]);
     $('list').innerHTML = list.length ? list.map(card).join('') + `<datalist id="pos-elder">${POS.elder.map(p => `<option value="${p}">`).join('')}</datalist><datalist id="pos-manager">${POS.manager.map(p => `<option value="${p}">`).join('')}</datalist>`
       : '<div class="gate">해당하는 회원이 없습니다.</div>';
   }
