@@ -130,7 +130,7 @@
   const POS = { elder: ['사모', '장로'], manager: ['회장', '총무', '서기'] };
   // 담당자가 맡을 수 있는 게시판 (공지사항·주보는 관리자만 쓰는 게시판이라 빠져 있습니다)
   const BOARD_NAMES = { infant: '영아부', kids: '주일학교', youth: '중고등부', young: '청년부',
-    newcomer: '새가족반', assurance: '확신반', growth: '성장반', disciple: '제자반', minister: '사역자반', album: '교회 앨범', free: '자유 게시판', praise: '찬양 나눔', mission: '선교 소식', qt: 'QT 은혜 나눔' };
+    newcomer: '새가족반', assurance: '확신반', growth: '성장반', disciple: '제자반', minister: '사역자반', album: '교회 앨범', free: '자유 게시판', praise: '찬양 나눔', mission: '선교 소식', qt: 'QT 은혜 나눔', newfam: '새가족 앨범' };
 
   let members = [], filter = 'all', query = '';
   const counts = () => { const c = { member: 0, elder: 0, manager: 0 }; members.forEach(m => c[m.role]++); return c; };

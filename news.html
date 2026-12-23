@@ -211,6 +211,7 @@
     <a href="?t=calendar" data-t="calendar"><svg><use href="#i-cal"/></svg>이달의 일정</a>
     <a href="?t=bulletin" data-t="bulletin"><svg><use href="#i-paper"/></svg>주보</a>
     <a href="?t=album" data-t="album"><svg><use href="#i-photo"/></svg>교회 앨범</a>
+    <a href="?t=newfam" data-t="newfam"><svg><use href="#i-photo"/></svg>새가족 앨범</a>
     <a href="?t=sermon" data-t="sermon"><svg><use href="#i-play"/></svg>설교 영상</a>
     <a href="?t=free" data-t="free"><svg><use href="#i-chat"/></svg>자유 게시판</a>
   </nav>
@@ -255,6 +256,7 @@
 
     <section class="panel" id="p-bulletin"></section>
     <section class="panel" id="p-album"></section>
+    <section class="panel" id="p-newfam"></section>
 
     <section class="panel" id="p-sermon">
       <div class="sec-head"><div><div class="eyebrow">Sermon</div><h2>설교 영상</h2></div></div>
@@ -313,7 +315,8 @@
   const BOARDS = {
     notice:   { type: 'post',  admin: true,  eyebrow: 'Notice',   title: '공지사항',   writeLabel: '공지 쓰기', empty: '아직 올라온 공지가 없습니다.' },
     bulletin: { type: 'file',  admin: true,  eyebrow: 'Bulletin', title: '주보',       writeLabel: '주보 올리기', empty: '아직 올라온 주보가 없습니다.' },
-    album:    { type: 'album', admin: false, eyebrow: 'Album',    title: '교회 앨범',  writeLabel: '사진 올리기', empty: '아직 올라온 사진이 없습니다.<br>첫 사진을 올려 주세요.' },
+    album:    { type: 'album', admin: false, eyebrow: 'Album',    title: '교회 앨범',  writeLabel: '사진 올리기', paged: true, pageSize: 12, empty: '아직 올라온 사진이 없습니다.<br>첫 사진을 올려 주세요.' },
+    newfam:   { type: 'album', admin: false, eyebrow: 'Welcome',  title: '새가족 앨범', writeLabel: '새가족 사진 올리기', paged: true, pageSize: 12, empty: '아직 올라온 새가족 사진이 없습니다.<br>새로 오신 가족을 사진으로 환영해 주세요.' },
     free:     { type: 'post',  admin: false, eyebrow: 'Free Board', title: '자유 게시판', writeLabel: '글쓰기' }
   };
   const mounted = {};

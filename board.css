@@ -126,3 +126,29 @@
 .emo-list button{width:40px;height:40px;border:0;border-radius:8px;background:none;font-size:22px;line-height:1;cursor:pointer}
 .emo-list button:hover{background:var(--cream)}
 .c-form textarea.field{min-height:0;height:72px}
+/* ───── 앨범: 사진 표지 모아보기 + 아래 큰 사진 보기 ───── */
+.t-album .board,.panel.t-album .board{grid-template-columns:minmax(0,1fr);gap:28px}
+.t-album .list{background:none;border:0;overflow:visible}
+.t-album .list-items{max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.t-album .li{position:relative;display:block;aspect-ratio:4/3;padding:0;border:0;border-radius:12px;overflow:hidden;background:linear-gradient(150deg,#2c5e4b,#10291f);box-shadow:0 16px 30px -20px rgba(16,41,31,.6);transition:transform .35s,box-shadow .35s}
+.t-album .li:hover{background:linear-gradient(150deg,#2c5e4b,#10291f);transform:translateY(-4px);box-shadow:0 24px 36px -20px rgba(16,41,31,.7)}
+.t-album .li .th{position:absolute;inset:0;width:100%;height:100%;border-radius:0;transition:transform .8s}
+.t-album .li:hover .th{transform:scale(1.07)}
+.t-album .li > span{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:46px 14px 12px;background:linear-gradient(transparent,rgba(5,16,11,.88));color:#fff}
+.t-album .li h3{font-size:15.5px;-webkit-line-clamp:1}
+.t-album .li .meta,.t-album .li.on .meta{color:rgba(255,255,255,.72)}
+.t-album .li .meta .n{display:none}
+.t-album .li .badge{position:absolute;top:10px;right:10px;z-index:1;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--pine);font-size:12px;font-weight:700}
+.t-album .li.on{outline:3px solid var(--gold);outline-offset:3px}
+.t-album .pager{border:0;background:none;margin-top:10px}
+.t-album .bd-view{scroll-margin-top:90px}
+.t-album .alb-stage{aspect-ratio:16/10;border-radius:10px;background:#0b1712}
+.alb-stage .full{position:absolute;left:10px;bottom:10px;padding:4px 12px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:12.5px;cursor:pointer}
+.alb-stage:fullscreen{aspect-ratio:auto;border-radius:0;background:#000}
+@media (max-width:640px){
+  .t-album .list-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .t-album .li{border-radius:10px}
+  .t-album .li > span{padding:30px 10px 9px}
+  .t-album .li h3{font-size:13.5px}
+  .t-album .li .meta{font-size:11.5px}
+}

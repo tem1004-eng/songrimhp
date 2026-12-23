@@ -51,9 +51,10 @@ const BOARDS = {
   notice: 'admin', bulletin: 'admin', album: 'member', free: 'member',
   praise: 'member',   // 찬송가 듣기 (hymn.html): 유튜브 찬양 나눔
   mission: 'member',  // 국내·해외 선교 (mission.html): 선교소식지
-  qt: 'member'        // 오늘의 QT (qt.html): 은혜 나눔
+  qt: 'member',       // 오늘의 QT (qt.html): 은혜 나눔
+  newfam: 'member'    // 교회소식 → 새가족 앨범
 };
-const MAX_IMAGES = { album: 200 };   // 그 밖의 게시판은 4장 (+ 주보 표지 1장)
+const MAX_IMAGES = { album: 200, newfam: 200 };   // 그 밖의 게시판은 4장 (+ 주보 표지 1장)
 
 const MEMBERS = 'members', MEMBER_HEAD = ['key', 'name', 'createdAt', 'lastLogin', 'loginCount', 'role', 'position', 'boards'];
 const ROLES = { member: '성도', elder: '중직자', manager: '담당자' };

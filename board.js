@@ -145,6 +145,7 @@
     const T = o.type;
     let posts = [], shown = o.pageSize, sel = o.select || null, pics = [], cover = null, file = null, idx = 0, busy = false, editing = null;
 
+    root.classList.add('t-' + T);   // 앨범은 사진 표지 모아보기 모양
     const titleHint = T === 'file' && o.fileWord === '주보' ? nextSundayTitle() : '';
     root.innerHTML = `
       <div class="sec-head">
@@ -206,11 +207,11 @@
       const slice = o.paged ? posts.slice(pg * o.pageSize, (pg + 1) * o.pageSize) : posts.slice(0, shown);
       list.innerHTML = slice.map(p => {
         const im = T === 'video' ? (ytSplit(p.body).id ? ytThumb(ytSplit(p.body).id) : '') : (p.images || [])[0];
-        const extra = T === 'album' ? ` · <span class="n">사진 ${(p.images || []).length}장</span>`
+        const extra = T === 'album' ? ''
           : T === 'file' || T === 'video' ? '' : ((p.images || []).length ? ` · <span class="n">사진</span>` : '');
         return `<button type="button" class="li${p.id === sel ? ' on' : ''}" data-id="${esc(p.id)}" aria-pressed="${p.id === sel}">
           <span><h3>${esc(p.title)}</h3><div class="meta">${esc(p.author)} · ${fmt(p.createdAt)}${extra}${(p.comments || []).length ? ` · <span class="n">답글 ${p.comments.length}</span>` : ''}</div></span>
-          ${im ? `<img class="th${T === 'file' ? ' doc' : T === 'video' ? ' yt' : ''}" src="${esc(im)}" alt="" loading="lazy">` : ''}</button>`;
+          ${im ? `<img class="th${T === 'file' ? ' doc' : T === 'video' ? ' yt' : ''}" src="${esc(im)}" alt="" loading="lazy">` : ''}${T === 'album' ? `<b class="badge">${(p.images || []).length}장</b>` : ''}</button>`;
       }).join('');
       q('.bd-more').hidden = o.paged || posts.length <= shown;
       const pager = q('.bd-pager');
@@ -236,7 +237,7 @@
           <div class="alb-stage"><img src="${esc(imgs[idx])}" alt="${esc(p.title)} 사진 ${idx + 1}">
             <button type="button" class="go prev" aria-label="앞 사진" ${idx ? '' : 'disabled'}>‹</button>
             <button type="button" class="go next" aria-label="다음 사진" ${idx < imgs.length - 1 ? '' : 'disabled'}>›</button>
-            <span class="cnt">${idx + 1} / ${imgs.length}</span></div>
+            <span class="cnt">${idx + 1} / ${imgs.length}</span><button type="button" class="full" aria-label="크게 보기">⤢ 크게 보기</button></div>
           <div class="alb-strip">${imgs.map((s, k) => `<button type="button" data-k="${k}" class="${k === idx ? 'on' : ''}" aria-label="사진 ${k + 1}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div>
         </div>`;
       } else if (T === 'video') {
@@ -292,7 +293,7 @@
     const choose = id => {
       sel = id; idx = 0; render();
       o.onSelect && o.onSelect(id);
-      if (matchMedia('(max-width:960px)').matches) q('.bd-view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (T === 'album' || matchMedia('(max-width:960px)').matches) q('.bd-view').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     const showPic = k => { const p = posts.find(x => x.id === sel); if (!p) return; idx = Math.max(0, Math.min((p.images || []).length - 1, k)); renderView(); };
 
@@ -305,6 +306,7 @@
     q('.bd-view').addEventListener('click', async e => {
       const g = e.target.closest('[data-go]');
       if (g) { if (!g.disabled) { const p = posts[+g.dataset.go]; if (p) choose(p.id); } return; }
+      if (e.target.closest('.alb-stage .full')) { const st = q('.alb-stage'); try { document.fullscreenElement ? document.exitFullscreen() : (st.requestFullscreen || st.webkitRequestFullscreen).call(st); } catch (err) {} return; }
       if (e.target.closest('.prev')) return showPic(idx - 1);
       if (e.target.closest('.next')) return showPic(idx + 1);
       const k = e.target.closest('[data-k]'); if (k) return showPic(+k.dataset.k);
