@@ -69,7 +69,20 @@
   .hero h1 .ch:hover + .ch + .ch,.hero h1 .ch:has(+ .ch + .ch:hover){transform:translateY(-.08em);transition-duration:.8s}
   @media (prefers-reduced-motion:reduce){.hero h1 .ch{transition:none}.hero h1 .ch:hover{transform:none}}
   /* 글자 아래 거친 붓 하이라이트 (img/brush.svg) */
-  .hero h1 .ink{padding:0 .12em;background:url(img/brush.svg) no-repeat 0 94%/100% .36em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .hero h1 .ink{position:relative;padding:0 .12em;background:url(img/brush.svg) no-repeat 0 94%/100% .36em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  /* 하이라이트 바에 불 켜기: 마우스가 제목 위에 있으면 바가 빛나고, 빛이 마우스를 따라 좌우로 움직입니다 */
+  @property --gx{syntax:'<length>';inherits:true;initial-value:0px}
+  .hero h1 .ink{--gx:50%;transition:--gx .35s cubic-bezier(.2,.7,.2,1)}
+  .hero h1 .ink::before,.hero h1 .ink::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
+  /* 바 모양 안쪽만 밝게 */
+  .hero h1 .ink::after{z-index:-1;
+    background:radial-gradient(1.7em .9em at var(--gx) 94%,#fffdf0 0%,#fff1b8 25%,#ffd76a 50%,rgba(255,200,90,0) 100%),linear-gradient(90deg,rgba(255,226,150,.35),rgba(255,226,150,.35));
+    -webkit-mask:url(img/brush.svg) no-repeat 0 94%/100% .36em;mask:url(img/brush.svg) no-repeat 0 94%/100% .36em}
+  /* 바 둘레로 번지는 은은한 빛 */
+  .hero h1 .ink::before{z-index:-2;inset:auto 0 -.05em 0;height:.7em;background:radial-gradient(2.4em .7em at var(--gx) 62%,rgba(255,220,130,.85),rgba(255,214,120,0) 72%);filter:blur(8px)}
+  .hero h1 .ink{z-index:0}
+  .hero h1.lit .ink::before,.hero h1.lit .ink::after{opacity:1}
+  @media (hover:none){.hero h1 .ink::before,.hero h1 .ink::after{display:none}}
   @media (max-width:700px){
     .hero h1{white-space:normal;font-size:clamp(58px,15vw,84px);line-height:1.08}
     .hero h1 .m-br{display:inline}
@@ -683,6 +696,17 @@
     link.classList.add('active');
   }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
+  /* 제목 하이라이트 바의 불빛이 마우스를 따라 좌우로 움직입니다 */
+  (() => {
+    const h = document.querySelector('.hero h1'), ink = h && h.querySelector('.ink');
+    if (!ink || !matchMedia('(hover: hover)').matches) return;
+    h.addEventListener('pointermove', e => {
+      const r = ink.getBoundingClientRect();
+      ink.style.setProperty('--gx', Math.max(0, Math.min(r.width, e.clientX - r.left)) + 'px');
+      h.classList.add('lit');
+    });
+    h.addEventListener('pointerleave', () => h.classList.remove('lit'));
+  })();
   /* 뷰어창: 오른쪽에서 왼쪽으로 천천히 계속 흘러갑니다.
      스마트폰·태블릿에서는 손가락으로 잡고 좌우로 움직이면 그대로 따라오고, 손을 떼면 다시 흐르기 시작합니다.
      PC에서는 마우스를 올리면 멈춥니다. 예배영상을 누르면 영상을 보는 동안 멈춥니다. */
