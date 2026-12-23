@@ -72,14 +72,14 @@
   .hero h1 .ink{position:relative;padding:0 .12em;background:url(img/brush.svg) no-repeat 0 94%/100% .36em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   /* 하이라이트 바에 불 켜기: 마우스가 제목 위에 있으면 바가 빛나고, 빛이 마우스를 따라 좌우로 움직입니다 */
   @property --gx{syntax:'<length>';inherits:true;initial-value:0px}
-  .hero h1 .ink{--gx:50%;transition:--gx .35s cubic-bezier(.2,.7,.2,1)}
+  .hero h1 .ink{--gx:50%}
   .hero h1 .ink::before,.hero h1 .ink::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
   /* 바 모양 안쪽만 밝게 */
   .hero h1 .ink::after{z-index:-1;
-    background:radial-gradient(1.7em .9em at var(--gx) 94%,#fffdf0 0%,#fff1b8 25%,#ffd76a 50%,rgba(255,200,90,0) 100%),linear-gradient(90deg,rgba(255,226,150,.35),rgba(255,226,150,.35));
+    background:radial-gradient(1.9em 1em at var(--gx) 94%,#fffdf0 0%,#fff3c4 18%,#ffe08a 38%,rgba(255,214,110,.55) 62%,rgba(255,200,90,0) 100%),linear-gradient(90deg,rgba(255,226,150,.35),rgba(255,226,150,.35));
     -webkit-mask:url(img/brush.svg) no-repeat 0 94%/100% .36em;mask:url(img/brush.svg) no-repeat 0 94%/100% .36em}
   /* 바 둘레로 번지는 은은한 빛 */
-  .hero h1 .ink::before{z-index:-2;inset:auto 0 -.05em 0;height:.7em;background:radial-gradient(2.4em .7em at var(--gx) 62%,rgba(255,220,130,.85),rgba(255,214,120,0) 72%);filter:blur(8px)}
+  .hero h1 .ink::before{z-index:-2;inset:auto 0 -.05em 0;height:.7em;background:radial-gradient(2.6em .75em at var(--gx) 62%,rgba(255,222,135,.8),rgba(255,214,120,.3) 45%,rgba(255,214,120,0) 75%);filter:blur(10px)}
   .hero h1 .ink{z-index:0}
   .hero h1.lit .ink::before,.hero h1.lit .ink::after{opacity:1}
   @media (hover:none){.hero h1 .ink::before,.hero h1 .ink::after{display:none}}
@@ -700,10 +700,21 @@
   (() => {
     const h = document.querySelector('.hero h1'), ink = h && h.querySelector('.ink');
     if (!ink || !matchMedia('(hover: hover)').matches) return;
+    // 빛이 마우스 자리를 매 화면마다 부드럽게 쫓아갑니다 (멀면 빠르게, 가까우면 살며시)
+    let x = null, tx = 0, raf = 0, last = 0;
+    const step = now => {
+      const dt = Math.min(48, now - (last || now)); last = now;
+      const k = 1 - Math.exp(-dt / 70);          // 약 0.07초 만에 대부분 따라붙음
+      x += (tx - x) * k;
+      ink.style.setProperty('--gx', x.toFixed(1) + 'px');
+      raf = Math.abs(tx - x) > 0.3 ? requestAnimationFrame(step) : (last = 0, 0);
+    };
     h.addEventListener('pointermove', e => {
       const r = ink.getBoundingClientRect();
-      ink.style.setProperty('--gx', Math.max(0, Math.min(r.width, e.clientX - r.left)) + 'px');
+      tx = Math.max(0, Math.min(r.width, e.clientX - r.left));
+      if (x === null || !h.classList.contains('lit')) { x = tx; ink.style.setProperty('--gx', x + 'px'); }
       h.classList.add('lit');
+      if (!raf) raf = requestAnimationFrame(step);
     });
     h.addEventListener('pointerleave', () => h.classList.remove('lit'));
   })();
