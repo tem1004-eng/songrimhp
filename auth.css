@@ -2,6 +2,9 @@
 /* ───── 로그인 (구미은혜로교회 방식: 휴대폰 뒷자리 4자리 + 처음 한 번 이름) ───── */
 .menu .login-li{display:flex;align-items:center;gap:4px}
 .menu .login-li[hidden]{display:none}
+/* 메뉴 줄 밖, 오른쪽 끝의 로그인 칸 */
+.nav > .login-out{display:flex;align-items:center;gap:6px;flex:none}
+.nav > .login-out[hidden]{display:none}
 .login-pill{font-family:inherit;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 17px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--pine);background:var(--gold2);border:1px solid var(--gold2);transition:background .25s}
 .login-pill:hover{background:var(--gold)}
 .login-pill.out{color:inherit;background:transparent;border-color:rgba(255,255,255,.35);font-weight:500}
@@ -33,4 +36,14 @@ header.solid .login-pill.out{border-color:var(--line)}
 @media (max-width:960px){
   .login-pill{height:32px;padding:0 12px;font-size:13px}
   .login-state{height:32px;font-size:13px}
+}
+/* 휴대폰: 메뉴 줄을 옆으로 밀어도 로그인·로그아웃 단추는 오른쪽 끝에 붙어 있습니다 */
+@media (max-width:640px){
+  header .nav{-webkit-mask-image:none;mask-image:none;padding-right:0}
+  .nav > .login-out{position:sticky;right:0;z-index:2;align-self:stretch;padding:0 12px 0 22px;gap:4px;background:linear-gradient(90deg,rgba(16,41,31,0),#163528 20px)}
+  header.solid .nav > .login-out{background:linear-gradient(90deg,rgba(251,250,246,0),#fbfaf6 20px)}
+  .nav > .login-out .login-state{display:none}
+  .nav > .login-out .login-pill{padding:0 11px}
+  .nav > .login-out .login-pill.out{background:rgba(255,255,255,.12)}
+  header.solid .nav > .login-out .login-pill.out{background:#fff}
 }

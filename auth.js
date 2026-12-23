@@ -38,7 +38,13 @@
   </div>`;
   document.body.appendChild(gate);
   const lgBody = gate.querySelector('#lgBody');
-  const slot = document.getElementById('loginSlot') || document.createElement('span');
+  let slot = document.getElementById('loginSlot') || document.createElement('span');
+  // 로그인 칸은 메뉴 줄 끝에서 떼어 내 오른쪽에 따로 둡니다. (메뉴가 길어져도 로그아웃 단추가 밀려 가려지지 않게)
+  if (slot.tagName === 'LI' && slot.closest('.nav')) {
+    const box = document.createElement('div');
+    box.id = 'loginSlot'; box.className = 'login-li login-out'; box.hidden = slot.hidden;
+    slot.closest('.nav').appendChild(box); slot.remove(); slot = box;
+  }
   const changed = () => document.dispatchEvent(new CustomEvent('sr-login', {detail: loginGet()}));
   let loginKind = 'gen', loginPending = null;   // loginPending: 비밀번호 확인 후 이름을 기다리는 중 {pw, status}
 
