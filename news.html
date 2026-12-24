@@ -80,6 +80,17 @@
   .ag-it .act{margin-left:auto;display:flex;gap:4px;flex:none}
   .ag-it .act button{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:none;font-size:12.5px;cursor:pointer}
   .ag-it .act .x{color:#b3402e}
+  .ev-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  .jubo-ev .je-title{font-size:16px}
+  .jubo-ev .je-note{margin-top:4px;font-size:13.5px;color:var(--sub)}
+  .je-list{display:grid;gap:10px;margin-top:14px}
+  .je-row{display:grid;grid-template-columns:auto 150px 120px 1fr 92px;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+  .je-row.dup{opacity:.55}
+  .je-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--pine)}
+  .je-row .field{margin:0;height:38px;padding:0 10px;font-size:14px}
+  .je-row .src{grid-column:2/-1;font-size:12.5px;color:var(--sub)}
+  .je-row .src em{font-style:normal;color:var(--gold)}
+  @media (max-width:700px){ .je-row{grid-template-columns:auto 1fr 1fr} .je-row .t{grid-column:2/-1} .je-row .c{grid-column:2/3} }
   .ev-form{display:none;margin-top:18px;padding:22px;border-radius:8px;background:#fff;border:1px solid var(--gold)}
   .ev-form.show{display:block}
   .ev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -222,7 +233,14 @@
     <section class="panel" id="p-calendar">
       <div class="sec-head">
         <div><div class="eyebrow">Calendar</div><h2>이달의 일정</h2></div>
-        <button type="button" class="btn adm-only" id="evAdd"><svg><use href="#i-plus"/></svg>일정 넣기</button>
+        <div class="ev-btns"><button type="button" class="btn line adm-only" id="evJubo">📋 주보 소식에서 가져오기</button><button type="button" class="btn adm-only" id="evAdd"><svg><use href="#i-plus"/></svg>일정 넣기</button></div>
+      </div>
+      <div class="ev-form jubo-ev" id="juboEv">
+        <b class="je-title">주보 소식 나눔에서 찾은 날짜 있는 일정</b>
+        <p class="je-note" id="jeNote">불러오는 중…</p>
+        <div class="je-list" id="jeList"></div>
+        <div class="row-btns"><button type="button" class="btn line" id="jeCancel">닫기</button><button type="button" class="btn" id="jeSave">고른 일정 넣기</button></div>
+        <div class="msg" id="jeMsg" role="status"></div>
       </div>
       <form class="ev-form" id="evForm">
         <div class="ev-grid">
@@ -488,6 +506,9 @@
       if (isAdmin() && $('evForm').classList.contains('show') && !$('evForm').dataset.id) { $('evForm').start.value = selDay; }
     });
     $('evAdd').onclick = () => openForm({ start: selDay });
+    $('evJubo').onclick = () => juboEvents();
+    $('jeCancel').onclick = () => $('juboEv').classList.remove('show');
+    $('jeSave').onclick = saveJuboEvents;
     $('evCancel').onclick = () => $('evForm').classList.remove('show');
     $('agList').addEventListener('click', async e => {
       const b = e.target.closest('[data-ev]'); if (!b) return;
@@ -514,6 +535,86 @@
       } catch (err) { m.className = 'msg'; m.textContent = err.message || '저장하지 못했습니다.'; }
     });
     loadMonth();
+  }
+  /* 주보 '소식 나눔'에서 날짜가 있는 알림을 찾아 일정 후보로 보여 줍니다 (관리자가 확인하고 골라서 넣습니다)
+     - 가장 최근 주보 글에 '1. …' 처럼 번호 붙은 줄이 있으면 그것을, 없으면 jubo-news.json 을 읽습니다.
+     - '12월 25일(금) 오전 11시' 같은 날짜·시간을 찾고, '오늘'은 그 주보의 날짜로 봅니다. */
+  async function juboSource() {
+    const fromBody = b => String(b || '').split(/\r?\n/).map(l => /^\s*(\d{1,2})\s*[.)]\s*(.+)$/.exec(l)).filter(Boolean).map(m => m[2].trim());
+    let title = '', items = [];
+    try { const out = await SR.getJSON({ action: 'board', board: 'bulletin' }); const p = (out.ok && out.posts || [])[0]; if (p) { title = p.title; items = fromBody(p.body); } } catch (e) {}
+    if (!items.length) {
+      try { const j = await fetch('jubo-news.json', { cache: 'no-store' }).then(r => r.json()); if (!title || title === j.title) { title = j.title; items = j.items || []; } } catch (e) {}
+    }
+    return { title, items };
+  }
+  function parseJubo(title, items) {
+    const t = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/.exec(title || ''), now = new Date();
+    const by = t ? +t[1] : now.getFullYear(), bm = t ? +t[2] : now.getMonth() + 1, bd = t ? +t[3] : now.getDate();
+    const pad = n => String(n).padStart(2, '0');
+    const out = [];
+    items.forEach(text => {
+      const i = text.indexOf(':'), label = (i > 0 ? text.slice(0, i) : text.slice(0, 14)).replace(/\s+/g, ' ').trim(), rest = i > 0 ? text.slice(i + 1) : text;
+      const dates = [...rest.matchAll(/(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일/g)].map(m => {
+        const mo = +m[2]; let y = m[1] ? +m[1] : by; if (!m[1] && mo < bm - 6) y++;   // 12월 주보의 '1월 3일'은 다음 해
+        return `${y}-${pad(mo)}-${pad(+m[3])}`;
+      });
+      if (!dates.length && /오늘/.test(rest)) dates.push(`${by}-${pad(bm)}-${pad(bd)}`);
+      if (!dates.length) return;
+      const tm = /(오전|오후|저녁|새벽)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*(반))?/.exec(rest);
+      const time = tm ? `${tm[1]} ${tm[2]}시${tm[3] ? ' ' + tm[3] + '분' : tm[4] ? ' 30분' : ''}` : (/오후\s*예배\s*(후|중)/.exec(rest) || [''])[0].replace(/\s+/g, ' ');
+      // '…을 …까지 제출' 같은 알림은 '무엇 제출 마감'으로 이름을 붙입니다 (예: 감사 → 회계장부 제출 마감)
+      const due = /([가-힣]+)[을를]\s*[^.]*?까지[^.]*?(제출|신청|접수|등록|납부)/.exec(rest);
+      const name = due ? `${due[1].replace(/[을를]$/, '')} ${due[2]} 마감` : label;
+      const cat = /모임|회의|당회|회\s*$/.test(label) ? '모임' : /발표|축하|시상|잔치|행사/.test(label) ? '행사' : /선교/.test(label) ? '선교' : /교육|훈련|반$/.test(label) ? '교육' : /예배/.test(label) ? '예배' : '행사';
+      dates.forEach(d => out.push({ start: d, end: d, time, title: name, cat, place: '', memo: text }));
+    });
+    return out;
+  }
+  let jeCands = [];
+  async function juboEvents() {
+    const box = $('juboEv'), list = $('jeList'), note = $('jeNote');
+    $('evForm').classList.remove('show'); box.classList.add('show'); $('jeMsg').textContent = '';
+    list.innerHTML = ''; note.textContent = '주보 소식을 읽는 중…';
+    const { title, items } = await juboSource();
+    jeCands = parseJubo(title, items);
+    if (!items.length) { note.textContent = '최근 주보에서 소식 나눔을 찾지 못했습니다. 주보 글 내용에 "1. …" 처럼 번호를 붙여 소식을 적어 주시면 읽을 수 있습니다.'; return; }
+    if (!jeCands.length) { note.textContent = `${title}의 소식 나눔 ${items.length}가지에서 날짜가 있는 일정을 찾지 못했습니다.`; return; }
+    // 이미 달력에 같은 날 같은 이름의 일정이 있으면 빼 둡니다
+    let have = [];
+    try {
+      const ds = jeCands.map(c => c.start).sort();
+      const o = await SR.getJSON({ action: 'events', from: ds[0], to: ds[ds.length - 1] }); have = o.ok ? o.events || [] : [];
+    } catch (e) {}
+    const today = ymd(new Date());
+    note.textContent = `${title} 소식 나눔 ${items.length}가지 중 날짜가 있는 일정 ${jeCands.length}가지를 찾았습니다. 날짜·시간·이름을 확인하고 넣을 일정을 고르세요.`;
+    list.innerHTML = jeCands.map((c, i) => {
+      const dup = have.some(h => h.start === c.start && h.title === c.title), on = !dup && c.start >= today;
+      return `<div class="je-row${dup ? ' dup' : ''}" data-i="${i}">
+        <input type="checkbox" ${on ? 'checked' : ''} aria-label="이 일정 넣기">
+        <input class="field" type="date" name="start" value="${c.start}" aria-label="날짜">
+        <input class="field" name="time" value="${esc(c.time)}" placeholder="시간" aria-label="시간">
+        <input class="field t" name="title" value="${esc(c.title)}" maxlength="80" aria-label="일정 이름">
+        <select class="field c" name="cat" aria-label="구분">${Object.keys(CATS).map(k => `<option${k === c.cat ? ' selected' : ''}>${k}</option>`).join('')}</select>
+        <div class="src">${dup ? '<em>이미 달력에 있음 · </em>' : c.start < today ? '<em>지난 날짜 · </em>' : ''}${esc(c.memo)}</div>
+      </div>`;
+    }).join('');
+  }
+  async function saveJuboEvents() {
+    const rows = [...$('jeList').querySelectorAll('.je-row')].filter(r => r.querySelector('input[type=checkbox]').checked);
+    const m = $('jeMsg');
+    if (!rows.length) { m.className = 'msg'; m.textContent = '넣을 일정을 하나 이상 골라 주세요.'; return; }
+    m.className = 'msg ok'; let done = 0;
+    for (const r of rows) {
+      const c = jeCands[+r.dataset.i], v = n => r.querySelector(`[name=${n}]`).value.trim();
+      const ev = { id: '', start: v('start'), end: v('start'), time: v('time'), title: v('title'), place: '', cat: v('cat'), memo: c.memo };
+      m.textContent = `넣는 중… (${done + 1}/${rows.length})`;
+      try { const out = await SR.postJSON({ action: 'setevent', event: ev, adminPassword: me().pw }); if (!out.ok) throw new Error(out.error); done++; r.classList.add('dup'); r.querySelector('input[type=checkbox]').checked = false; }
+      catch (err) { m.className = 'msg'; m.textContent = `'${ev.title}' 일정을 넣지 못했습니다: ${err.message || ''}`; return; }
+    }
+    m.textContent = `일정 ${done}가지를 달력에 넣었습니다.`; evCache = {};
+    const first = pd(rows.length ? $('jeList').querySelector('.je-row.dup [name=start]').value : selDay);
+    selDay = ymd(first); view = new Date(first.getFullYear(), first.getMonth(), 1); loadMonth();
   }
   function openForm(ev) {
     const f = $('evForm');
