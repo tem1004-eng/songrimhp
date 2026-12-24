@@ -64,12 +64,7 @@
   /* 붓글씨 글꼴이 다 불러와진 뒤에 제목을 부드럽게 보여 줍니다 (다른 글꼴로 잠깐 보였다 바뀌지 않게) */
   html.js-font-wait .hero h1{opacity:0}
   .hero h1{transition:opacity .45s ease}
-  /* 첫 화면 연출: 글자 조각들이 사방에서 날아와 제목을 완성 → 파도타기 한 번 */
-  html.intro-pending .hero h1 .ch{color:transparent}
-  html.intro-pending .hero h1 .ink{background-size:0% .36em}
-  .hero h1 .ink.bar-in{transition:background-size .9s cubic-bezier(.3,.7,.2,1)}
-  .hero h1 .ch{position:relative}
-  .hero h1 .ch .shard{position:absolute;inset:0;pointer-events:none;will-change:transform,opacity}
+
   /* 마우스를 올린 글자가 위로 올라갔다가, 마우스가 떠나면 내려옵니다 */
   .hero h1 .ch{display:inline-block;transition:transform 1.1s cubic-bezier(.33,0,.2,1);will-change:transform}
   /* 올린 글자는 높이, 바로 옆 글자는 반쯤, 그 옆은 조금 → 파도처럼 */
@@ -1003,50 +998,19 @@
   })();
 </script>
 <script>
-/* 첫 화면 연출: '사마리아를 넘어 땅 끝까지' 글자 조각들이 사방에서 날아와 글자를 완성하고, 다 모이면 파도타기 한 번 */
+/* 첫 화면 연출: 붓글씨 제목이 나타나면 글자들이 앞에서부터 파도타기를 한 번 합니다 */
 (() => {
   const root = document.documentElement;
   const h1 = document.querySelector('.hero h1'); if (!h1) return;
-  const ink = h1.querySelector('.ink'), chs = [...h1.querySelectorAll('.ch')];
-  if (!root.classList.contains('intro-pending') || !chs.length || !h1.animate) { root.classList.remove('intro-pending'); return; }
-  // 한 글자를 가운데 한 점에서 부채꼴로 다섯 조각으로 나눕니다
-  const SHARDS = ['0 0,60% 0,40% 45%', '60% 0,100% 0,100% 40%,40% 45%', '100% 40%,100% 100%,55% 100%,40% 45%', '55% 100%,0 100%,40% 45%', '0 100%,0 0,40% 45%'];
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const play = () => {
-    const R = Math.max(innerWidth, innerHeight) * 0.75;
-    let last = 0;
-    const anims = [];
-    chs.forEach((ch, i) => {
-      const color = getComputedStyle(ch.parentElement).color;
-      SHARDS.forEach(poly => {
-        const sh = document.createElement('span');
-        sh.className = 'shard'; sh.textContent = ch.textContent; sh.style.color = color;
-        sh.style.clipPath = sh.style.webkitClipPath = `polygon(${poly})`;
-        ch.appendChild(sh);
-        const ang = rnd(0, Math.PI * 2), dist = R * rnd(.55, 1.05);
-        const dur = rnd(1700, 2400), delay = i * 90 + rnd(0, 450);
-        last = Math.max(last, dur + delay);
-        anims.push(sh.animate([
-          { transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist}px) rotate(${rnd(-540, 540)}deg) scale(${rnd(.4, 1.8)})`, opacity: 0 },
-          { opacity: 1, offset: .18 },
-          { transform: 'none', opacity: 1 }
-        ], { duration: dur, delay, easing: 'cubic-bezier(.25,.6,.3,1)', fill: 'both' }));
-      });
-    });
-    // 조각이 다 모이면: 진짜 글자로 바꾸고, 하이라이트 바를 그은 뒤, 파도타기 한 번
-    setTimeout(() => {
-      root.classList.remove('intro-pending');
-      h1.querySelectorAll('.shard').forEach(x => x.remove());
-      if (ink) { ink.classList.add('bar-in'); setTimeout(() => ink.classList.remove('bar-in'), 1000); }
-      setTimeout(() => chs.forEach((ch, i) => ch.animate([
-        { transform: 'translateY(0)' }, { transform: 'translateY(-.42em)', offset: .42 }, { transform: 'translateY(0)' }
-      ], { duration: 760, delay: i * 85, easing: 'ease-in-out' })), 450);
-    }, last + 60);
+  const chs = [...h1.querySelectorAll('.ch')];
+  const start = () => {
+    root.classList.remove('intro-pending');
+    if (!chs.length || !h1.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setTimeout(() => chs.forEach((ch, i) => ch.animate([
+      { transform: 'translateY(0)' }, { transform: 'translateY(-.42em)', offset: .42 }, { transform: 'translateY(0)' }
+    ], { duration: 760, delay: i * 85, easing: 'ease-in-out' })), 600);
   };
-  // 붓글씨 글꼴이 준비된 뒤에 시작합니다
-  const go = () => requestAnimationFrame(() => requestAnimationFrame(play));
-  if (window.__srFontReady) go(); else document.addEventListener('sr-font-ready', go, { once: true });
-  setTimeout(() => { if (root.classList.contains('intro-pending') && !h1.querySelector('.shard')) root.classList.remove('intro-pending'); }, 6000);
+  if (window.__srFontReady) start(); else document.addEventListener('sr-font-ready', start, { once: true });
 })();
 </script>
 </body>
