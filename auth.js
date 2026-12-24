@@ -5,7 +5,7 @@
      구미은혜로교회(gmgc.kr)와 같은 방식입니다.
      - 비밀번호: 휴대폰 뒷자리 4자리 (일반) / 관리자 비밀번호 (관리자)
      - 처음 쓰는 비밀번호면 이름을 한 번 묻고, 이 기기에서는 다음부터 바로 로그인됩니다.
-     - 일반 로그인은 이 기기에 계속 기억되고(로그아웃 전까지), 관리자 로그인은 이 창을 닫으면 풀립니다.
+     - 일반 로그인과 관리자 로그인 모두 이 기기에 계속 기억됩니다(로그아웃을 누르기 전까지). 창을 닫았다 다시 와도 로그인된 채로 열립니다.
      회원 정보는 구글 Apps Script(apps-script/Code.gs)에 저장됩니다. 설치 후 아래 API_URL에 웹 앱 주소를 넣으세요.
      주소를 넣기 전에는 로그인 기능이 화면에 나타나지 않습니다. */
   const API_URL = 'https://script.google.com/macros/s/AKfycbw94zdpj2XY98gYdoW3PL6uZfnMFoXICI4ZyF6krzqfQtMnjrsdx61swnPohiFAmgg/exec';
@@ -109,7 +109,7 @@
       if (loginKind === 'adm') {
         const out = await postJSON({action: 'check', adminPassword: pw});
         if (!(out.ok && out.admin)) { err.className = 'lg-err'; err.textContent = '관리자 비밀번호가 맞지 않습니다.'; return; }
-        loginSet({kind: 'adm', pw, name: out.name || '관리자', rank: out.rank || 0}, false);
+        loginSet({kind: 'adm', pw, name: out.name || '관리자', rank: out.rank || 0}, true);
         return finish();
       }
       const out = await postJSON({action: 'login', password: pw});
