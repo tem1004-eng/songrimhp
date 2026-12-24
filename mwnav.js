@@ -24,6 +24,16 @@
   header.solid .mw-sub a:hover,header.solid .mw-sub a.on{color:var(--ink,#1b1b1b)}
   header.solid .mw-sub a::after{background:var(--pine,#10291f)}
   body.mw .p-top,body.mw .hy-top{padding-top:150px}
+  /* 제목 부분 배경: 십자가 · 성경 · 세계 지도 (메뉴 아래에서 시작해 위쪽은 부드럽게 스며들고, 글씨가 잘 보이게 어두운 막을 덮습니다) */
+  body.mw .p-top,body.mw .hy-top{isolation:isolate;overflow:hidden}
+  body.mw .p-top::before,body.mw .hy-top::before{content:"";position:absolute;left:0;right:0;top:var(--mw-hh,106px);height:max(340px,calc(100vw / 2.21));z-index:-2;pointer-events:none;
+    background:url(img/mission-hero.jpg) 22% 50%/cover no-repeat;background-image:image-set(url(img/mission-hero.webp) type("image/webp"),url(img/mission-hero.jpg) type("image/jpeg"));
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.5) 40px,#000 110px,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.5) 40px,#000 110px,#000 72%,transparent 100%)}
+  body.mw .p-top::after,body.mw .hy-top::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(8,30,22,.45) 0%,rgba(8,30,22,.28) 45%,rgba(8,30,22,.05) 100%)}
+  body.mw .hy-top::after{background:linear-gradient(90deg,rgba(8,30,22,.45) 0%,rgba(8,30,22,.28) 45%,rgba(8,30,22,.05) 100%)}
+  body.mw .p-top .wrap,body.mw .hy-top .wrap{position:relative}
+  body.mw .p-top h1,body.mw .hy-top h1,body.mw .p-top .lead,body.mw .hy-top .lead{text-shadow:0 2px 14px rgba(0,20,12,.55)}
   @media (max-width:640px){
     .mw-sub{height:38px;padding:0 12px}
     .mw-sub .mw-lab{margin-right:6px;padding-right:10px;font-size:12px}
@@ -32,6 +42,9 @@
     body.mw .p-top,body.mw .hy-top{padding-top:134px}
   }`;
   document.head.appendChild(st);
+  const fitHH = () => document.documentElement.style.setProperty('--mw-hh', Math.round(header.getBoundingClientRect().height) + 'px');
+  addEventListener('resize', fitHH); if (window.ResizeObserver) new ResizeObserver(fitHH).observe(header);
+  requestAnimationFrame(fitHH);
   const nav = document.createElement('nav');
   nav.className = 'mw-sub'; nav.setAttribute('aria-label', '선교·말씀 메뉴');
   nav.innerHTML = '<span class="mw-lab">선교·말씀</span>' + PAGES.map(([f, t]) => `<a href="${f}"${f === here ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
