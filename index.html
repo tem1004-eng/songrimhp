@@ -371,6 +371,44 @@
   .v-tk-win li b{flex:none;min-width:1.4em;font-weight:700;color:var(--gold2)}
   .v-tk-win li span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .v-track.fancy .v-card.sm .v-ticker{display:none}
+  /* 이달의 일정 칸: 이번 달 작은 달력 (일정 있는 날은 색 점) + 다가오는 일정 한 줄 */
+  .cal-card h3 small{margin-left:8px;font-size:.62em;font-weight:500;color:var(--gold2)}
+  .mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;margin-top:8px;font-size:11px;line-height:1;text-align:center}
+  .mcal b{font-weight:600;font-size:10px;color:rgba(255,255,255,.55);padding-bottom:3px}
+  .mcal b:first-child{color:#ff9d8a}
+  .mcal span{position:relative;padding:3px 0 6px;color:rgba(255,255,255,.88);border-radius:4px}
+  .mcal span.sun{color:#ff9d8a}
+  .mcal span.out{visibility:hidden}
+  .mcal span.today{background:rgba(255,255,255,.18);font-weight:700}
+  .mcal span.ev::after{content:"";position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dot,var(--gold2))}
+  .mcal-next{margin-top:6px;font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mcal-next b{color:var(--gold2);font-weight:600;margin-right:4px}
+  /* PC·태블릿에서는 카드 크기가 바뀌므로, 카드 높이에 맞춰 달력을 줄입니다 */
+  .v-track.fancy .v-card.cal-card{container-type:size}
+  .v-track.fancy .cal-card .v-ic{display:none}
+  .v-track.fancy .cal-card .v-go{margin-top:8px}
+  @container (max-height:330px){
+    .cal-card h3{font-size:19px!important}
+    .cal-card .mcal{margin-top:4px;font-size:10px}
+    .cal-card .mcal b{font-size:9px;padding-bottom:1px}
+    .cal-card .mcal span{padding:2px 0 4px}
+    .cal-card .mcal-next{display:none}
+  }
+  @container (max-height:270px){
+    .cal-card .v-no{display:none}
+    .cal-card h3{font-size:16px!important}
+    .cal-card h3 small{display:none}
+    .cal-card .mcal{margin-top:2px;font-size:9px}
+    .cal-card .mcal b{display:none}
+    .cal-card .mcal span{padding:1px 0 3px}
+    .cal-card .mcal span.ev::after{width:4px;height:4px;margin-left:-2px;bottom:0}
+    .cal-card .v-go{margin-top:4px}
+  }
+  @container (max-height:200px){ .cal-card .mcal{display:none} .cal-card .mcal-next{display:block;white-space:normal} }
+  /* 교회소식 칸도 카드가 낮을 때는 종 그림을 숨겨 제목과 겹치지 않게 */
+  .v-track.fancy .v-card.news-card{container-type:size}
+  @container (max-height:300px){ .news-card .v-ic{display:none} .news-card .v-tk-win{height:3.9em} }
+  .v-track.fancy .v-card.sm .mcal,.v-track.fancy .v-card.sm .mcal-next{display:none}
   .v-notice{margin-top:8px;display:grid;gap:2px}
   .v-notice li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.14);font-size:13.5px;line-height:1.45}
   .v-notice li:first-child{border-top:0}
@@ -494,10 +532,11 @@
       <a class="v-card rot-v" data-rot="course" href="#disciple" style="--bg:linear-gradient(150deg,#2c5e4b,#10291f)"><div class="v-slides" aria-hidden="true"></div><span class="v-no">01</span><svg class="v-ic"><use href="#i-book"/></svg><h3>제자양육</h3><p class="rot-line">새가족반부터 사역자반까지, 5단계로 함께 자라 갑니다</p><p class="gen-names"><span data-d="newcomer">새가족반</span> · <span data-d="assurance">확신반</span> · <span data-d="growth">성장반</span> · <span data-d="disciple">제자반</span> · <span data-d="minister">사역자반</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
       <a class="v-card rot-v" data-rot="gen" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><div class="v-slides" aria-hidden="true"></div><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p class="gen-names"><span data-d="infant">영아부</span> · <span data-d="kids">주일학교</span> · <span data-d="youth">중고등부</span> · <span data-d="young">청년부</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
       <a class="v-card news-card" href="news.html?t=notice" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p class="v-notice-def">공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><ul class="v-notice" hidden></ul><div class="v-ticker" hidden><small class="v-tk-head"></small><div class="v-tk-win"><ol></ol></div></div><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card cal-card" href="news.html?t=calendar" style="--bg:linear-gradient(150deg,#2f4f63,#122330)"><span class="v-no">04</span><svg class="v-ic"><use href="#i-cal"/></svg><h3>이달의 일정</h3><div class="mcal" aria-hidden="true"></div><p class="mcal-next"></p><span class="v-go">일정 모두 보기<svg><use href="#i-arrow"/></svg></span></a>
       <div class="v-card video" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)">
         <!-- 구미송림교회 유튜브 채널(UCmUaO671PLcRWQmWs-qhLdg)의 업로드 목록: 새 설교가 올라오면 자동으로 맨 앞에 나옵니다 -->
         <div class="v-player"><iframe src="https://www.youtube.com/embed/videoseries?list=UUmUaO671PLcRWQmWs-qhLdg&amp;rel=0&amp;playsinline=1" title="구미송림교회 예배영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-        <span class="v-no">04</span>
+        <span class="v-no">05</span>
         <h3>예배영상</h3>
         <p>최신 주일 설교부터 차례로 이어서 볼 수 있습니다</p>
         <a class="v-go" href="https://www.youtube.com/channel/UCmUaO671PLcRWQmWs-qhLdg/videos" target="_blank" rel="noopener">유튜브 채널에서 보기<svg><use href="#i-arrow"/></svg></a>
@@ -952,6 +991,33 @@
 </script>
 <script src="auth.js" data-gate="auto"></script>
 <script>
+  /* 가운데 뷰어 '이달의 일정' 칸: 이번 달 달력에 교회 일정이 있는 날을 색 점으로 보여 주고, 다가오는 일정 하나를 적습니다 */
+  (function () {
+    const CATS = { '예배': '#7fd1a8', '행사': '#f0c36a', '교육': '#8fb6e8', '선교': '#f09a80', '모임': '#c7a6f0', '기타': '#c9cfcc' };
+    const pad = n => String(n).padStart(2, '0'), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const t = new Date(), y = t.getFullYear(), m = t.getMonth(), first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+    const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const draw = events => {
+      let html = ['일', '월', '화', '수', '목', '금', '토'].map(d => `<b>${d}</b>`).join('');
+      for (let i = 0; i < first.getDay(); i++) html += '<span class="out">0</span>';
+      for (let d = 1; d <= last.getDate(); d++) {
+        const k = `${y}-${pad(m + 1)}-${pad(d)}`, ev = events.find(e => e.start <= k && e.end >= k);
+        const cls = [new Date(y, m, d).getDay() === 0 && 'sun', d === t.getDate() && 'today', ev && 'ev'].filter(Boolean).join(' ');
+        html += `<span class="${cls}"${ev ? ` style="--dot:${CATS[ev.cat] || CATS['기타']}" title="${esc(ev.title)}"` : ''}>${d}</span>`;
+      }
+      const today = ymd(t), next = events.filter(e => e.end >= today).sort((a, b) => a.start < b.start ? -1 : 1)[0];
+      const nextHTML = next ? `<b>${+next.start.slice(5, 7)}.${+next.start.slice(8)}</b>${esc(next.title)}${next.time ? ' · ' + esc(next.time) : ''}` : '이번 달 교회 일정을 달력에서 확인하세요';
+      document.querySelectorAll('.v-card.cal-card').forEach(c => {
+        c.querySelector('h3').innerHTML = `이달의 일정<small>${y}년 ${m + 1}월</small>`;
+        c.querySelector('.mcal').innerHTML = html;
+        c.querySelector('.mcal-next').innerHTML = nextHTML;
+      });
+    };
+    draw([]);
+    if (!window.SR || !SR.configured) return;
+    SR.getJSON({ action: 'events', from: ymd(first), to: ymd(new Date(y, m + 1, 14)) })
+      .then(out => { if (out.ok) draw(out.events || []); }).catch(() => {});
+  })();
   /* 가운데 뷰어 '교회소식' 칸: 가장 최근 주보의 '소식 나눔' 알림을 1번부터 차례로 위로 올리며 보여 줍니다.
      주보 글 내용에 '1. …' '2. …'처럼 번호 붙은 줄이 있으면 그것을, 없으면 jubo-news.json(주보에서 옮겨 적은 소식)을 씁니다. */
   (function () {
