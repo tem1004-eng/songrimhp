@@ -178,8 +178,9 @@
   #disciple{position:relative;isolation:isolate;overflow:hidden}
   #disciple::before,#disciple::after{content:"";position:absolute;left:0;right:0;top:0;height:clamp(340px,46vw,600px);pointer-events:none;
     -webkit-mask-image:linear-gradient(180deg,#000 0,#000 68%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 68%,transparent 100%)}
-  #disciple::before{z-index:-2;background:url(img/disciple-hero.jpg) 50% 30%/cover no-repeat;background-image:image-set(url(img/disciple-hero.webp) type("image/webp"),url(img/disciple-hero.jpg) type("image/jpeg"))}
-  #disciple::after{z-index:-1;background:linear-gradient(90deg,rgba(250,248,243,.93) 0%,rgba(250,248,243,.8) 30%,rgba(250,248,243,.25) 55%,rgba(250,248,243,0) 75%)}
+  #disciple::before{z-index:-2;filter:saturate(.5) contrast(.7) brightness(1.25) sepia(.15);background:url(img/disciple-hero.jpg) 50% 30%/cover no-repeat;background-image:image-set(url(img/disciple-hero.webp) type("image/webp"),url(img/disciple-hero.jpg) type("image/jpeg"))}
+  /* 그림 전체를 크림색으로 연하게 덮어 다음세대 수채화처럼 은은한 배경이 되게 합니다 (왼쪽 제목 쪽은 조금 더 밝게) */
+  #disciple::after{z-index:-1;background:linear-gradient(90deg,rgba(250,248,243,.88) 0%,rgba(250,248,243,.72) 32%,rgba(250,248,243,.45) 60%,rgba(250,248,243,.38) 100%)}
   #disciple > .wrap > .reveal:first-child{min-height:calc(clamp(340px,46vw,600px) - 200px)}
   #disciple > .wrap > .reveal:first-child .desc{max-width:400px}
   /* 휴대폰: 제목과 설명 아래에 그림이 오도록 */
@@ -188,7 +189,7 @@
     #disciple::before,#disciple::after{top:var(--dz-top,230px);height:280px;
       -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 72%,transparent 100%)}
     #disciple::before{background-position:50% 40%}
-    #disciple::after{display:none}
+    #disciple::after{background:rgba(250,248,243,.35)}
     #disciple > .wrap > .reveal:first-child{min-height:calc(var(--dz-top,230px) + 210px)}
   }
   /* 선교와 말씀 위쪽 배경: 선교·말씀 안쪽 페이지와 같은 십자가·성경·세계 지도 그림 (왼쪽은 밝은 막으로 제목이 잘 보이게) */

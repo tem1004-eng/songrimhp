@@ -25,6 +25,9 @@
   .d-hero .ph-mark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(34vw,180px);height:min(34vw,180px);color:rgba(230,207,155,.35)}
   .d-hero .ph-mark.hide{display:none}
   .d-hero h1,.d-hero .motto,.d-hero .kicker{text-shadow:0 2px 14px rgba(0,0,0,.6)}
+  /* 기본 그림은 색을 연하게 풀어서 보여 줍니다 */
+  .d-hero .photo.soft{filter:saturate(.55) contrast(.7) brightness(1.3) sepia(.1)}
+  .d-hero.soft::after{background:linear-gradient(180deg,rgba(var(--shade),.1) 0%,rgba(var(--shade),0) 35%,rgba(var(--shade),.35) 62%,rgba(var(--shade),.85) 100%)}
   .d-hero .wrap{position:relative;z-index:1;width:100%;padding-top:120px;padding-bottom:40px}
   .kicker{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--gold2);text-transform:uppercase}
   .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
@@ -329,6 +332,7 @@
     // 올린 사진이 없으면 기본 그림(예수님과 제자들의 식탁)을 보여 줍니다
     const own = look.photo || autoPhoto, src = own || 'img/disciple-hero.jpg';
     SRStyle.apply(look.theme); img.style.objectPosition = own ? `50% ${look.focus ?? 50}%` : '50% 30%';
+    img.classList.toggle('soft', !own); img.closest('.d-hero').classList.toggle('soft', !own);
     if (src) { img.src = src; img.alt = own ? `${D.name} 대표 사진` : '예수님과 제자들의 식탁 그림'; img.hidden = false; $('dMark').classList.add('hide'); }
     else { img.hidden = true; $('dMark').classList.remove('hide'); }
     $('dPurpose').textContent = info.purpose || D.purpose;
