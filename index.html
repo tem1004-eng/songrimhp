@@ -383,32 +383,37 @@
   .mcal span.ev::after{content:"";position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dot,var(--gold2))}
   .mcal-next{margin-top:6px;font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mcal-next b{color:var(--gold2);font-weight:600;margin-right:4px}
-  /* PC·태블릿에서는 카드 크기가 바뀌므로, 카드 높이에 맞춰 달력을 줄입니다 */
-  .v-track.fancy .v-card.cal-card{container-type:size}
-  .v-track.fancy .cal-card .v-ic{display:none}
-  .v-track.fancy .cal-card .v-go{margin-top:8px}
-  @container (max-height:330px){
-    .cal-card h3{font-size:19px!important}
-    .cal-card .mcal{margin-top:4px;font-size:10px}
-    .cal-card .mcal b{font-size:9px;padding-bottom:1px}
-    .cal-card .mcal span{padding:2px 0 4px}
-    .cal-card .mcal-next{display:none}
-  }
-  @container (max-height:270px){
-    .cal-card .v-no{display:none}
-    .cal-card h3{font-size:16px!important}
-    .cal-card h3 small{display:none}
-    .cal-card .mcal{margin-top:2px;font-size:9px}
-    .cal-card .mcal b{display:none}
-    .cal-card .mcal span{padding:1px 0 3px}
-    .cal-card .mcal span.ev::after{width:4px;height:4px;margin-left:-2px;bottom:0}
-    .cal-card .v-go{margin-top:4px}
-  }
-  @container (max-height:200px){ .cal-card .mcal{display:none} .cal-card .mcal-next{display:block;white-space:normal} }
-  /* 교회소식 칸도 카드가 낮을 때는 종 그림을 숨겨 제목과 겹치지 않게 */
+  /* PC·태블릿: 카드 크기가 계속 바뀌므로 달력이 카드 전체를 쓰고, 글씨도 카드 크기에 맞춰 커지고 작아집니다 */
+  .v-track.fancy .v-card.cal-card{container-type:size;justify-content:flex-start;padding:18px 18px 16px}
+  .v-track.fancy .cal-card .v-ic,.v-track.fancy .cal-card .v-no{display:none}
+  .v-track.fancy .cal-card h3{font-size:clamp(15px,7cqh,24px)}
+  .v-track.fancy .cal-card .mcal{flex:1;margin-top:1.5cqh;grid-auto-rows:1fr;align-items:center;font-size:clamp(9px,4.6cqh,15px)}
+  .v-track.fancy .cal-card .mcal b{font-size:.82em;padding:0}
+  .v-track.fancy .cal-card .mcal span{padding:0;display:flex;align-items:center;justify-content:center;height:100%}
+  .v-track.fancy .cal-card .mcal span.ev::after{bottom:4%}
+  .v-track.fancy .cal-card .mcal-next{font-size:clamp(11px,4.2cqh,14px);margin-top:1cqh}
+  .v-track.fancy .cal-card .v-go{margin-top:1cqh}
+  @container (max-height:240px){ .cal-card .mcal-next{display:none} .cal-card h3 small{display:none} }
+  /* 교회소식 칸: 소식 나눔이 카드 아래쪽만이 아니라 남는 높이를 모두 써서 여러 줄 보이게 합니다 */
   .v-track.fancy .v-card.news-card{container-type:size}
-  @container (max-height:300px){ .news-card .v-ic{display:none} .news-card .v-tk-win{height:3.9em} }
-  .v-track.fancy .v-card.sm .mcal,.v-track.fancy .v-card.sm .mcal-next{display:none}
+  .v-track.fancy .news-card .v-ticker:not([hidden]){flex:1;display:flex;flex-direction:column;min-height:0}
+  .v-track.fancy .news-card .v-tk-win{flex:1;height:auto;min-height:3em}
+  .v-track.fancy .v-card.sm .mcal-next{display:none}
+  /* PC·태블릿: 모든 카드가 크든 작든 내용이 위에서부터 아래로 채워지고, 카드 크기에 맞춰 글씨·그림이 함께 커지고 작아집니다
+     (cqh = 카드 높이의 1%, cqw = 카드 폭의 1%) */
+  .v-track.fancy .v-card:not(.video){container-type:size;justify-content:flex-start;padding:50px 18px 16px}
+  .v-track.fancy .v-card:not(.video):not(.sm){padding:60px 22px 18px}
+  .v-track.fancy .v-card:not(.video) .v-no{top:20px;left:20px;font-size:11px}
+  .v-track.fancy .v-card:not(.video) .v-ic{top:16px;right:16px;width:clamp(30px,15cqh,56px);height:clamp(30px,15cqh,56px)}
+  .v-track.fancy .v-card:not(.video) h3{font-size:clamp(16px,min(10cqh,11cqw),34px)}
+  .v-track.fancy .v-card:not(.video) p{font-size:clamp(11.5px,min(5.4cqh,6cqw),18px)}
+  .v-track.fancy .rot-v .gen-names{font-size:clamp(11px,min(4.8cqh,5.6cqw),16px)}
+  .v-track.fancy .v-card:not(.video) .v-go{margin-top:auto;padding-top:max(8px,3cqh);font-size:clamp(12px,4.2cqh,14.5px)}
+  .v-track.fancy .rot-v .rot-line{min-height:0}
+  .v-track.fancy .v-card.cal-card,.v-track.fancy .v-card.cal-card:not(.sm){padding:16px 16px 14px}
+  .v-track.fancy .news-card .v-tk-head{font-size:clamp(10.5px,4cqh,13px)}
+  .v-track.fancy .news-card .v-tk-win{font-size:clamp(12px,min(5.4cqh,6cqw),18px)}
+  .v-track.fancy .v-card.sm .v-tk-head{display:none}
   .v-notice{margin-top:8px;display:grid;gap:2px}
   .v-notice li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.14);font-size:13.5px;line-height:1.45}
   .v-notice li:first-child{border-top:0}
