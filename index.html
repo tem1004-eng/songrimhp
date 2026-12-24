@@ -754,14 +754,14 @@
   }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
   /* 제목 하이라이트 바의 불빛
-     - 평소: 연한 빛이 1초에 한 번 왼쪽 끝 → 오른쪽 끝 → 왼쪽으로 오가며, 심장이 뛰듯 '쿵-쿵' 두 번 밝아졌다 잦아듭니다.
+     - 평소: 연한 빛이 1초 동안 왼쪽 끝 → 오른쪽 끝 → 왼쪽으로 오가고 1초 쉬기를 되풀이하며, 심장이 뛰듯 '쿵-쿵' 두 번 밝아졌다 잦아듭니다.
      - 마우스를 올리면: 빛이 밝아지고 마우스를 따라 움직입니다. 마우스가 떠나면 다시 심장박동으로 돌아갑니다. */
   (() => {
     const root = document.documentElement;
     const h = document.querySelector('.hero h1'), ink = h && h.querySelector('.ink');
     if (!ink) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const PERIOD = 1000;                                   // 1초에 한 번
+    const PERIOD = 2000;                                   // 1초 동안 오가고 1초 쉬기 (2초 묶음)
     const beat = ph => {                                   // 심장박동: 쿵(크게) - 쿵(작게) - 쉼
       const g = (c, w) => { let d = Math.abs(ph - c); d = Math.min(d, 1 - d); return Math.exp(-(d / w) * (d / w)); };
       return Math.min(1, g(0.02, .07) + .7 * g(0.24, .07));
@@ -776,8 +776,13 @@
       else if (hover) { tx = mx; tgi = 1; }
       else {
         const ph = (now % PERIOD) / PERIOD;
-        tx = still ? W / 2 : W * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2));   // 왼쪽 끝 → 오른쪽 끝 → 왼쪽
-        tgi = still ? .35 : .22 + .4 * beat(ph);                              // 연하게, 박동할 때만 살짝 밝게
+        if (ph < .5) {                                                          // 앞 1초: 왼쪽 끝 → 오른쪽 끝 → 왼쪽, 심장박동처럼
+          const p = ph * 2;
+          tx = still ? W / 2 : W * (0.5 - 0.5 * Math.cos(p * Math.PI * 2));
+          tgi = still ? .35 : .22 + .4 * beat(p);
+        } else {                                                                // 뒤 1초: 왼쪽 끝에서 은은하게 쉬기
+          tx = still ? W / 2 : 0; tgi = still ? .35 : .14;
+        }
       }
       if (x === null) x = tx;
       x += (tx - x) * (1 - Math.exp(-dt / (hover ? 70 : 40)));
