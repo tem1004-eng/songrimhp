@@ -360,6 +360,17 @@
   .v-card p{margin-top:4px;font-size:13.5px;color:rgba(255,255,255,.75);line-height:1.6}
   .v-card .v-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;font-weight:500;color:var(--gold2)}
   .v-card .v-go svg{width:14px;height:14px}
+  /* 교회소식 칸: 가장 최근 주보의 '소식 나눔'이 한 줄씩 위로 올라가며 지나갑니다 */
+  .v-ticker{margin-top:6px}
+  .v-ticker[hidden]{display:none}
+  .v-tk-head{display:block;font-size:11.5px;letter-spacing:.04em;color:var(--gold2)}
+  .v-tk-win{position:relative;height:5.2em;margin-top:6px;overflow:hidden;font-size:13.5px;line-height:1.3;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 82%,transparent 100%)}
+  .v-tk-win ol{list-style:none;margin:0;padding:.6em 0 0;transition:transform .8s cubic-bezier(.4,.1,.2,1)}
+  .v-tk-win li{display:flex;gap:7px;padding:3px 0 6px;color:rgba(255,255,255,.9)}
+  .v-tk-win li b{flex:none;min-width:1.4em;font-weight:700;color:var(--gold2)}
+  .v-tk-win li span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .v-track.fancy .v-card.sm .v-ticker{display:none}
   .v-notice{margin-top:8px;display:grid;gap:2px}
   .v-notice li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.14);font-size:13.5px;line-height:1.45}
   .v-notice li:first-child{border-top:0}
@@ -482,7 +493,7 @@
     <div class="v-track" id="vTrack" aria-label="바로 보기" aria-roledescription="carousel">
       <a class="v-card rot-v" data-rot="course" href="#disciple" style="--bg:linear-gradient(150deg,#2c5e4b,#10291f)"><div class="v-slides" aria-hidden="true"></div><span class="v-no">01</span><svg class="v-ic"><use href="#i-book"/></svg><h3>제자양육</h3><p class="rot-line">새가족반부터 사역자반까지, 5단계로 함께 자라 갑니다</p><p class="gen-names"><span data-d="newcomer">새가족반</span> · <span data-d="assurance">확신반</span> · <span data-d="growth">성장반</span> · <span data-d="disciple">제자반</span> · <span data-d="minister">사역자반</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
       <a class="v-card rot-v" data-rot="gen" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><div class="v-slides" aria-hidden="true"></div><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p class="gen-names"><span data-d="infant">영아부</span> · <span data-d="kids">주일학교</span> · <span data-d="youth">중고등부</span> · <span data-d="young">청년부</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="v-card news-card" href="news.html?t=notice" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p class="v-notice-def">공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><ul class="v-notice" hidden></ul><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card news-card" href="news.html?t=notice" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p class="v-notice-def">공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><ul class="v-notice" hidden></ul><div class="v-ticker" hidden><small class="v-tk-head"></small><div class="v-tk-win"><ol></ol></div></div><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
       <div class="v-card video" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)">
         <!-- 구미송림교회 유튜브 채널(UCmUaO671PLcRWQmWs-qhLdg)의 업로드 목록: 새 설교가 올라오면 자동으로 맨 앞에 나옵니다 -->
         <div class="v-player"><iframe src="https://www.youtube.com/embed/videoseries?list=UUmUaO671PLcRWQmWs-qhLdg&amp;rel=0&amp;playsinline=1" title="구미송림교회 예배영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
@@ -941,18 +952,52 @@
 </script>
 <script src="auth.js" data-gate="auto"></script>
 <script>
-  /* 가운데 뷰어 '교회소식' 칸: 공지사항 최근 3개 (복사본 카드까지 모두 채웁니다) */
+  /* 가운데 뷰어 '교회소식' 칸: 가장 최근 주보의 '소식 나눔' 알림을 1번부터 차례로 위로 올리며 보여 줍니다.
+     주보 글 내용에 '1. …' '2. …'처럼 번호 붙은 줄이 있으면 그것을, 없으면 jubo-news.json(주보에서 옮겨 적은 소식)을 씁니다. */
   (function () {
-    if (!window.SR || !SR.configured) return;
-    SR.getJSON({ action: 'board', board: 'notice' }).then(out => {
-      const list = (out.ok && out.posts || []).slice(0, 3);
-      if (!list.length) return;
-      const html = list.map(p => { const d = new Date(p.createdAt); return `<li data-id="${SR.esc(p.id)}"><b>${SR.esc(p.title)}</b><small>${d.getMonth() + 1}.${d.getDate()}</small></li>`; }).join('');
+    const show = (title, items) => {
+      if (!items.length) return;
+      const m = /(\d+)년\s*(\d+)월\s*(\d+)일/.exec(title || '');
+      const head = (m ? `${+m[2]}월 ${+m[3]}일 주보` : '최근 주보') + ' · 소식 나눔';
+      const li = items.map((t, i) => `<li><b>${i + 1}</b><span>${t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</span></li>`).join('');
       document.querySelectorAll('.v-card.news-card').forEach(c => {
-        c.querySelector('.v-notice').innerHTML = html; c.querySelector('.v-notice').hidden = false;
-        c.querySelector('.v-notice-def').hidden = true; c.querySelector('.v-go').firstChild.textContent = '공지 모두 보기';
+        c.href = 'news.html?t=bulletin';
+        c.querySelector('.v-notice-def').hidden = true; c.querySelector('.v-notice').hidden = true;
+        const tk = c.querySelector('.v-ticker'); tk.hidden = false;
+        tk.querySelector('.v-tk-head').textContent = head;
+        // 끝까지 가면 자연스럽게 처음으로 이어지도록 앞의 몇 개를 뒤에 한 번 더 붙입니다
+        tk.querySelector('ol').innerHTML = li + items.slice(0, 3).map((t, i) => `<li aria-hidden="true"><b>${i + 1}</b><span>${t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</span></li>`).join('');
+        c.querySelector('.v-go').firstChild.textContent = '주보 보기';
       });
+      let k = 0;
+      const n = items.length;
+      setInterval(() => {
+        if (document.hidden) return;
+        k++;
+        document.querySelectorAll('.v-card.news-card .v-ticker ol').forEach(ol => {
+          const rows = ol.children; if (!rows[k]) return;
+          ol.style.transition = '';
+          ol.style.transform = `translateY(${-rows[k].offsetTop + rows[0].offsetTop}px)`;
+        });
+        if (k >= n) setTimeout(() => {                    // 마지막 다음은 1번과 같은 줄 → 소리 없이 처음으로 되돌립니다
+          k = 0;
+          document.querySelectorAll('.v-card.news-card .v-ticker ol').forEach(ol => { ol.style.transition = 'none'; ol.style.transform = 'translateY(0)'; void ol.offsetHeight; ol.style.transition = ''; });
+        }, 850);
+      }, 1800);
+    };
+    const fromBody = body => String(body || '').split(/\r?\n/).map(l => /^\s*(\d{1,2})\s*[.)]\s*(.+)$/.exec(l)).filter(Boolean).map(m => m[2].trim());
+    const fallback = latestTitle => fetch('jubo-news.json').then(r => r.json()).then(j => {
+      // 서버의 가장 최근 주보가 이 파일보다 새것이면(파일이 옛 소식이면) 보여 주지 않습니다
+      if (latestTitle && latestTitle !== j.title) return;
+      show(j.title, j.items || []);
     }).catch(() => {});
+    if (!window.SR || !SR.configured) { fallback(); return; }
+    SR.getJSON({ action: 'board', board: 'bulletin' }).then(out => {
+      const p = (out.ok && out.posts || [])[0];
+      if (!p) return fallback();
+      const items = fromBody(p.body);
+      if (items.length) show(p.title, items); else fallback(p.title);
+    }).catch(() => fallback());
     // 제자양육 · 다음세대 칸: 과정·부서를 차례로 넘겨 보여 줍니다 (4.5초마다).
     // 사진은 각 페이지에서 정한 대표 사진, 정하지 않았으면 그 게시판의 최근 사진입니다. (사진이 없으면 글만 바뀝니다)
     const ROT = {
