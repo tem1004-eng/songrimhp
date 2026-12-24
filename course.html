@@ -24,6 +24,7 @@
   .d-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade),.35) 0%,rgba(var(--shade),.15) 40%,rgba(var(--shade),.9) 100%);pointer-events:none}
   .d-hero .ph-mark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(34vw,180px);height:min(34vw,180px);color:rgba(230,207,155,.35)}
   .d-hero .ph-mark.hide{display:none}
+  .d-hero h1,.d-hero .motto,.d-hero .kicker{text-shadow:0 2px 14px rgba(0,0,0,.6)}
   .d-hero .wrap{position:relative;z-index:1;width:100%;padding-top:120px;padding-bottom:40px}
   .kicker{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--gold2);text-transform:uppercase}
   .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
@@ -325,9 +326,10 @@
     $('dMark').querySelector('use').setAttribute('href', '#' + D.icon);
     $('introTitle').textContent = `${D.name} 소개`;
     const img = $('dPhoto');
-    const src = look.photo || autoPhoto;
-    SRStyle.apply(look.theme); img.style.objectPosition = `50% ${look.focus ?? 50}%`;
-    if (src) { img.src = src; img.alt = `${D.name} 대표 사진`; img.hidden = false; $('dMark').classList.add('hide'); }
+    // 올린 사진이 없으면 기본 그림(예수님과 제자들의 식탁)을 보여 줍니다
+    const own = look.photo || autoPhoto, src = own || 'img/disciple-hero.jpg';
+    SRStyle.apply(look.theme); img.style.objectPosition = own ? `50% ${look.focus ?? 50}%` : '50% 30%';
+    if (src) { img.src = src; img.alt = own ? `${D.name} 대표 사진` : '예수님과 제자들의 식탁 그림'; img.hidden = false; $('dMark').classList.add('hide'); }
     else { img.hidden = true; $('dMark').classList.remove('hide'); }
     $('dPurpose').textContent = info.purpose || D.purpose;
     const f = (info.features || []).filter(Boolean);
