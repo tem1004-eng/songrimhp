@@ -82,7 +82,7 @@
   /* 하이라이트 바에 불 켜기: 마우스가 제목 위에 있으면 바가 빛나고, 빛이 마우스를 따라 좌우로 움직입니다 */
   @property --gx{syntax:'<length>';inherits:true;initial-value:0px}
   .hero h1 .ink{--gx:50%}
-  .hero h1 .ink::before,.hero h1 .ink::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
+  .hero h1 .ink::before,.hero h1 .ink::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--gi,0)}
   /* 바 모양 안쪽만 밝게 */
   .hero h1 .ink::after{z-index:-1;
     background:radial-gradient(1.9em 1em at var(--gx) 94%,#fffdf0 0%,#fff3c4 18%,#ffe08a 38%,rgba(255,214,110,.55) 62%,rgba(255,200,90,0) 100%),linear-gradient(90deg,rgba(255,226,150,.35),rgba(255,226,150,.35));
@@ -90,8 +90,6 @@
   /* 바 둘레로 번지는 은은한 빛 */
   .hero h1 .ink::before{z-index:-2;inset:auto 0 -.05em 0;height:.7em;background:radial-gradient(2.6em .75em at var(--gx) 62%,rgba(255,222,135,.8),rgba(255,214,120,.3) 45%,rgba(255,214,120,0) 75%);filter:blur(10px)}
   .hero h1 .ink{z-index:0}
-  .hero h1.lit .ink::before,.hero h1.lit .ink::after{opacity:1}
-  @media (hover:none){.hero h1 .ink::before,.hero h1 .ink::after{display:none}}
   @media (max-width:700px){
     .hero h1{white-space:normal;font-size:clamp(58px,15vw,84px);line-height:1.08}
     .hero h1 .m-br{display:inline}
@@ -755,27 +753,51 @@
     link.classList.add('active');
   }), {rootMargin: '-45% 0px -50% 0px'});
   document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
-  /* 제목 하이라이트 바의 불빛이 마우스를 따라 좌우로 움직입니다 */
+  /* 제목 하이라이트 바의 불빛
+     - 평소: 연한 빛이 1초에 한 번 왼쪽 끝 → 오른쪽 끝 → 왼쪽으로 오가며, 심장이 뛰듯 '쿵-쿵' 두 번 밝아졌다 잦아듭니다.
+     - 마우스를 올리면: 빛이 밝아지고 마우스를 따라 움직입니다. 마우스가 떠나면 다시 심장박동으로 돌아갑니다. */
   (() => {
+    const root = document.documentElement;
     const h = document.querySelector('.hero h1'), ink = h && h.querySelector('.ink');
-    if (!ink || !matchMedia('(hover: hover)').matches) return;
-    // 빛이 마우스 자리를 매 화면마다 부드럽게 쫓아갑니다 (멀면 빠르게, 가까우면 살며시)
-    let x = null, tx = 0, raf = 0, last = 0;
-    const step = now => {
-      const dt = Math.min(48, now - (last || now)); last = now;
-      const k = 1 - Math.exp(-dt / 70);          // 약 0.07초 만에 대부분 따라붙음
-      x += (tx - x) * k;
-      ink.style.setProperty('--gx', x.toFixed(1) + 'px');
-      raf = Math.abs(tx - x) > 0.3 ? requestAnimationFrame(step) : (last = 0, 0);
+    if (!ink) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PERIOD = 1000;                                   // 1초에 한 번
+    const beat = ph => {                                   // 심장박동: 쿵(크게) - 쿵(작게) - 쉼
+      const g = (c, w) => { let d = Math.abs(ph - c); d = Math.min(d, 1 - d); return Math.exp(-(d / w) * (d / w)); };
+      return Math.min(1, g(0.02, .07) + .7 * g(0.24, .07));
     };
-    h.addEventListener('pointermove', e => {
-      const r = ink.getBoundingClientRect();
-      tx = Math.max(0, Math.min(r.width, e.clientX - r.left));
-      if (x === null || !h.classList.contains('lit')) { x = tx; ink.style.setProperty('--gx', x + 'px'); }
-      h.classList.add('lit');
-      if (!raf) raf = requestAnimationFrame(step);
-    });
-    h.addEventListener('pointerleave', () => h.classList.remove('lit'));
+    let hover = false, mx = 0, x = null, gi = 0, last = 0, raf = 0, visible = true;
+    const step = now => {
+      raf = 0;
+      const dt = Math.min(48, now - (last || now)); last = now;
+      const W = ink.getBoundingClientRect().width;
+      let tx, tgi;
+      if (root.classList.contains('intro-pending')) { tx = 0; tgi = 0; }
+      else if (hover) { tx = mx; tgi = 1; }
+      else {
+        const ph = (now % PERIOD) / PERIOD;
+        tx = still ? W / 2 : W * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2));   // 왼쪽 끝 → 오른쪽 끝 → 왼쪽
+        tgi = still ? .35 : .22 + .4 * beat(ph);                              // 연하게, 박동할 때만 살짝 밝게
+      }
+      if (x === null) x = tx;
+      x += (tx - x) * (1 - Math.exp(-dt / (hover ? 70 : 40)));
+      gi += (tgi - gi) * (1 - Math.exp(-dt / 90));
+      ink.style.setProperty('--gx', x.toFixed(1) + 'px');
+      ink.style.setProperty('--gi', gi.toFixed(3));
+      if (visible && !document.hidden) raf = requestAnimationFrame(step);
+    };
+    const run = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(step); } };
+    if (matchMedia('(hover: hover)').matches) {
+      h.addEventListener('pointermove', e => {
+        const r = ink.getBoundingClientRect();
+        mx = Math.max(0, Math.min(r.width, e.clientX - r.left)); hover = true; run();
+      });
+      h.addEventListener('pointerleave', () => { hover = false; });
+    }
+    // 첫 화면이 보일 때만 움직입니다 (아래로 내려가 있으면 쉬어서 배터리를 아낍니다)
+    if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; run(); }).observe(h);
+    document.addEventListener('visibilitychange', run);
+    run();
   })();
   /* 뷰어창: 오른쪽에서 왼쪽으로 천천히 계속 흘러갑니다.
      스마트폰·태블릿에서는 손가락으로 잡고 좌우로 움직이면 그대로 따라오고, 손을 떼면 다시 흐르기 시작합니다.
