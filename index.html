@@ -600,6 +600,35 @@
   @keyframes edgeSpin{to{--edge-a:360deg}}
   .v-card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 30px 56px -22px rgba(0,0,0,.55),0 0 0 1px rgba(240,218,165,.5),0 0 46px -6px rgba(240,218,165,.55)}
   @media (prefers-reduced-motion:reduce){ .v-edge{animation:none;background:linear-gradient(135deg,rgba(246,220,156,.8),transparent 40%,transparent 60%,rgba(246,220,156,.8))} }
+
+  /* ───── 예배 안내 + 오른쪽 최근 설교 영상 ───── */
+  .worship-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;margin-top:56px;align-items:start}
+  .worship-split .worship-grid{margin-top:0;grid-template-columns:1fr 1fr;gap:40px 40px}
+  .worship-split .worship-grid .w-group:first-child{grid-row:span 2}
+  .w-video{padding:20px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(240,218,165,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 30px 60px -30px rgba(0,0,0,.6)}
+  .wv-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+  .wv-kick{font-size:12px;font-weight:500;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+  .wv-head h3{font-family:var(--serif);font-size:20px;font-weight:600}
+  .wv-player{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 16px 34px -18px rgba(0,0,0,.8)}
+  .wv-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .wv-title{margin-top:12px;font-size:15.5px;font-weight:600;line-height:1.45}
+  .wv-title small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:rgba(255,255,255,.55)}
+  .wv-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .wv-list:empty{display:none}
+  .wv-list button{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font:inherit}
+  .wv-list .th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0b1712;border:1px solid rgba(255,255,255,.12);transition:border-color .25s,transform .25s var(--ease)}
+  .wv-list .th img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85;transition:opacity .25s}
+  .wv-list .th::after{content:"";position:absolute;left:50%;top:50%;width:0;height:0;margin:-7px 0 0 -4px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+  .wv-list button:hover .th{border-color:var(--gold2);transform:translateY(-2px)}
+  .wv-list button:hover .th img{opacity:1}
+  .wv-list button.on .th{border-color:var(--gold);box-shadow:0 0 0 2px rgba(240,218,165,.35)}
+  .wv-list .tt{font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .wv-list .td{font-size:11px;color:rgba(255,255,255,.45)}
+  .wv-more{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:8px 14px;border-radius:999px;border:1px solid rgba(240,218,165,.55);color:#fbe8bb;font-size:13.5px;font-weight:600;transition:background .25s,color .25s}
+  .wv-more svg{width:14px;height:14px}
+  .wv-more:hover{background:var(--gold);color:var(--pine)}
+  @media (max-width:1000px){ .worship-split{grid-template-columns:1fr;gap:44px} }
+  @media (max-width:700px){ .wv-list{grid-template-columns:1fr 1fr} .worship-split .worship-grid{grid-template-columns:1fr} .worship-split .worship-grid .w-group:first-child{grid-row:auto} .w-video{padding:14px} }
 </style>
 <script>
 (function(){
@@ -750,24 +779,33 @@
       <h2>예배 안내</h2>
       <p class="desc">함께 예배드리는 시간입니다. 모든 예배는 본당에서 드립니다(교육부서 제외).</p>
     </div>
-    <div class="worship-grid">
-      <div class="w-group reveal">
-        <h3>주일</h3>
-        <div class="w-row"><span>주일 1부 예배</span><time>오전 9:00</time></div>
-        <div class="w-row"><span>주일 2부 예배</span><time>오전 10:30</time></div>
-        <div class="w-row"><span>주일 3부 예배<small>청소년 ~ 청년부</small></span><time>오후 1:00</time></div>
-        <div class="w-row"><span>주일 오후예배</span><time>오후 2:00</time></div>
+    <div class="worship-split">
+      <div class="worship-grid">
+        <div class="w-group reveal">
+          <h3>주일</h3>
+          <div class="w-row"><span>주일 1부 예배</span><time>오전 9:00</time></div>
+          <div class="w-row"><span>주일 2부 예배</span><time>오전 10:30</time></div>
+          <div class="w-row"><span>주일 3부 예배<small>청소년 ~ 청년부</small></span><time>오후 1:00</time></div>
+          <div class="w-row"><span>주일 오후예배</span><time>오후 2:00</time></div>
+        </div>
+        <div class="w-group reveal">
+          <h3>주중</h3>
+          <div class="w-row"><span>수요 예배<small>수요일</small></span><time>오후 8:00</time></div>
+          <div class="w-row"><span>새벽기도회<small>월 ~ 금</small></span><time>오전 5:30</time></div>
+        </div>
+        <div class="w-group reveal">
+          <h3>특별</h3>
+          <div class="w-row"><span>세대통합예배<small>매달 넷째 주일</small></span><time>오후 2:00</time></div>
+          <div class="w-row"><span>금요성령집회<small>매달 둘째 주 금요일</small></span><time>오후 9:00</time></div>
+        </div>
       </div>
-      <div class="w-group reveal">
-        <h3>주중</h3>
-        <div class="w-row"><span>수요 예배<small>수요일</small></span><time>오후 8:00</time></div>
-        <div class="w-row"><span>새벽기도회<small>월 ~ 금</small></span><time>오전 5:30</time></div>
-      </div>
-      <div class="w-group reveal">
-        <h3>특별</h3>
-        <div class="w-row"><span>세대통합예배<small>매달 넷째 주일</small></span><time>오후 2:00</time></div>
-        <div class="w-row"><span>금요성령집회<small>매달 둘째 주 금요일</small></span><time>오후 9:00</time></div>
-      </div>
+      <aside class="w-video reveal" aria-label="최근 설교 영상">
+        <div class="wv-head"><span class="wv-kick">Sermon</span><h3>최근 설교 영상</h3></div>
+        <div class="wv-player"><iframe src="https://www.youtube.com/embed/videoseries?list=UUmUaO671PLcRWQmWs-qhLdg&amp;rel=0&amp;playsinline=1" title="구미송림교회 최근 설교 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <p class="wv-title" id="wvTitle">구미송림교회 설교 영상</p>
+        <div class="wv-list" id="wvList"></div>
+        <a class="wv-more" href="news.html?t=sermon">설교 영상 모두 보기<svg><use href="#i-arrow"/></svg></a>
+      </aside>
     </div>
   </div>
 </section>
@@ -1363,6 +1401,29 @@
     const wake = e => { if (e.target === btn || btn.contains(e.target)) return; unlocked = true; if (on) awake(); };
     ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
     document.addEventListener('visibilitychange', () => { if (!document.hidden && on && ctx) ctx.resume().catch(() => {}); });
+  })();
+</script>
+<script>
+  /* 예배 안내 오른쪽 '최근 설교 영상': videos.json(유튜브 채널 최근 영상)의 첫 영상을 띄우고, 아래에 그다음 3개를 작은 그림으로 */
+  (function () {
+    const list = document.getElementById('wvList'), box = document.querySelector('.wv-player'), ttl = document.getElementById('wvTitle');
+    if (!list || !box) return;
+    const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const dot = d => d ? d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}. ${+m}. ${+dd}.`) : '';
+    let vids = [];
+    const play = (i, auto) => {
+      const v = vids[i]; if (!v) return;
+      box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?rel=0&playsinline=1${auto ? '&autoplay=1' : ''}" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      ttl.innerHTML = `${esc(v.title)}<small>${dot(v.date)} 설교</small>`;
+      list.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+    };
+    fetch('videos.json?t=' + Math.floor(Date.now() / 6e5)).then(r => r.json()).then(j => {
+      vids = (j.videos || []).filter(v => v && v.id).slice(0, 4);
+      if (!vids.length) return;
+      list.innerHTML = vids.map((v, i) => `<button type="button" data-i="${i}" aria-label="${esc(v.title)} 영상 보기"><span class="th"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy"></span><span class="tt">${esc(v.title)}</span><span class="td">${dot(v.date)}</span></button>`).join('');
+      list.addEventListener('click', e => { const b = e.target.closest('button'); if (b) play(+b.dataset.i, true); });
+      play(0, false);
+    }).catch(() => {});
   })();
 </script>
 </body>
