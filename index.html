@@ -560,6 +560,15 @@
     .map-btns{grid-template-columns:1fr 1fr 1fr}
     .map-btns a{font-size:13.5px;height:46px}
   }
+
+  /* 제목 소리 켜기/끄기 단추 (마우스가 있는 컴퓨터에서만 보임) */
+  .snd-btn{margin-left:14px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid rgba(240,218,165,.45);background:rgba(255,255,255,.07);color:var(--gold2);font:inherit;font-size:11px;letter-spacing:.08em;cursor:pointer;transition:background .25s,border-color .25s}
+  .snd-btn:hover{background:rgba(240,218,165,.18);border-color:var(--gold2)}
+  .snd-btn svg{width:15px;height:15px}
+  .snd-btn .x{display:none}
+  .snd-btn[aria-pressed="false"]{opacity:.7}
+  .snd-btn[aria-pressed="false"] .w{display:none}
+  .snd-btn[aria-pressed="false"] .x{display:inline}
 </style>
 <script>
 (function(){
@@ -629,7 +638,7 @@
     <path fill="currentColor" d="M0 200v-40l14-24 12 18 18-40 18 34 14-20 16 26 20-46 22 42 12-16 18 26 22-44 20 40 14-20 16 24 22-38 18 34 12-14 14 18 20-30 20 30V200z"/>
   </svg>
   <div class="wrap hero-inner">
-    <div class="kicker">Gumi Songrim Church</div>
+    <div class="kicker">Gumi Songrim Church<button type="button" class="snd-btn" id="sndBtn" hidden aria-pressed="true" title="제목 소리 켜기/끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>소리</span></button></div>
     <h1 aria-label="사마리아를 넘어 땅끝으로"><span class="ink" aria-hidden="true"><span class="ch">사</span><span class="ch">마</span><span class="ch">리</span><span class="ch">아</span><span class="ch">를</span> <span class="ch">넘</span><span class="ch">어</span><br class="m-br"> <em><span class="ch">땅</span><span class="ch">끝</span><span class="ch">으</span><span class="ch">로</span></em></span></h1>
   </div>
   <!-- 뷰어창: 제자양육 · 다음세대 · 교회소식 · 예배영상 -->
@@ -1252,6 +1261,57 @@
     if (!('IntersectionObserver' in window)) return load();
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); io.disconnect(); } }, { rootMargin: '400px' });
     io.observe(f);
+  })();
+</script>
+<script>
+  /* 제목 '사마리아를 넘어 땅끝으로' 위를 마우스가 지나가면 글자마다 맑은 하프 소리가 한 음씩 올라가고(샤라라라),
+     마지막 글자에서 화음이 '랑~' 하고 울립니다. 소리는 브라우저가 직접 만들어 냅니다(소리 파일 없음).
+     브라우저 규칙상 페이지를 한 번이라도 누른(클릭) 뒤부터 소리가 납니다. '소리' 단추로 끄고 켤 수 있고, 기억됩니다. */
+  (function () {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // 휴대폰·태블릿 제외
+    const chs = [...document.querySelectorAll('.hero h1 .ch')], btn = document.getElementById('sndBtn');
+    if (!chs.length || !btn || !(window.AudioContext || window.webkitAudioContext)) return;
+    let on = localStorage.getItem('srTitleSound') !== 'off', ctx = null, out = null;
+    const setBtn = () => { btn.setAttribute('aria-pressed', on); btn.title = on ? '제목 소리 끄기' : '제목 소리 켜기'; };
+    btn.hidden = false; setBtn();
+    btn.addEventListener('click', e => { e.preventDefault(); on = !on; localStorage.setItem('srTitleSound', on ? 'on' : 'off'); setBtn(); if (on) { init(); note(1568, 0, .5); note(2093, .08, .5); } });
+    function init() {
+      if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // 은은한 울림: 짧은 메아리 두 갈래를 섞어 반짝이는 잔향을 만듭니다
+      out = ctx.createGain(); out.gain.value = .55;
+      const dry = ctx.createGain(); dry.gain.value = 1;
+      const d1 = ctx.createDelay(), d2 = ctx.createDelay(), fb1 = ctx.createGain(), fb2 = ctx.createGain(), wet = ctx.createGain(), lp = ctx.createBiquadFilter();
+      d1.delayTime.value = .13; d2.delayTime.value = .21; fb1.gain.value = .38; fb2.gain.value = .32; wet.gain.value = .35; lp.type = 'lowpass'; lp.frequency.value = 5200;
+      out.connect(dry); dry.connect(ctx.destination);
+      out.connect(d1); d1.connect(fb1); fb1.connect(d1); d1.connect(lp);
+      out.connect(d2); d2.connect(fb2); fb2.connect(d2); d2.connect(lp);
+      lp.connect(wet); wet.connect(ctx.destination);
+    }
+    // 하프·종 같은 소리 한 음: 기본음(삼각파) + 한 옥타브 위 반짝임(사인파), 빠르게 울리고 천천히 사라짐
+    function note(f, when = 0, vol = .32, len = 1.4) {
+      const t = ctx.currentTime + when;
+      [[f, 'triangle', vol], [f * 2, 'sine', vol * .35], [f * 3.01, 'sine', vol * .12]].forEach(([fr, type, v]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.value = fr;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .05);
+      });
+    }
+    // 글자마다 올라가는 음계(오음계: 밝고 맑은 느낌). 11글자 → 도레미솔라 도레미솔라 도
+    const base = 523.25, steps = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+    const freq = i => base * Math.pow(2, steps[Math.min(i, steps.length - 1)] / 12);
+    const last = new Map();
+    chs.forEach((el, i) => el.addEventListener('mouseenter', () => {
+      if (!on || !ctx || ctx.state !== 'running') return;
+      const now = performance.now(); if (now - (last.get(i) || 0) < 90) return; last.set(i, now);
+      if (i === chs.length - 1) {   // 마지막 글자: '랑~' 화음 (도·미·솔·도를 빠르게 펼쳐서)
+        [0, 4, 7, 12, 16].forEach((st, k) => note(base * 2 * Math.pow(2, st / 12) / 2, k * .045, .24, 2.4));
+      } else note(freq(i), 0, .3, 1.3);
+    }));
+    // 브라우저 규칙: 사용자가 페이지를 누르거나 키를 눌러야 소리를 낼 수 있음 → 첫 클릭 때 소리 장치를 깨움
+    const wake = () => { if (on) init(); };
+    ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
   })();
 </script>
 </body>
