@@ -181,7 +181,8 @@
   renderSlot();
   refreshRole();
   // 처음 들어온 분께 로그인 창을 한 번 보여 줍니다 ('그냥 둘러보겠습니다'를 누르면 이번 방문 동안은 다시 뜨지 않습니다).
-  if (autoGate && configured && !loginGet()) {
+  const isBot = /bot|crawl|spider|slurp|Yeti|Daum|Daumoa|bingpreview|facebookexternalhit|kakaotalk-scrap|Lighthouse/i.test(navigator.userAgent || '');
+  if (autoGate && configured && !loginGet() && !isBot) {
     let browsed = false; try { browsed = sessionStorage.getItem(BROWSE_KEY) === '1'; } catch (e) {}
     if (!browsed) setTimeout(openGate, 600);
   }

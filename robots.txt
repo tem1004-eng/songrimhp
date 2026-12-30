@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /members.html
+Disallow: /import/
+Disallow: /apps-script/
+Disallow: /tools/
+
+Sitemap: https://gmsrc.kr/sitemap.xml
