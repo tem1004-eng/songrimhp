@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="auth.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=block&text=%EA%B5%AC%EB%AF%B8%EC%86%A1%EB%A6%BC%EA%B5%90%ED%9A%8C%EC%82%AC%EB%A7%88%EB%A6%AC%EC%95%84%EB%A5%BC%EB%84%98%EC%96%B4%EB%95%85%EB%81%9D%EA%B9%8C%EC%A7%80" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=block&text=%EA%B5%AC%EB%AF%B8%EC%86%A1%EB%A6%BC%EA%B5%90%ED%9A%8C%EC%82%AC%EB%A7%88%EB%A6%AC%EC%95%84%EB%A5%BC%EB%84%98%EC%96%B4%EB%95%85%EB%81%9D%EC%9C%BC%EB%A1%9C" rel="stylesheet">
 <style>
   :root{
     --pine:#10291f; --pine2:#1b4234; --pine3:#2c5e4b;
@@ -467,7 +467,7 @@
   if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('intro-pending');
   var fired = false;
   var done = function(){ d.classList.remove('js-font-wait'); if (!fired) { fired = true; window.__srFontReady = true; document.dispatchEvent(new Event('sr-font-ready')); } };
-  document.fonts.load('400 1em "East Sea Dokdo"', '사마리아를넘어땅끝까지').then(done, done);
+  document.fonts.load('400 1em "East Sea Dokdo"', '사마리아를넘어땅끝으로').then(done, done);
   setTimeout(done, 3000);   // 글꼴이 늦으면 3초 뒤에는 그대로 보여 줍니다
 })();
 </script>
@@ -528,7 +528,7 @@
   </svg>
   <div class="wrap hero-inner">
     <div class="kicker">Gumi Songrim Church</div>
-    <h1 aria-label="사마리아를 넘어 땅 끝까지"><span class="ink" aria-hidden="true"><span class="ch">사</span><span class="ch">마</span><span class="ch">리</span><span class="ch">아</span><span class="ch">를</span> <span class="ch">넘</span><span class="ch">어</span><br class="m-br"> <em><span class="ch">땅</span> <span class="ch">끝</span><span class="ch">까</span><span class="ch">지</span></em></span></h1>
+    <h1 aria-label="사마리아를 넘어 땅끝으로"><span class="ink" aria-hidden="true"><span class="ch">사</span><span class="ch">마</span><span class="ch">리</span><span class="ch">아</span><span class="ch">를</span> <span class="ch">넘</span><span class="ch">어</span><br class="m-br"> <em><span class="ch">땅</span><span class="ch">끝</span><span class="ch">으</span><span class="ch">로</span></em></span></h1>
   </div>
   <!-- 뷰어창: 제자양육 · 다음세대 · 교회소식 · 예배영상 -->
   <div class="viewer" id="viewer">
@@ -586,7 +586,7 @@
   <div class="wrap greet reveal">
     <div class="eyebrow">Greeting</div>
     <h2>담임목사 인사말</h2>
-    <p class="greet-title">사마리아를 넘어 땅끝까지</p>
+    <p class="greet-title">사마리아를 넘어 땅끝으로</p>
     <figure class="greet-photo"><img src="img/pastor.jpg" alt="박상길 담임목사와 사모" width="1200" height="1049" loading="lazy"></figure>
     <p class="greet-verse">“너희는 가서 모든 민족을 제자로 삼아 아버지와 아들과 성령의 이름으로 세례를 베풀고 내가 너희에게 분부한 모든 것을 가르쳐 지키게 하라 볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라 하시니라”<cite>마태복음 28:19-20</cite></p>
     <div class="quote-mark">“</div>
