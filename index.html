@@ -565,10 +565,38 @@
   .snd-btn{margin-left:14px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid rgba(240,218,165,.45);background:rgba(255,255,255,.07);color:var(--gold2);font:inherit;font-size:11px;letter-spacing:.08em;cursor:pointer;transition:background .25s,border-color .25s}
   .snd-btn:hover{background:rgba(240,218,165,.18);border-color:var(--gold2)}
   .snd-btn svg{width:15px;height:15px}
+  .snd-btn[hidden]{display:none}
   .snd-btn .x{display:none}
   .snd-btn[aria-pressed="false"]{opacity:.7}
   .snd-btn[aria-pressed="false"] .w{display:none}
   .snd-btn[aria-pressed="false"] .x{display:inline}
+
+  /* ───── 메뉴 단추: 유리 느낌 + 금빛 테두리, 마우스를 올리면 떠오르며 빛이 스침 ───── */
+  .menu a{position:relative;overflow:hidden;isolation:isolate;height:40px;padding:0 18px;font-weight:600;
+    background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(240,218,165,.38);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px -10px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    transition:transform .25s var(--ease),background .3s,border-color .3s,box-shadow .3s,color .3s}
+  .menu a::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:50%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,240,200,.5),transparent);transform:skewX(-20deg);transition:left .6s var(--ease);pointer-events:none}
+  .menu a:hover{transform:translateY(-2px);background:linear-gradient(180deg,rgba(240,218,165,.32),rgba(240,218,165,.12));border-color:#f0d9a0;color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px rgba(240,218,165,.16),0 10px 22px -10px rgba(240,218,165,.65)}
+  .menu a:hover::after{left:125%}
+  header.solid .menu a{color:var(--pine3);background:linear-gradient(180deg,#fff,#f3efe4);border-color:rgba(201,164,92,.4);box-shadow:inset 0 1px 0 #fff,0 4px 12px -8px rgba(16,41,31,.4)}
+  header.solid .menu a:hover{color:var(--pine);background:linear-gradient(180deg,#fffaf0,#f3e6c6);border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.18),0 8px 18px -10px rgba(201,164,92,.7)}
+  .menu a.active,header.solid .menu a.active{color:#142a20;background:linear-gradient(135deg,#f7e3b0,#d9b56b 55%,#bb9249);border-color:#f0d9a0;font-weight:700;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 3px rgba(240,218,165,.22),0 8px 20px -8px rgba(217,181,107,.8)}
+
+  /* ───── 뷰어 카드 테두리: 금빛 테두리 위로 빛줄기가 천천히 한 바퀴씩 돎 ───── */
+  @property --edge-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+  .v-card{border-color:rgba(240,218,165,.5)}
+  .v-edge{position:absolute;inset:-1px;z-index:3;border-radius:inherit;padding:2px;pointer-events:none;
+    background:conic-gradient(from var(--edge-a),transparent 0deg,transparent 190deg,rgba(240,218,165,.3) 240deg,#f6dc9c 290deg,#fffaf0 315deg,#f6dc9c 338deg,transparent 360deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+    animation:edgeSpin 6s linear infinite;filter:drop-shadow(0 0 5px rgba(246,220,156,.95))}
+  .v-card:nth-child(2n) .v-edge{animation-delay:-2s}.v-card:nth-child(3n) .v-edge{animation-delay:-4s}
+  .v-card:hover .v-edge{animation-duration:2.2s;padding:2.5px}
+  @keyframes edgeSpin{to{--edge-a:360deg}}
+  .v-card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 30px 56px -22px rgba(0,0,0,.55),0 0 0 1px rgba(240,218,165,.5),0 0 46px -6px rgba(240,218,165,.55)}
+  @media (prefers-reduced-motion:reduce){ .v-edge{animation:none;background:linear-gradient(135deg,rgba(246,220,156,.8),transparent 40%,transparent 60%,rgba(246,220,156,.8))} }
 </style>
 <script>
 (function(){
@@ -645,11 +673,11 @@
   <div class="viewer" id="viewer">
     <div class="viewer-head"><div class="kicker">Songrim Today</div><div class="v-dots" id="vDots"></div></div>
     <div class="v-track" id="vTrack" aria-label="바로 보기" aria-roledescription="carousel">
-      <a class="v-card rot-v" data-rot="course" href="#disciple" style="--bg:linear-gradient(150deg,#2c5e4b,#10291f)"><div class="v-slides" aria-hidden="true"></div><span class="v-no">01</span><svg class="v-ic"><use href="#i-book"/></svg><h3>제자양육</h3><p class="rot-line">새가족반부터 사역자반까지, 5단계로 함께 자라 갑니다</p><p class="gen-names"><span data-d="newcomer">새가족반</span> · <span data-d="assurance">확신반</span> · <span data-d="growth">성장반</span> · <span data-d="disciple">제자반</span> · <span data-d="minister">사역자반</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="v-card rot-v" data-rot="gen" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><div class="v-slides" aria-hidden="true"></div><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p class="gen-names"><span data-d="infant">영아부</span> · <span data-d="kids">주일학교</span> · <span data-d="youth">중고등부</span> · <span data-d="young">청년부</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="v-card news-card" href="news.html?t=notice" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p class="v-notice-def">공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><ul class="v-notice" hidden></ul><div class="v-ticker" hidden><small class="v-tk-head"></small><div class="v-tk-win"><ol></ol></div></div><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
-      <a class="v-card cal-card" href="news.html?t=calendar" style="--bg:linear-gradient(150deg,#2f4f63,#122330)"><span class="v-no">04</span><svg class="v-ic"><use href="#i-cal"/></svg><h3>이달의 일정</h3><div class="mcal" aria-hidden="true"></div><p class="mcal-next"></p><span class="v-go">일정 모두 보기<svg><use href="#i-arrow"/></svg></span></a>
-      <div class="v-card video" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)">
+      <a class="v-card rot-v" data-rot="course" href="#disciple" style="--bg:linear-gradient(150deg,#2c5e4b,#10291f)"><span class="v-edge" aria-hidden="true"></span><div class="v-slides" aria-hidden="true"></div><span class="v-no">01</span><svg class="v-ic"><use href="#i-book"/></svg><h3>제자양육</h3><p class="rot-line">새가족반부터 사역자반까지, 5단계로 함께 자라 갑니다</p><p class="gen-names"><span data-d="newcomer">새가족반</span> · <span data-d="assurance">확신반</span> · <span data-d="growth">성장반</span> · <span data-d="disciple">제자반</span> · <span data-d="minister">사역자반</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card rot-v" data-rot="gen" href="#next" style="--bg:linear-gradient(150deg,#3d6f5a,#173a2d)"><span class="v-edge" aria-hidden="true"></span><div class="v-slides" aria-hidden="true"></div><span class="v-no">02</span><svg class="v-ic"><use href="#i-sprout"/></svg><h3>다음세대</h3><p class="gen-names"><span data-d="infant">영아부</span> · <span data-d="kids">주일학교</span> · <span data-d="youth">중고등부</span> · <span data-d="young">청년부</span></p><span class="v-go">자세히 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card news-card" href="news.html?t=notice" style="--bg:linear-gradient(150deg,#6b5530,#2a2115)"><span class="v-edge" aria-hidden="true"></span><span class="v-no">03</span><svg class="v-ic"><use href="#i-bell"/></svg><h3>교회소식</h3><p class="v-notice-def">공지사항 · 주보 · 교회 앨범 · 이달의 일정</p><ul class="v-notice" hidden></ul><div class="v-ticker" hidden><small class="v-tk-head"></small><div class="v-tk-win"><ol></ol></div></div><span class="v-go">소식 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <a class="v-card cal-card" href="news.html?t=calendar" style="--bg:linear-gradient(150deg,#2f4f63,#122330)"><span class="v-edge" aria-hidden="true"></span><span class="v-no">04</span><svg class="v-ic"><use href="#i-cal"/></svg><h3>이달의 일정</h3><div class="mcal" aria-hidden="true"></div><p class="mcal-next"></p><span class="v-go">일정 모두 보기<svg><use href="#i-arrow"/></svg></span></a>
+      <div class="v-card video" style="--bg:linear-gradient(150deg,#1d2b27,#070d0b)"><span class="v-edge" aria-hidden="true"></span>
         <!-- 구미송림교회 유튜브 채널(UCmUaO671PLcRWQmWs-qhLdg)의 업로드 목록: 새 설교가 올라오면 자동으로 맨 앞에 나옵니다 -->
         <div class="v-player"><iframe src="https://www.youtube.com/embed/videoseries?list=UUmUaO671PLcRWQmWs-qhLdg&amp;rel=0&amp;playsinline=1" title="구미송림교회 예배영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
         <span class="v-no">05</span>
