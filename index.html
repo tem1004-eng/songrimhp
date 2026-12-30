@@ -1002,7 +1002,8 @@
     const pad = n => String(n).padStart(2, '0'), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const t = new Date(), y = t.getFullYear(), m = t.getMonth(), first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
     const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const draw = events => {
+    let evs = [], plan = null;   // plan.json: 목회계획서의 월별 행사 계획 (날짜가 정해진 일정이 없을 때 대신 보여 줌)
+    const draw = (events = evs) => {
       let html = ['일', '월', '화', '수', '목', '금', '토'].map(d => `<b>${d}</b>`).join('');
       for (let i = 0; i < first.getDay(); i++) html += '<span class="out">0</span>';
       for (let d = 1; d <= last.getDate(); d++) {
@@ -1011,7 +1012,9 @@
         html += `<span class="${cls}"${ev ? ` style="--dot:${CATS[ev.cat] || CATS['기타']}" title="${esc(ev.title)}"` : ''}>${d}</span>`;
       }
       const today = ymd(t), next = events.filter(e => e.end >= today).sort((a, b) => a.start < b.start ? -1 : 1)[0];
-      const nextHTML = next ? `<b>${+next.start.slice(5, 7)}.${+next.start.slice(8)}</b>${esc(next.title)}${next.time ? ' · ' + esc(next.time) : ''}` : '이번 달 교회 일정을 달력에서 확인하세요';
+      const pm = plan && plan.year === y && (plan.months || {})[m + 1];
+      const nextHTML = next ? `<b>${+next.start.slice(5, 7)}.${+next.start.slice(8)}</b>${esc(next.title)}${next.time ? ' · ' + esc(next.time) : ''}`
+        : pm && pm.length ? `<b>${m + 1}월 계획</b>${pm.map(esc).join(' · ')}` : '이번 달 교회 일정을 달력에서 확인하세요';
       document.querySelectorAll('.v-card.cal-card').forEach(c => {
         c.querySelector('h3').innerHTML = `이달의 일정<small>${y}년 ${m + 1}월</small>`;
         c.querySelector('.mcal').innerHTML = html;
@@ -1019,9 +1022,10 @@
       });
     };
     draw([]);
+    fetch('plan.json?t=' + Math.floor(Date.now() / 36e5)).then(r => r.json()).then(j => { plan = j; draw(); }).catch(() => {});
     if (!window.SR || !SR.configured) return;
     SR.getJSON({ action: 'events', from: ymd(first), to: ymd(new Date(y, m + 1, 14)) })
-      .then(out => { if (out.ok) draw(out.events || []); }).catch(() => {});
+      .then(out => { if (out.ok) { evs = out.events || []; draw(); } }).catch(() => {});
   })();
   /* 가운데 뷰어 '교회소식' 칸: 가장 최근 주보의 '소식 나눔' 알림을 1번부터 차례로 위로 올리며 보여 줍니다.
      주보 글 내용에 '1. …' '2. …'처럼 번호 붙은 줄이 있으면 그것을, 없으면 jubo-news.json(주보에서 옮겨 적은 소식)을 씁니다. */

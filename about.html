@@ -60,6 +60,33 @@
   .dec b{font-size:16px;font-weight:600;color:var(--ink)}
   .dec p{margin-top:3px;font-size:14.5px;color:var(--sub);line-height:1.7}
   /* 예배 */
+  /* 2027 목회계획 */
+  .pm-motto{margin-top:30px;padding:34px 24px 30px;border-radius:14px;text-align:center;background:linear-gradient(150deg,var(--pine),#0e241a);color:#fff;box-shadow:0 22px 44px -30px rgba(16,41,31,.7)}
+  .pm-motto span{display:block;font-size:12.5px;letter-spacing:.24em;color:var(--gold)}
+  .pm-motto strong{display:block;margin-top:10px;font-family:var(--serif);font-size:clamp(24px,5.4vw,36px);font-weight:600;letter-spacing:-.02em}
+  .pm-motto cite{display:block;margin-top:8px;font-style:normal;font-size:14px;color:rgba(255,255,255,.7)}
+  .pm-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .pm-box{padding:22px 24px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+  .pm-box h3{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--pine3)}
+  .pm-box ol{margin:12px 0 0;padding:0;list-style:none;counter-reset:pm}
+  .pm-box li{counter-increment:pm;display:flex;gap:12px;align-items:center;padding:9px 0;font-size:16px;color:var(--ink);border-top:1px dashed var(--line)}
+  .pm-box li:first-child{border-top:0}
+  .pm-box li::before{content:counter(pm);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#fff;font-size:13px;font-weight:700}
+  .pm-h3{margin-top:40px;display:flex;align-items:center;gap:14px;font-family:var(--serif);font-size:24px;font-weight:600;color:var(--pine3)}
+  .pm-h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .pm-note{margin-top:6px;font-size:14px;color:var(--sub)}
+  .pm-note a{color:var(--pine3);text-decoration:underline;text-underline-offset:3px}
+  .pm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .pm-m{padding:16px 18px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
+  .pm-m.now{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,164,92,.35)}
+  .pm-m h4{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--gold);line-height:1}
+  .pm-m h4 small{font-size:14px;margin-left:2px;color:var(--sub)}
+  .pm-m.now h4::after{content:"이번 달";margin-left:10px;vertical-align:4px;padding:3px 8px;border-radius:999px;background:var(--gold);color:#fff;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:0}
+  .pm-m ul{margin:10px 0 0;padding:0;list-style:none}
+  .pm-m li{position:relative;padding:4px 0 4px 14px;font-size:15px;line-height:1.5;color:var(--ink)}
+  .pm-m li::before{content:"";position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--pine3);opacity:.6}
+  @media (max-width:860px){ .pm-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:600px){ .pm-two,.pm-grid{grid-template-columns:1fr} .pm-m{display:grid;grid-template-columns:54px 1fr;gap:10px} .pm-m ul{margin:0} .pm-m h4{padding-top:4px} .pm-m.now h4::after{display:block;margin:8px 0 0;width:max-content;vertical-align:0} }
   .wtab{margin-top:30px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 18px 40px -30px rgba(16,41,31,.5);border:1px solid var(--line)}
   .wtab h3{padding:16px 22px;background:var(--pine);color:#fff;font-family:var(--serif);font-size:19px;font-weight:600}
   .wtab table{width:100%;border-collapse:collapse;font-size:15px}
@@ -145,7 +172,7 @@
     <h1>교회소개</h1>
     <p class="lead">예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 구미송림교회입니다.</p>
     <nav class="subnav" aria-label="교회소개 메뉴">
-      <a href="about.html" data-p="greet">담임 인사말</a><a href="people.html">섬기는 사람들</a><a href="about.html?p=history" data-p="history">우리교회 연혁</a><a href="about.html?p=worship" data-p="worship">예배와 모임안내</a><a href="about.html?p=map" data-p="map">교회위치안내</a>
+      <a href="about.html" data-p="greet">담임 인사말</a><a href="about.html?p=plan" data-p="plan">2027 목회계획</a><a href="people.html">섬기는 사람들</a><a href="about.html?p=history" data-p="history">우리교회 연혁</a><a href="about.html?p=worship" data-p="worship">예배와 모임안내</a><a href="about.html?p=map" data-p="map">교회위치안내</a>
     </nav>
   </div>
 </section>
@@ -165,6 +192,19 @@
     </blockquote>
         <div class="sig"><small>구미송림교회 담임목사</small><strong>박상길</strong></div>
       </div>
+    </article>
+
+    <article class="pane" id="plan">
+      <h2 class="h2">2027년 목회계획</h2>
+      <p class="sub">구미송림교회가 2027년 한 해 동안 함께 바라보고 걸어갈 방향과 월별 행사 계획입니다.</p>
+      <div class="pm-motto"><span>2027 표어</span><strong>“사마리아를 넘어 땅끝으로”</strong><cite>행 1:8</cite></div>
+      <div class="pm-two">
+        <section class="pm-box"><h3>송림교회 3대 비전</h3><ol><li>예수 제자를 양육하는 교회</li><li>세계를 품고 선교하는 교회</li><li>다음 세대를 세우는 교회</li></ol></section>
+        <section class="pm-box"><h3>실천 목표</h3><ol><li>전 교인 복음 전도자 되기</li><li>전 교인 기도 동역자 되기</li><li>전 교인 선교 후원자 되기</li></ol></section>
+      </div>
+      <h3 class="pm-h3">월별 행사 계획</h3>
+      <p class="pm-note">정확한 날짜와 시간은 주보와 <a href="news.html?t=calendar">교회소식 → 이달의 일정</a>에서 알려 드립니다.</p>
+      <div class="pm-grid"><div class="pm-m" data-m="1"><h4>1<small>월</small></h4><ul><li>정기제직회 및 예결산 공동의회</li><li>교육부 동계수련회 (R2C수련회, 청년부수련회)</li><li>한 달 특별기도회</li></ul></div><div class="pm-m" data-m="2"><h4>2<small>월</small></h4><ul><li>가정대심방, 기업체심방</li><li>셀리더·중직자 세미나 (자체)</li><li>일일부흥회</li><li>장학금 전달</li></ul></div><div class="pm-m" data-m="3"><h4>3<small>월</small></h4><ul><li>셀모임 시작</li><li>행복나눔축제 시작 (교육부서)</li></ul></div><div class="pm-m" data-m="4"><h4>4<small>월</small></h4><ul><li>부활주일</li><li>특별새벽기도회 (1주간)</li><li>성찬식, 세례식</li><li>남전도회 헌신예배</li><li>정기제직회</li></ul></div><div class="pm-m" data-m="5"><h4>5<small>월</small></h4><ul><li>어린이주일, 어버이주일 (야외예배)</li><li>행복나눔축제 (교육부서)</li></ul></div><div class="pm-m" data-m="6"><h4>6<small>월</small></h4><ul><li>여전도회 헌신예배</li><li>워크숍</li></ul></div><div class="pm-m" data-m="7"><h4>7<small>월</small></h4><ul><li>정기제직회</li><li>교육부 여름성경학교, 수련회</li><li>교사 헌신예배</li><li>교사 세미나</li></ul></div><div class="pm-m" data-m="8"><h4>8<small>월</small></h4><ul><li>단기 선교</li><li>장학헌신예배 (장학금 전달)</li><li>심령대부흥회 또는 장년여름수련회</li></ul></div><div class="pm-m" data-m="9"><h4>9<small>월</small></h4><ul><li>행복나눔축제 시작</li><li>셀별 심방</li></ul></div><div class="pm-m" data-m="10"><h4>10<small>월</small></h4><ul><li>행복나눔축제 진행</li><li>정기제직회</li></ul></div><div class="pm-m" data-m="11"><h4>11<small>월</small></h4><ul><li>추수감사주일 (성찬식, 세례식)</li><li>행복나눔축제</li><li>특별새벽기도회 (1주간)</li><li>정책(인사) 당회</li></ul></div><div class="pm-m" data-m="12"><h4>12<small>월</small></h4><ul><li>총회 (각 기관 총회)</li><li>크리스마스 준비</li><li>졸업예배</li><li>송구영신예배</li></ul></div></div>
     </article>
 
     <article class="pane" id="history">
@@ -224,7 +264,7 @@
   const header = document.getElementById('header');
   const onScroll = () => header.classList.toggle('solid', scrollY > 60);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  const T = { greet: '담임 인사말', history: '우리교회 연혁', worship: '예배와 모임안내', map: '교회위치안내' };
+  const T = { greet: '담임 인사말', plan: '2027 목회계획', history: '우리교회 연혁', worship: '예배와 모임안내', map: '교회위치안내' };
   const show = p => {
     if (!T[p]) p = 'greet';
     document.querySelectorAll('.pane').forEach(x => x.classList.toggle('on', x.id === p));
@@ -235,6 +275,7 @@
   document.querySelectorAll('.subnav a[data-p]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); show(a.dataset.p);
   }));
+  { const n = new Date(); if (n.getFullYear() === 2027) { const el = document.querySelector(`.pm-m[data-m="${n.getMonth() + 1}"]`); if (el) el.classList.add('now'); } }
   show(new URLSearchParams(location.search).get('p'));
 })();
 </script>

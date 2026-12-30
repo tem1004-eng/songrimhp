@@ -106,6 +106,13 @@
   .adm-only{display:none}
   body.is-admin .adm-only{display:inline-flex}
   .cal-note{margin-top:10px;font-size:13.5px;color:var(--sub)}
+  /* 목회계획서의 이달 행사 계획 */
+  .pm-box{margin-top:18px;padding:16px 20px;border-radius:12px;background:#fbf8ef;border:1px solid rgba(201,164,92,.45)}
+  .pm-box h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--pine3)}
+  .pm-box h3 a{margin-left:auto;font-family:var(--sans,inherit);font-size:13px;font-weight:500;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+  .pm-box ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .pm-box li{padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14.5px;color:var(--ink)}
+  .pm-box p{margin-top:8px;font-size:12.5px;color:var(--sub)}
 
   /* 설교 영상 */
   .sermon{margin-top:24px}
@@ -269,6 +276,7 @@
         <div class="cal-g" id="calGrid"></div>
       </div>
       <p class="cal-note" id="calNote"></p>
+      <div class="pm-box" id="pmBox" hidden></div>
       <div class="agenda"><h3 id="agTitle"></h3><div id="agList"></div></div>
     </section>
 
@@ -645,9 +653,21 @@
     } catch (e) { $('calNote').textContent = '일정을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; }
   }
   const evOn = d => events.filter(e => e.start <= d && e.end >= d);
+  // 목회계획서(plan.json)의 월별 행사 계획: 보고 있는 달의 계획을 달력 아래에 보여 줍니다
+  let plan = null;
+  fetch('plan.json?t=' + Math.floor(Date.now() / 36e5)).then(r => r.json()).then(j => { plan = j; drawPlan(); }).catch(() => {});
+  function drawPlan() {
+    const box = $('pmBox'), y = view.getFullYear(), m = view.getMonth() + 1;
+    const items = plan && plan.year === y && (plan.months || {})[m];
+    box.hidden = !(items && items.length);
+    if (box.hidden) return;
+    box.innerHTML = `<h3>${y}년 ${m}월 행사 계획<a href="about.html?p=plan">${y} 목회계획 전체 보기</a></h3>
+      <ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p>목회계획서의 월별 계획입니다. 정확한 날짜는 정해지는 대로 달력에 올립니다.</p>`;
+  }
   function drawCal() {
     const { start, end } = range(), today = ymd(new Date()), y = view.getFullYear(), m = view.getMonth();
     $('calTitle').textContent = `${y}년 ${m + 1}월`;
+    drawPlan();
     let html = '';
     for (let d = new Date(start); d <= end; d = addDays(d, 1)) {
       const k = ymd(d), lit = liturgy(d.getFullYear())[k] || [], hol = holiday(d), evs = evOn(k);
