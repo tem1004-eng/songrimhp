@@ -565,6 +565,9 @@
   .snd-btn{margin-left:14px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid rgba(240,218,165,.45);background:rgba(255,255,255,.07);color:var(--gold2);font:inherit;font-size:11px;letter-spacing:.08em;cursor:pointer;transition:background .25s,border-color .25s}
   .snd-btn:hover{background:rgba(240,218,165,.18);border-color:var(--gold2)}
   .snd-btn svg{width:15px;height:15px}
+  .snd-btn{position:relative;z-index:5}
+  .snd-tip{position:relative;z-index:5;margin-left:10px;padding:4px 10px;border-radius:8px;background:rgba(16,41,31,.75);color:#fbe8bb;font-size:11.5px;letter-spacing:0;text-transform:none;opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
+  .snd-tip.on{opacity:1;transform:none}
   .snd-btn[hidden]{display:none}
   .snd-btn .x{display:none}
   .snd-btn[aria-pressed="false"]{opacity:.7}
@@ -1298,28 +1301,35 @@
   (function () {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // 휴대폰·태블릿 제외
     const chs = [...document.querySelectorAll('.hero h1 .ch')], btn = document.getElementById('sndBtn');
-    if (!chs.length || !btn || !(window.AudioContext || window.webkitAudioContext)) return;
-    let on = localStorage.getItem('srTitleSound') !== 'off', ctx = null, out = null;
-    const setBtn = () => { btn.setAttribute('aria-pressed', on); btn.title = on ? '제목 소리 끄기' : '제목 소리 켜기'; };
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!chs.length || !btn || !AC) return;
+    const store = { get() { try { return localStorage.getItem('srTitleSound'); } catch (e) { return null; } },
+                    set(v) { try { localStorage.setItem('srTitleSound', v); } catch (e) {} } };
+    let on = store.get() !== 'off', ctx = null, out = null, unlocked = false;
+    const label = btn.querySelector('span');
+    const setBtn = () => { btn.setAttribute('aria-pressed', on); label.textContent = on ? '소리 켜짐' : '소리 꺼짐'; btn.title = on ? '눌러서 제목 소리 끄기' : '눌러서 제목 소리 켜기'; };
     btn.hidden = false; setBtn();
-    btn.addEventListener('click', e => { e.preventDefault(); on = !on; unlocked = true; localStorage.setItem('srTitleSound', on ? 'on' : 'off'); setBtn(); if (on) { init(); note(1568, 0, .5); note(2093, .08, .5); } });
-    function init() {
-      if (ctx && ctx.state === 'closed') ctx = null;
-      if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return; }
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      // 은은한 울림: 짧은 메아리 두 갈래를 섞어 반짝이는 잔향을 만듭니다
+    // 단추 옆에 잠깐 뜨는 안내
+    const tip = document.createElement('span'); tip.className = 'snd-tip'; tip.setAttribute('role', 'status'); btn.after(tip);
+    let tipT = 0;
+    const say = t => { tip.textContent = t; tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2600); };
+    // 소리 장치 만들기: 반드시 클릭 같은 사용자 동작 안에서 부름 (브라우저 규칙)
+    function build() {
+      try { if (ctx) ctx.close(); } catch (e) {}
+      ctx = new AC();
       out = ctx.createGain(); out.gain.value = .55;
-      const dry = ctx.createGain(); dry.gain.value = 1;
       const d1 = ctx.createDelay(), d2 = ctx.createDelay(), fb1 = ctx.createGain(), fb2 = ctx.createGain(), wet = ctx.createGain(), lp = ctx.createBiquadFilter();
       d1.delayTime.value = .13; d2.delayTime.value = .21; fb1.gain.value = .38; fb2.gain.value = .32; wet.gain.value = .35; lp.type = 'lowpass'; lp.frequency.value = 5200;
-      out.connect(dry); dry.connect(ctx.destination);
+      out.connect(ctx.destination);
       out.connect(d1); d1.connect(fb1); fb1.connect(d1); d1.connect(lp);
       out.connect(d2); d2.connect(fb2); fb2.connect(d2); d2.connect(lp);
       lp.connect(wet); wet.connect(ctx.destination);
     }
+    const awake = () => { if (!ctx || ctx.state === 'closed') build(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); };
     // 하프·종 같은 소리 한 음: 기본음(삼각파) + 한 옥타브 위 반짝임(사인파), 빠르게 울리고 천천히 사라짐
     function note(f, when = 0, vol = .32, len = 1.4) {
-      const t = ctx.currentTime + when;
+      if (!ctx) return;
+      const t = ctx.currentTime + .01 + when;
       [[f, 'triangle', vol], [f * 2, 'sine', vol * .35], [f * 3.01, 'sine', vol * .12]].forEach(([fr, type, v]) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = type; o.frequency.value = fr;
@@ -1327,25 +1337,32 @@
         o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .05);
       });
     }
+    btn.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      on = !on; unlocked = true; store.set(on ? 'on' : 'off'); setBtn();
+      if (on) {
+        build();                                   // 클릭 안에서 새로 만들어야 어느 브라우저에서나 확실히 소리가 남
+        const chime = () => { note(1568, 0, .5); note(2093, .08, .5); };
+        if (ctx.state === 'running') chime(); else ctx.resume().then(chime).catch(chime);
+        say('소리를 켰습니다. 제목 위로 마우스를 지나가 보세요');
+      } else say('소리를 껐습니다');
+    });
     // 글자마다 올라가는 음계(오음계: 밝고 맑은 느낌). 11글자 → 도레미솔라 도레미솔라 도
     const base = 523.25, steps = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
     const freq = i => base * Math.pow(2, steps[Math.min(i, steps.length - 1)] / 12);
     const last = new Map();
     chs.forEach((el, i) => el.addEventListener('mouseenter', () => {
-      if (!on) return;
-      init();                                   // 잠들어 있으면 깨움 (브라우저가 허락하면 바로, 아니면 다음 클릭 때)
-      if (ctx.state !== 'running' && !unlocked) return;
+      if (!on || !unlocked) return;                // 페이지를 한 번도 누르지 않았으면 브라우저가 소리를 막음
+      awake();
       const now = performance.now(); if (now - (last.get(i) || 0) < 90) return; last.set(i, now);
-      if (i === chs.length - 1) {   // 마지막 글자: '랑~' 화음 (도·미·솔·도를 빠르게 펼쳐서)
-        [0, 4, 7, 12, 16].forEach((st, k) => note(base * 2 * Math.pow(2, st / 12) / 2, k * .045, .24, 2.4));
+      if (i === chs.length - 1) {   // 마지막 글자: '랑~' 화음 (도·미·솔·도·미를 빠르게 펼쳐서)
+        [0, 4, 7, 12, 16].forEach((st, k) => note(base * Math.pow(2, st / 12), k * .045, .24, 2.4));
       } else note(freq(i), 0, .3, 1.3);
     }));
     // 브라우저 규칙: 사용자가 페이지를 누르거나 키를 눌러야 소리를 낼 수 있음 → 첫 클릭 때 소리 장치를 깨움
-    // 한 번이라도 클릭했으면(unlocked) 이후엔 소리 장치가 잠들어 있어도 깨우면서 바로 소리를 냅니다
-    let unlocked = false;
-    const wake = () => { unlocked = true; if (on) init(); };
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && on && ctx) init(); });
+    const wake = e => { if (e.target === btn || btn.contains(e.target)) return; unlocked = true; if (on) awake(); };
     ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && on && ctx) ctx.resume().catch(() => {}); });
   })();
 </script>
 </body>
