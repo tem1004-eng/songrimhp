@@ -65,6 +65,7 @@ const PEOPLE = 'people', PEOPLE_HEAD = ['key', 'data', 'updatedAt'];
 const COMMENTS = 'comments', COMMENT_HEAD = ['id', 'board', 'postId', 'body', 'author', 'authorKey', 'createdAt'];
 const BIBLE = 'bible', BIBLE_HEAD = ['key', 'name', 'updatedAt', 'data1', 'data2', 'data3', 'data4'];
 const TZ = 'Asia/Seoul';
+const YT_CHANNEL = 'UCmUaO671PLcRWQmWs-qhLdg';   // 구미송림교회 유튜브 채널
 
 /* ───────── 설치 ───────── */
 function setup() {
@@ -122,6 +123,7 @@ function doGet(e) {
     if (q.action === 'info') return json_(getInfo_(q.dept));
     if (q.action === 'people') return json_(getPeople_());
     if (q.action === 'events') return json_(listEvents_(q.from, q.to));
+    if (q.action === 'live') return json_(live_(q.ch));
   } catch (err) {
     return json_({ ok: false, error: '불러오지 못했습니다.' });
   }
@@ -629,3 +631,44 @@ function hash_(pw) {
 }
 function props_() { return PropertiesService.getScriptProperties().getProperties(); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ───────── 유튜브 실시간 방송 확인 ─────────
+   홈페이지가 예배 시간에 1분마다 물어봅니다. 유튜브 채널의 /live 주소를 열어 지금 방송 중인지 봅니다.
+   여러 사람이 동시에 열어도 유튜브에는 45초에 한 번만 물어보도록 결과를 잠깐 기억해 둡니다.
+   시험용: 웹앱주소?action=live&ch=다른채널ID 로 다른 채널(예: 방송 중인 뉴스 채널)도 확인해 볼 수 있습니다. */
+function live_(ch) {
+  const id = /^UC[\w-]{22}$/.test(ch || '') ? ch : YT_CHANNEL;
+  const cache = CacheService.getScriptCache(), key = 'live:' + id, hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  let out;
+  try {
+    const r = UrlFetchApp.fetch('https://www.youtube.com/channel/' + id + '/live', {
+      muteHttpExceptions: true, followRedirects: true,
+      headers: { 'Accept-Language': 'ko-KR,ko;q=0.9', 'Cookie': 'CONSENT=YES+cb; SOCS=CAI' }
+    });
+    out = r.getResponseCode() === 200 ? Object.assign({ ok: true }, liveParse_(r.getContentText())) : { ok: false, live: false, error: 'youtube ' + r.getResponseCode() };
+  } catch (err) {
+    out = { ok: false, live: false, error: '확인하지 못했습니다.' };
+  }
+  out.checked = new Date().toISOString();
+  cache.put(key, JSON.stringify(out), 45);
+  return out;
+}
+
+function liveParse_(h) {
+  // ① 방송 화면 자체가 열린 경우: 대표 주소가 watch?v=영상번호
+  const can = (h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1];
+  if (can) {
+    if (/"isLiveNow":true/.test(h)) return { live: true, id: can };
+    if (/"isUpcoming":true|"upcomingEventData"/.test(h)) {
+      const st = (h.match(/"scheduledStartTime":"(\d+)"/) || [])[1];
+      return { live: false, upcoming: true, id: can, start: st ? Number(st) * 1000 : 0 };
+    }
+    return { live: false };
+  }
+  // ② 채널 첫 화면이 열린 경우: '실시간' 표시가 붙은 영상을 찾습니다
+  const m = h.search(/"isLive":true|"style":"LIVE"|"BADGE_STYLE_TYPE_LIVE_NOW"/);
+  if (m < 0) return { live: false };
+  const ids = h.slice(Math.max(0, m - 6000), m).match(/"videoId":"([\w-]{11})"/g);
+  return ids ? { live: true, id: ids[ids.length - 1].slice(11, 22) } : { live: false };
+}

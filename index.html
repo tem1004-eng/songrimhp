@@ -357,6 +357,18 @@
   .v-track::-webkit-scrollbar{display:none}
   /* PC·태블릿: 카드를 직접 놓아 가운데 두 장을 크게 보여 줍니다 */
   .v-track.fancy{position:relative;display:block;overflow:hidden;touch-action:pan-y;user-select:none;margin:0;padding:0}
+  .v-card.live-on{box-shadow:0 0 0 2px rgba(255,90,80,.85),0 0 40px rgba(255,70,60,.45),0 30px 60px -20px rgba(0,0,0,.6)}
+  .v-live{position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:linear-gradient(135deg,#e5372b,#b81d14);color:#fff;font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 6px 20px rgba(200,30,20,.45);pointer-events:none}
+  .v-live i{width:9px;height:9px;border-radius:50%;background:#fff;animation:livePulse 1.2s ease-in-out infinite}
+  @keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+  .v-card.live-on .v-player{margin-top:52px !important;flex:none;border-radius:6px !important}
+  .v-track.fancy .v-card.live-on h3 + p,.v-track.fancy .v-card.live-on .v-no,.v-track.fancy .v-card.live-on .v-go{display:none}
+  .v-track.fancy .v-card.live-on h3{font-size:22px;margin-top:2px}
+  .v-track.fancy.live-mode{overflow-x:clip;overflow-y:visible}
+  .v-track.fancy .v-card.live-on{z-index:4}
+  .v-card.live-on h3{color:#ffd9d4}
+  .w-video.live-on{border-color:rgba(255,90,80,.7);box-shadow:0 0 30px rgba(255,70,60,.3)}
+  .w-video.live-on .wv-title{color:#ff8a80;font-weight:700}
   .v-track.fancy .v-card{position:absolute;left:0;top:0;min-height:0;will-change:transform,width,height}
   .v-track.fancy .v-card h3{font-size:clamp(20px,1.9vw,26px)}
   .v-track.fancy .v-card.sm{padding:18px 14px 16px}
@@ -1071,7 +1083,7 @@
     const SPEED = 32;                          // 1초에 움직이는 거리(px)
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wideQ = matchMedia('(min-width: 641px)');   // PC·태블릿: 가운데 두 장을 크게 / 휴대폰: 한 장씩 그대로
-    let holding = false, hover = false, watching = false, idleUntil = 0, last = 0;
+    let holding = false, hover = false, watching = false, idleUntil = 0, last = 0, live = false, liveEl = null;   // live: 실시간 예배 중이면 예배영상을 가운데 고정
 
     /* ── PC·태블릿: 가운데 두 장이 약 1.5배로 커지는 흐름 ──
        카드 자리를 '칸' 단위(o)로 셉니다. 보이는 칸 0~4 중 1~3 칸은 넓게, 양 끝 칸은 좁게.
@@ -1100,7 +1112,7 @@
         if (!vis) return;
         el.style.width = w + 'px'; el.style.height = h + 'px';
         el.classList.toggle('sm', w < 215);   // 좁은 카드는 설명 글을 줄여 넘치지 않게
-        el.style.transform = `translate3d(${x}px, ${(maxH - h) / 2}px, 0)`;
+        el.style.transform = `translate3d(${x}px, ${(maxH - h) / 2}px, 0)` + (el === liveEl ? ' scale(1.14)' : '');   // 실시간 예배 카드는 조금 더 크게
       });
       const i = ((Math.round(o) % n) + n) % n;
       dots.forEach((d, j) => d.classList.toggle('on', j === i));
@@ -1108,7 +1120,7 @@
     let glide = null;                           // 점 단추를 눌렀을 때 부드럽게 옮겨 가기
     let drag = null, moved = false;
     track.addEventListener('pointerdown', e => {
-      if (!wideQ.matches || e.button > 0 || e.target.closest('iframe')) return;
+      if (live || !wideQ.matches || e.button > 0 || e.target.closest('iframe')) return;
       drag = { x: e.clientX, o, id: e.pointerId }; moved = false; glide = null; holding = true;
     });
     addEventListener('pointermove', e => {
@@ -1134,6 +1146,7 @@
     const dots = cards.map((_, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${i + 1}번째 보기`);
       b.addEventListener('click', () => {
+        if (live) return;
         idleUntil = performance.now() + 2500;
         if (wideQ.matches) { let t = i + n; while (t - o > n / 2) t -= n; while (o - t > n / 2) t += n; glide = { from: o, to: t, t0: performance.now() }; return; }
         track.scrollTo({left: setW() + i * stepW(), behavior: 'smooth'});
@@ -1147,7 +1160,7 @@
 
     const frame = t => {
       const dt = last ? Math.min(t - last, 64) : 0; last = t;
-      const moving = !reduce && !holding && !hover && !watching && !document.hidden && t > idleUntil;
+      const moving = !live && !reduce && !holding && !hover && !watching && !document.hidden && t > idleUntil;
       if (wideQ.matches) {
         if (glide) { const k = Math.min(1, (t - glide.t0) / 700), e = 1 - Math.pow(1 - k, 3); o = glide.from + (glide.to - glide.from) * e; if (k >= 1) glide = null; layout(); }
         else if (moving) { o += SPEED * dt / 1000 / (unit * 1.2); o = ((o % n) + n) % n + n; layout(); }
@@ -1195,9 +1208,90 @@
     addEventListener('resize', () => { if (wideQ.matches) { measure(); layout(); } else { pos = setW() + (pos % setW()); wrap(); } });
     if (document.fonts) document.fonts.ready.then(() => { if (wideQ.matches) { measure(); layout(); } });
     requestAnimationFrame(frame);
+
+    // 실시간 예배: 예배영상 카드를 한가운데 크게 옮겨 멈춥니다. 다른 카드들은 제자리에서 안의 움직임만 계속합니다.
+    const vi = cards.findIndex(c => c.classList.contains('video'));
+    const center = () => {
+      if (wideQ.matches) { let t = n + vi - 1.5; while (t - o > n / 2) t -= n; while (o - t > n / 2) t += n; glide = { from: o, to: t, t0: performance.now() }; }
+      else { track.scrollLeft = setW() + vi * stepW(); const c = all[n + vi].getBoundingClientRect(), r = track.getBoundingClientRect(); track.scrollLeft += (c.left + c.width / 2) - (r.left + r.width / 2); pos = track.scrollLeft; mark(); }
+    };
+    window.SRviewer = {
+      card: all[n + vi],
+      lock() { live = true; liveEl = all[n + vi]; track.classList.add('live-mode'); center(); if (wideQ.matches) layout(); },
+      unlock() { live = false; liveEl = null; track.classList.remove('live-mode'); if (wideQ.matches) layout(); idleUntil = performance.now() + 1500; }
+    };
+    wideQ.addEventListener('change', () => { if (live) setTimeout(center, 50); });
   })();
 </script>
 <script src="auth.js" data-gate="auto"></script>
+<script>
+  /* ── 실시간 예배 방송 ──
+     예배 시간(아래 표)이 되면 1분마다 유튜브 채널이 방송 중인지 확인합니다.
+     방송이 잡히면: 뷰어창의 예배영상이 한가운데 크게 멈추고 "실시간 예배중입니다"가 뜹니다.
+     예배 안내의 설교 영상 자리에도 실시간 방송이 나옵니다. 방송이 끝나면 원래대로 돌아갑니다.
+     시간은 한국 시간 기준입니다. 방송이 길어지면 끝날 때까지 계속 보여 줍니다.
+     미리 보기: 주소 뒤에 ?livetest=유튜브영상번호 를 붙이면 실시간 화면을 시험해 볼 수 있습니다. */
+  (() => {
+    const TIMES = [
+      { day: 0, from: '10:50', to: '13:30' },                 // 주일 오전 예배 (11시 10분 전부터)
+      { day: 3, from: '19:50', to: '22:00' },                 // 수요 저녁 예배 (오후 8시)
+      { date: '12-25', from: '10:50', to: '13:30' },          // 성탄 예배 (12월 25일 오전 11시)
+      { date: '12-31', from: '19:00', to: '24:00' },          // 송구영신 예배
+      { date: '01-01', from: '00:00', to: '02:00' }           // 송구영신 예배 (자정 넘어서까지)
+    ];
+    const kst = () => { const d = new Date(Date.now() + 9 * 3600e3); return { day: d.getUTCDay(), md: String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'), hm: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
+    const mins = s => { const [h, m] = s.split(':'); return h * 60 + +m; };
+    const inWindow = () => { const k = kst(); return TIMES.some(w => (w.date ? w.date === k.md : w.day === k.day) && k.hm >= mins(w.from) && k.hm < mins(w.to)); };
+
+    const card = window.SRviewer && window.SRviewer.card, frame = card && card.querySelector('iframe'), h3 = card && card.querySelector('h3'), desc = card && card.querySelector('h3 + p');
+    const wvBox = document.querySelector('.wv-player'), wvT = document.getElementById('wvTitle');
+    const orig = { src: frame && frame.src, h3: h3 && h3.textContent, desc: desc && desc.textContent };
+    let saved = null;   // 예배 안내 설교 영상 자리의 원래 모습
+    let badge = null, shown = '', misses = 0, live = false;
+    const show = (id, upcoming) => {
+      const key = id + (upcoming ? 'u' : '');
+      if (shown === key) return; shown = key; live = true; misses = 0;
+      const msg = upcoming ? '곧 실시간 예배가 시작됩니다' : '실시간 예배중입니다';
+      if (card) {
+        card.classList.add('live-on');
+        if (!badge) { badge = document.createElement('div'); badge.className = 'v-live'; badge.setAttribute('role', 'status'); card.prepend(badge); }
+        badge.innerHTML = '<i></i>' + msg;
+        if (h3) h3.textContent = msg;
+        if (desc) desc.textContent = '구미송림교회 유튜브 채널에서 지금 예배를 생중계하고 있습니다. 소리는 영상의 🔇 단추를 눌러 켜 주세요.';
+        frame.removeAttribute('loading');
+        frame.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0`;
+        window.SRviewer.lock();
+      }
+      if (wvBox && wvT) {
+        if (!saved) saved = { html: wvBox.innerHTML, t: wvT.innerHTML };
+        wvBox.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?playsinline=1&rel=0" title="구미송림교회 실시간 예배" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+        wvBox.closest('.w-video').classList.add('live-on');
+        wvT.textContent = '● ' + msg;
+      }
+    };
+    const hide = () => {
+      if (!live) return; live = false; shown = '';
+      if (card) { card.classList.remove('live-on'); if (badge) { badge.remove(); badge = null; } if (h3) h3.textContent = orig.h3; if (desc) desc.textContent = orig.desc; frame.src = orig.src; window.SRviewer.unlock(); }
+      if (saved) { wvBox.innerHTML = saved.html; wvT.innerHTML = saved.t; saved = null; wvBox.closest('.w-video').classList.remove('live-on'); }
+    };
+
+    const test = new URLSearchParams(location.search).get('livetest');
+    if (test && /^[\w-]{11}$/.test(test)) { addEventListener('load', () => show(test)); return; }
+
+    const check = async () => {
+      if (document.hidden || !window.SR || !SR.configured) return;
+      if (!inWindow() && !live) return;           // 예배 시간이 아니면 묻지 않습니다 (방송 중이면 끝날 때까지 계속 확인)
+      try {
+        const r = await SR.getJSON({ action: 'live' });
+        if (r && r.live && r.id) show(r.id);
+        else if (r && r.upcoming && r.id && inWindow()) show(r.id, true);
+        else if (r && r.ok && ++misses >= 2) hide();   // 두 번 연속 '방송 없음'이면 끝난 것으로 봅니다
+      } catch (e) {}
+    };
+    addEventListener('load', () => { check(); setInterval(check, 60000); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  })();
+</script>
 <script>
   /* 가운데 뷰어 '이달의 일정' 칸: 이번 달 달력에 교회 일정이 있는 날을 색 점으로 보여 주고, 다가오는 일정 하나를 적습니다 */
   (function () {
@@ -1436,7 +1530,7 @@
       if (!vids.length) return;
       list.innerHTML = vids.map((v, i) => `<button type="button" data-i="${i}" aria-label="${esc(v.title)} 영상 보기"><span class="th"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy"></span><span class="tt">${esc(v.title)}</span><span class="td">${dot(v.date)}</span></button>`).join('');
       list.addEventListener('click', e => { const b = e.target.closest('button'); if (b) play(+b.dataset.i, true); });
-      play(0, false);
+      if (!box.closest('.w-video').classList.contains('live-on')) play(0, false);   // 실시간 예배 중이면 그대로 둡니다
     }).catch(() => {});
   })();
 </script>
