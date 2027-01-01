@@ -71,6 +71,9 @@
   .st-themes b{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;border:2px solid #fff}
 
   /* 과정 바꾸기 */
+  /* 단계 단추 줄이 더 위에 보이도록 대표 그림 높이를 줄였습니다 */
+  .d-hero{min-height:min(60svh,500px)}
+  @media (max-width:700px){ .d-hero{min-height:min(56svh,440px)} .d-hero .wrap{padding-top:96px;padding-bottom:28px} }
   .tabs{position:sticky;top:64px;z-index:40;background:rgba(var(--paper-rgb),.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
   .tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
   .tabs .wrap::-webkit-scrollbar{display:none}
