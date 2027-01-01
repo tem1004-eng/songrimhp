@@ -23,6 +23,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Church", "name": "구미송림교회", "alternateName": ["송림교회", "구미 송림교회", "Gumi Songrim Church"], "url": "https://gmsrc.kr/", "logo": "https://gmsrc.kr/img/logo-mark.svg", "image": "https://gmsrc.kr/img/roadview.jpg", "telephone": "+82-54-454-0176", "description": "대한예수교장로회(합동) 구미노회 소속 교회. 예수 제자를 양육하고, 세계를 품고 선교하며, 다음세대를 세우는 교회.", "address": {"@type": "PostalAddress", "streetAddress": "고아읍 들성로 9길 4-53", "addressLocality": "구미시", "addressRegion": "경상북도", "postalCode": "39146", "addressCountry": "KR"}, "geo": {"@type": "GeoCoordinates", "latitude": 36.1617034, "longitude": 128.3481003}, "sameAs": ["https://www.youtube.com/channel/UCmUaO671PLcRWQmWs-qhLdg"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "구미송림교회", "alternateName": "송림교회", "url": "https://gmsrc.kr/", "inLanguage": "ko"}</script>
 <meta name="theme-color" content="#10291f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="송림교회">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="install.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="auth.css">
@@ -365,6 +373,7 @@
 
   /* 모바일 하단 빠른 메뉴 */
   .quick{display:none}
+  .app-get{margin-top:22px}.app-get a{display:inline-flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:30px;border:1px solid rgba(255,255,255,.22);color:inherit;font-weight:500;transition:background .3s}.app-get a:hover{background:rgba(255,255,255,.08)}.app-get img{border-radius:6px}
 
   /* ───── 반응형 ───── */
   @media (max-width:960px){
@@ -751,7 +760,7 @@
 })();
 </script>
 </head>
-<body>
+<body data-app-banner>
 
 <!-- 아이콘 모음 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1064,6 +1073,7 @@
       </div>
       <p>경북 구미시 고아읍 들성로 9길 4-53 (문성리 1272)<br>사무실 054-454-0176</p>
     </div>
+    <p class="app-get"><a href="#" data-app-install><img src="img/icon-192.png" alt="" width="22" height="22">스마트폰에 송림교회 앱 설치하기</a></p>
     <div class="copy">© Songrim Presbyterian Church. All rights reserved.</div>
   </div>
 </footer>
