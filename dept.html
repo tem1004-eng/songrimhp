@@ -31,6 +31,19 @@
   .d-hero .photo{position:absolute;left:0;right:0;bottom:0;top:var(--hh);width:100%;height:calc(100% - var(--hh));object-fit:cover;
     -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 30px,rgba(0,0,0,.8) 70px,#000 120px);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 30px,rgba(0,0,0,.8) 70px,#000 120px)}
   .d-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--shade),.35) 0%,rgba(var(--shade),.15) 40%,rgba(var(--shade),.9) 100%);pointer-events:none}
+  /* 사진이 있을 때: 사진 모양(가로·세로 비율)에 맞춰 높이를 정해 아래쪽이 잘리지 않게 하고, 어둡게 덮는 막은 글씨 뒤쪽만 옅게 */
+  .d-hero.has-photo{min-height:clamp(380px,calc(100vw / var(--ar,1.5) + var(--hh)),92svh)}
+  .d-hero.has-photo::after{background:linear-gradient(180deg,rgba(var(--shade),.25) 0%,rgba(var(--shade),0) 18%,rgba(var(--shade),0) 52%,rgba(var(--shade),.55) 82%,rgba(var(--shade),.72) 100%)}
+  .d-hero.has-photo .photo{object-fit:contain;filter:brightness(1.06) saturate(1.05)}
+  @media (max-width:700px){
+    .d-hero.has-photo{min-height:calc(100vw / var(--ar,1.5) + var(--hh) + 236px)}
+    .d-hero.has-photo .photo{object-position:50% 0 !important;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 36px);mask-image:linear-gradient(180deg,transparent 0,#000 36px)}
+    .d-hero.has-photo .wrap{padding-top:calc(100vw / var(--ar,1.5) + var(--hh) + 6px)}
+  }
+  .d-hero .photo-bg{position:absolute;left:0;right:0;bottom:0;top:var(--hh);width:100%;height:calc(100% - var(--hh));object-fit:cover;filter:blur(26px) brightness(.78) saturate(1.1);transform:scale(1.12);
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 120px);mask-image:linear-gradient(180deg,transparent 0,#000 120px)}
+  .d-hero.has-photo h1,.d-hero.has-photo .motto,.d-hero.has-photo .kicker{text-shadow:0 2px 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.45)}
+  .d-hero.has-photo .when{background:rgba(0,0,0,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   .d-hero .ph-mark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(34vw,180px);height:min(34vw,180px);color:rgba(230,207,155,.35)}
   .d-hero .ph-mark.hide{display:none}
   .d-hero .wrap{position:relative;z-index:1;width:100%;padding-top:120px;padding-bottom:40px}
@@ -143,6 +156,7 @@
 
 <!-- 부서 대표 사진 -->
 <div class="d-hero">
+  <img class="photo-bg" id="dPhotoBg" alt="" aria-hidden="true" hidden>
   <img class="photo" id="dPhoto" alt="" hidden>
   <button type="button" class="adm-btn hero-edit" id="heroEdit"><svg><use href="#i-photo"/></svg>사진·분위기 바꾸기</button>
   <svg class="ph-mark" id="dMark" aria-hidden="true"><use href="#i-sprout"/></svg>
@@ -249,8 +263,15 @@
     const img = $('dPhoto');
     const src = look.photo || autoPhoto;
     SRStyle.apply(look.theme); img.style.objectPosition = `50% ${look.focus ?? 50}%`;
-    if (src) { img.src = src; img.alt = `${D.name} 대표 사진`; img.hidden = false; $('dMark').classList.add('hide'); }
-    else { img.hidden = true; $('dMark').classList.remove('hide'); }
+    const hero = img.parentElement;
+    if (src) {
+      img.onload = () => { if (img.naturalWidth) hero.style.setProperty('--ar', (img.naturalWidth / img.naturalHeight).toFixed(3)); };
+      if (img.getAttribute('src') !== src) img.src = src; else img.onload();
+      img.alt = `${D.name} 대표 사진`; img.hidden = false; hero.classList.add('has-photo');
+      const bg = $('dPhotoBg'); if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; bg.style.objectPosition = img.style.objectPosition;
+      $('dMark').classList.add('hide');   // 사진 양옆 빈 곳은 같은 사진을 흐리게 해서 채웁니다
+    }
+    else { img.hidden = true; $('dPhotoBg').hidden = true; hero.classList.remove('has-photo'); $('dMark').classList.remove('hide'); }
     $('dPurpose').textContent = info.purpose || D.purpose;
     const f = (info.features || []).filter(Boolean);
     $('dFeats').innerHTML = f.length ? f.map(x => `<li>${esc(x)}</li>`).join('') : `<li class="empty">올해의 특징을 준비하고 있습니다.</li>`;
