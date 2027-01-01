@@ -243,6 +243,14 @@
   .gen-card .go svg{width:15px;height:15px;transition:transform .3s var(--ease)}
   a.gen-card:hover .go svg{transform:translateX(4px)}
   a.gen-card:active{transform:scale(.98)}
+  /* 부서 페이지에 올린 대표 사진을 카드 배경으로: 위쪽은 사진이 보이고 글씨 쪽은 밝게 덮어 잘 읽히게 */
+  .gen-card{overflow:hidden}
+  .gen-card .g-ph{position:absolute;inset:0;z-index:0;background:var(--ph) center/cover no-repeat;transition:transform .8s var(--ease)}
+  .gen-card .g-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.55) 38%,rgba(255,255,255,.9) 62%,#fff 100%);transition:opacity .4s}
+  .gen-card.has-ph > :not(.g-ph){position:relative;z-index:1}
+  .gen-card.has-ph .age{position:absolute;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.85);color:#9a7b3f}
+  .gen-card.has-ph .ic{padding:7px;border-radius:12px;background:rgba(255,255,255,.88);box-shadow:0 4px 12px rgba(0,0,0,.12);box-sizing:content-box;width:30px;height:30px}
+  .gen-card.has-ph:hover .g-ph{transform:scale(1.06)}
 
   /* 선교·말씀 */
   .list{margin-top:48px;border-top:1px solid var(--line)}
@@ -1224,6 +1232,32 @@
   })();
 </script>
 <script src="auth.js" data-gate="auto"></script>
+<script>
+  /* 다음세대 카드: 각 부서 페이지에 올려 둔 대표 사진을 배경으로 보여 줍니다 (한 번 받은 사진은 기억해 두었다가 바로 보여 줌) */
+  (() => {
+    const KEY = 'srDeptPh';
+    let mem = {}; try { mem = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    const put = (card, info) => {
+      let ph = card.querySelector('.g-ph');
+      if (!info || !info.photo) { if (ph) ph.remove(); card.classList.remove('has-ph'); return; }
+      if (!ph) { ph = document.createElement('span'); ph.className = 'g-ph'; ph.setAttribute('aria-hidden', 'true'); card.prepend(ph); }
+      ph.style.setProperty('--ph', `url("${String(info.photo).replace(/"/g, '%22')}")`);
+      ph.style.backgroundPosition = `50% ${info.focus ?? 50}%`;
+      card.classList.add('has-ph');
+    };
+    const cards = [...document.querySelectorAll('a.gen-card[href*="dept.html?d="]')].map(c => [c, new URL(c.href, location.href).searchParams.get('d')]);
+    cards.forEach(([c, d]) => put(c, mem[d]));
+    const load = () => {
+      if (!window.SR || !SR.configured) return;
+      cards.forEach(([c, d]) => SR.getJSON({ action: 'info', dept: d }).then(r => {
+        if (!r || !r.ok) return;
+        const info = r.info && r.info.photo ? { photo: r.info.photo, focus: r.info.focus } : null;
+        put(c, info); mem[d] = info; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {}
+      }).catch(() => {}));
+    };
+    if (document.readyState === 'complete') load(); else addEventListener('load', load);
+  })();
+</script>
 <script>
   /* ── 실시간 예배 방송 ──
      예배 시간(아래 표)이 되면 1분마다 유튜브 채널이 방송 중인지 확인합니다.
