@@ -1315,11 +1315,7 @@
      미리 보기: 주소 뒤에 ?livetest=유튜브영상번호 를 붙이면 실시간 화면을 시험해 볼 수 있습니다. */
   (() => {
     const TIMES = [
-      { day: 0, from: '10:50', to: '13:30' },                 // 주일 오전 예배 (11시 10분 전부터)
-      { day: 3, from: '19:50', to: '22:00' },                 // 수요 저녁 예배 (오후 8시)
-      { date: '12-25', from: '10:50', to: '13:30' },          // 성탄 예배 (12월 25일 오전 11시)
-      { date: '12-31', from: '19:00', to: '24:00' },          // 송구영신 예배
-      { date: '01-01', from: '00:00', to: '02:00' }           // 송구영신 예배 (자정 넘어서까지)
+      { day: 0, from: '08:50', to: '12:30' }                  // 주일 1부(오전 9:00)와 2부(오전 10:30) 예배 시간에만 (10분 전부터)
     ];
     const kst = () => { const d = new Date(Date.now() + 9 * 3600e3); return { day: d.getUTCDay(), md: String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'), hm: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
     const mins = s => { const [h, m] = s.split(':'); return h * 60 + +m; };
