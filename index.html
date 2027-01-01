@@ -216,6 +216,9 @@
   #disciple::after{z-index:-1;background:linear-gradient(90deg,rgba(250,248,243,.88) 0%,rgba(250,248,243,.72) 32%,rgba(250,248,243,.45) 60%,rgba(250,248,243,.38) 100%)}
   #disciple > .wrap > .reveal:first-child{min-height:calc(clamp(340px,46vw,600px) - 200px)}
   #disciple > .wrap > .reveal:first-child .desc{max-width:400px}
+  /* 1~5단계 동그라미가 더 위(그림 속 사람들 어깨쯤)에 오도록 그림 높이와 제목 칸을 줄였습니다 */
+  #disciple::before,#disciple::after{height:clamp(320px,30vw,460px)}
+  #disciple > .wrap > .reveal:first-child{min-height:calc(clamp(320px,30vw,460px) - 280px)}
   /* 휴대폰: 제목과 설명 아래에 그림이 오도록 */
   @media (max-width:640px){
     #disciple > .wrap > .reveal:first-child .desc{max-width:none}
