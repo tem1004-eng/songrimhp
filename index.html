@@ -640,6 +640,15 @@
   .worship-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;margin-top:56px;align-items:start}
   .worship-split .worship-grid{margin-top:0;grid-template-columns:1fr 1fr;gap:40px 40px}
   .worship-split .worship-grid .w-group:first-child{grid-row:span 2}
+  /* 예배 안내 위쪽: 밝은 예배 그림이 보이다가 아래로 초록 바탕에 부드럽게 스며듭니다 */
+  #worship.has-art{position:relative;padding-top:calc(min(40vw,640px) - 70px);overflow:hidden}
+  #worship .w-art{position:absolute;left:0;right:0;top:0;height:min(40vw,640px);background:url(img/about-hero.jpg) 50% 0/cover no-repeat;
+    -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
+  @supports (background-image:url(x.webp)){ #worship .w-art{background-image:url(img/about-hero.webp)} }
+  #worship .w-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,59,46,0) 60%,rgba(24,59,46,.55) 100%)}
+  #worship.has-art > .wrap{position:relative;z-index:1}
+  #worship.has-art > .wrap > .reveal:first-child h2,#worship.has-art > .wrap > .reveal:first-child .desc{text-shadow:0 2px 14px rgba(10,30,22,.85)}
+  @media (max-width:700px){ #worship.has-art{padding-top:calc(64vw - 40px)} #worship .w-art{height:64vw;background-size:160% auto;background-position:50% 0} }
   .w-video{padding:20px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(240,218,165,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 30px 60px -30px rgba(0,0,0,.6)}
   .wv-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
   .wv-kick{font-size:12px;font-weight:500;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
@@ -807,7 +816,8 @@
 </section>
 
 <!-- 예배 안내 -->
-<section id="worship" class="dark">
+<section id="worship" class="dark has-art">
+  <div class="w-art" aria-hidden="true"></div>
   <div class="wrap">
     <div class="reveal">
       <div class="eyebrow">Worship</div>

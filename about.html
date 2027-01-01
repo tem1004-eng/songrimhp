@@ -25,6 +25,18 @@
 <style>
   .wrap{max-width:1100px}
   .p-top{padding:104px 0 0;color:#fff;background:radial-gradient(120% 90% at 80% 0%,var(--pine3) 0%,var(--pine2) 45%,var(--pine) 100%)}
+  /* 교회소개 위쪽: 밝은 예배 그림 배경. 글씨는 진하게, 그림 아래쪽만 크림색으로 부드럽게 이어집니다 */
+  .p-top.has-art{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(380px,calc(40vw + 64px),680px);color:var(--ink);
+    background:linear-gradient(180deg,rgba(250,246,238,0) 40%,rgba(250,246,238,.55) 68%,rgba(250,246,238,.9) 100%),linear-gradient(90deg,rgba(250,246,238,.55) 0%,rgba(250,246,238,0) 45%),url(img/about-hero.jpg) 50% 100%/cover no-repeat,#f3ead8}
+  @supports (background-image:url(x.webp)){ .p-top.has-art{background:linear-gradient(180deg,rgba(250,246,238,0) 40%,rgba(250,246,238,.55) 68%,rgba(250,246,238,.9) 100%),linear-gradient(90deg,rgba(250,246,238,.55) 0%,rgba(250,246,238,0) 45%),url(img/about-hero.webp) 50% 100%/cover no-repeat,#f3ead8} }
+  .p-top.has-art .wrap{width:100%}
+  .p-top.has-art .kicker{color:#9a7431}
+  .p-top.has-art h1{color:#2b2418;text-shadow:0 1px 0 rgba(255,255,255,.6),0 2px 18px rgba(255,250,240,.9)}
+  .p-top.has-art .lead{color:#4a4032;font-weight:500;text-shadow:0 1px 10px rgba(255,250,240,.95)}
+  .p-top.has-art .subnav a{color:#5a4f3f;background:rgba(255,255,255,.55);margin-right:2px}
+  .p-top.has-art .subnav a:hover{color:var(--ink);background:rgba(255,255,255,.85)}
+  .p-top.has-art .subnav a.on{background:var(--cream);color:var(--ink)}
+  @media (max-width:700px){ .p-top.has-art{min-height:calc(64vw + 64px + 220px);background-size:auto,auto,160% auto,auto;background-position:0 0,0 0,50% 64px,0 0} .p-top.has-art .kicker{margin-top:0} }
   .kicker{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:var(--gold2);text-transform:uppercase}
   .kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
   .p-top h1{margin-top:12px;font-family:var(--serif);font-weight:600;font-size:clamp(32px,7vw,48px);letter-spacing:-.03em}
@@ -175,7 +187,7 @@
   </div>
 </header>
 
-<section class="p-top">
+<section class="p-top has-art">
   <div class="wrap">
     <div class="kicker">About Us</div>
     <h1>교회소개</h1>
@@ -271,7 +283,7 @@
 <script>
 (() => {
   const header = document.getElementById('header');
-  const onScroll = () => header.classList.toggle('solid', scrollY > 60);
+  const onScroll = () => header.classList.add('solid');   // 위쪽 그림이 밝아서 메뉴는 늘 밝은 바탕으로
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const T = { greet: '담임 인사말', plan: '2027 목회계획', history: '우리교회 연혁', worship: '예배와 모임안내', map: '교회위치안내' };
   const show = p => {
