@@ -243,14 +243,15 @@
   .gen-card .go svg{width:15px;height:15px;transition:transform .3s var(--ease)}
   a.gen-card:hover .go svg{transform:translateX(4px)}
   a.gen-card:active{transform:scale(.98)}
-  /* 부서 페이지에 올린 대표 사진을 카드 배경으로: 위쪽은 사진이 보이고 글씨 쪽은 밝게 덮어 잘 읽히게 */
+  /* 부서 페이지에 올린 대표 사진을 카드 위쪽 사진 칸에 */
   .gen-card{overflow:hidden}
-  .gen-card .g-ph{position:absolute;inset:0;z-index:0;background:var(--ph) center/cover no-repeat;transition:transform .8s var(--ease)}
-  .gen-card .g-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.55) 38%,rgba(255,255,255,.9) 62%,#fff 100%);transition:opacity .4s}
-  .gen-card.has-ph > :not(.g-ph){position:relative;z-index:1}
-  .gen-card.has-ph .age{position:absolute;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.85);color:#9a7b3f}
-  .gen-card.has-ph .ic{padding:7px;border-radius:12px;background:rgba(255,255,255,.88);box-shadow:0 4px 12px rgba(0,0,0,.12);box-sizing:content-box;width:30px;height:30px}
-  .gen-card.has-ph:hover .g-ph{transform:scale(1.06)}
+  .gen-card .g-ph{display:block;position:relative;margin:-28px -24px 20px;aspect-ratio:16/10;overflow:hidden;background:#e9e4d8;border-bottom:1px solid var(--line)}
+  .gen-card .g-ph i{position:absolute;inset:0;background:var(--ph) 50% 50%/cover no-repeat;transition:transform .8s var(--ease)}
+  .gen-card.has-ph .age{z-index:2;top:12px;right:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.9);color:#9a7b3f;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .gen-card.has-ph:hover .g-ph i{transform:scale(1.06)}
+  .gen-card .g-ph.empty{background:radial-gradient(120% 100% at 80% 0%,#eef3ea 0%,#e3ebe0 55%,#d8e4d6 100%)}
+  .gen-card .g-ph.empty svg{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);color:rgba(44,94,75,.35)}
+  @media (max-width:700px){ .gen-card .g-ph{margin:-22px -18px 16px} }
 
   /* 선교·말씀 */
   .list{margin-top:48px;border-top:1px solid var(--line)}
@@ -1239,14 +1240,18 @@
     let mem = {}; try { mem = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
     const put = (card, info) => {
       let ph = card.querySelector('.g-ph');
-      if (!info || !info.photo) { if (ph) ph.remove(); card.classList.remove('has-ph'); return; }
-      if (!ph) { ph = document.createElement('span'); ph.className = 'g-ph'; ph.setAttribute('aria-hidden', 'true'); card.prepend(ph); }
-      ph.style.setProperty('--ph', `url("${String(info.photo).replace(/"/g, '%22')}")`);
-      ph.style.backgroundPosition = `50% ${info.focus ?? 50}%`;
+      if (!ph) { ph = document.createElement('span'); ph.className = 'g-ph'; ph.setAttribute('aria-hidden', 'true'); ph.appendChild(document.createElement('i')); card.prepend(ph); }
+      card.classList.add('has-ph');
+      const im = ph.firstChild;
+      ph.classList.toggle('empty', !(info && info.photo));   // 사진이 아직 없으면 옅은 바탕에 부서 그림
+      if (!(info && info.photo)) { im.style.removeProperty('--ph'); if (!ph.querySelector('svg')) ph.appendChild(card.querySelector('.ic').cloneNode(true)); return; }
+      const sv = ph.querySelector('svg'); if (sv) sv.remove();
+      im.style.setProperty('--ph', `url("${String(info.photo).replace(/"/g, '%22')}")`);
+      im.style.backgroundPosition = `50% ${info.focus ?? 50}%`;
       card.classList.add('has-ph');
     };
     const cards = [...document.querySelectorAll('a.gen-card[href*="dept.html?d="]')].map(c => [c, new URL(c.href, location.href).searchParams.get('d')]);
-    cards.forEach(([c, d]) => put(c, mem[d]));
+    cards.forEach(([c, d]) => put(c, mem[d] || null));
     const load = () => {
       if (!window.SR || !SR.configured) return;
       cards.forEach(([c, d]) => SR.getJSON({ action: 'info', dept: d }).then(r => {
