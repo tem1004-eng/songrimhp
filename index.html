@@ -208,6 +208,15 @@
 
   /* 다음세대 */
   /* 제자 양육 위쪽 배경: 예수님과 제자들의 식탁 (왼쪽은 밝은 막으로 제목이 잘 보이게) */
+  /* 교회 소식 위쪽: 밝은 예배 그림이 보이다가 아래로 바탕색에 스며듭니다 */
+  #news{position:relative;isolation:isolate;overflow:hidden}
+  #news::before,#news::after{content:"";position:absolute;left:0;right:0;top:0;height:clamp(320px,30vw,460px);pointer-events:none;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 100%)}
+  #news::before{z-index:-2;background:url(img/about-hero.jpg) 50% 20%/cover no-repeat;background-image:image-set(url(img/about-hero.webp) type("image/webp"),url(img/about-hero.jpg) type("image/jpeg"))}
+  #news::after{z-index:-1;background:linear-gradient(90deg,rgba(250,248,243,.8) 0%,rgba(250,248,243,.5) 30%,rgba(250,248,243,.05) 58%,rgba(250,248,243,0) 100%)}
+  #news > .wrap > .reveal:first-child{min-height:calc(clamp(320px,30vw,460px) - 200px)}
+  #news > .wrap > .reveal:first-child h2{text-shadow:0 2px 16px rgba(255,250,240,.9)}
+  @media (max-width:700px){ #news::before,#news::after{height:56vw} #news::before{background-size:130% auto;background-position:50% 0} #news::after{background:none} #news > .wrap > .reveal:first-child{min-height:0;padding-top:calc(56vw - 70px)} }
   #disciple{position:relative;isolation:isolate;overflow:hidden}
   #disciple::before,#disciple::after{content:"";position:absolute;left:0;right:0;top:0;height:clamp(340px,46vw,600px);pointer-events:none;
     -webkit-mask-image:linear-gradient(180deg,#000 0,#000 68%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 68%,transparent 100%)}
