@@ -7,7 +7,7 @@ from datetime import datetime, timezone, timedelta
 
 CHANNEL = 'UCmUaO671PLcRWQmWs-qhLdg'
 UPLOADS = 'UU' + CHANNEL[2:]
-COUNT = 20
+COUNT = 100   # 예배 안내에서 예배별 최근 영상을 고를 수 있도록 넉넉히 받아 둡니다
 OUT = 'videos.json'
 HEAD = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
         'Accept-Language': 'ko-KR,ko;q=0.9'}
@@ -57,6 +57,23 @@ def from_rss():
              'published': e.find('a:published', ns).text} for e in root.findall('a:entry', ns)]
 
 
+def service(full, date):
+    """영상 제목과 날짜로 어느 예배 영상인지 정합니다 (예배 안내의 예배별 영상 목록에 씁니다).
+    sun: 주일 1·2부(주일 낮 설교) / sun3: 주일 3부 / pm: 주일 오후 / wed: 수요 / dawn: 새벽 / gen: 세대통합 / fri: 금요성령집회"""
+    t = full
+    if '수요' in t: return 'wed'
+    if '새벽' in t: return 'dawn'
+    if '금요' in t or '성령집회' in t: return 'fri'
+    if '세대통합' in t: return 'gen'
+    if '오후' in t: return 'pm'
+    if re.search(r'3부|청소년|청년', t): return 'sun3'
+    try:
+        if date and datetime.strptime(date, '%Y-%m-%d').weekday() == 6: return 'sun'
+    except ValueError:
+        pass
+    return ''
+
+
 def main():
     vids, rss = [], []
     try:
@@ -84,7 +101,7 @@ def main():
         elif pub.get(v['id']):
             date = datetime.fromisoformat(pub[v['id']]).astimezone(timezone(timedelta(hours=9))).strftime('%Y-%m-%d')
         title = title.strip().strip('"“”').strip() or v['title']
-        out.append({'id': v['id'], 'title': title, 'date': date, 'full': v['title'].strip()})
+        out.append({'id': v['id'], 'title': title, 'date': date, 'full': v['title'].strip(), 'cat': service(v['title'], date)})
     old = None
     try:
         old = json.load(open(OUT, encoding='utf-8')).get('videos')

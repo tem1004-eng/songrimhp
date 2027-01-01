@@ -167,6 +167,23 @@
   .w-group h3{font-size:12px;font-weight:500;letter-spacing:.24em;color:var(--gold);text-transform:uppercase;padding-bottom:14px;border-bottom:1px solid rgba(230,207,155,.4)}
   .w-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.1)}
   .w-row span{font-size:16px}
+  .w-row.has-vid{cursor:pointer;border-radius:6px;transition:background .25s,box-shadow .25s}
+  .w-row.has-vid:hover,.w-row.has-vid.open{background:rgba(255,255,255,.07);box-shadow:0 0 0 8px rgba(255,255,255,.07)}
+  .w-row.has-vid:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+  .w-vtag{display:flex;width:max-content;align-items:center;gap:4px;margin-top:7px;padding:2px 9px 2px 7px;white-space:nowrap;border-radius:999px;border:1px solid rgba(240,218,165,.55);font-style:normal;font-size:11.5px;font-weight:600;color:var(--gold2);vertical-align:2px}
+  .w-vtag svg{width:11px;height:11px}
+  .w-row.open .w-vtag{background:var(--gold2);color:#183b2e}
+  .w-vids{min-width:0;margin:10px 0 8px;padding:6px;border-radius:10px;background:rgba(0,0,0,.18);border:1px solid rgba(240,218,165,.2);animation:wvOpen .3s var(--ease)}
+  .w-vids[hidden]{display:none}
+  @keyframes wvOpen{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .w-vids button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:7px;background:none;color:#fff;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+  .w-vids button:hover{background:rgba(255,255,255,.08)}
+  .w-vids button.on{background:rgba(240,218,165,.16)}
+  .w-vids button i{flex:1;min-width:0;font-style:normal}
+  .w-vids button b{display:block;font-weight:500;font-size:11.5px;color:var(--gold2)}
+  .w-vids button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;margin-top:1px}
+  .w-vids button svg{flex:none;width:14px;height:14px;color:var(--gold2);opacity:.8}
+  .w-vids a{display:block;padding:8px 10px 4px;font-size:12.5px;color:var(--gold2)}
   .w-row small{display:block;font-size:13px;color:rgba(255,255,255,.5);margin-top:2px}
   .w-row time{flex:none;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--gold2);text-align:right}
   .w-note{margin-top:40px;font-size:14px;color:rgba(255,255,255,.55)}
@@ -642,7 +659,7 @@
 
   /* ───── 예배 안내 + 오른쪽 최근 설교 영상 ───── */
   .worship-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;margin-top:56px;align-items:start}
-  .worship-split .worship-grid{margin-top:0;grid-template-columns:1fr 1fr;gap:40px 40px}
+  .worship-split .worship-grid{margin-top:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 40px}
   .worship-split .worship-grid .w-group:first-child{grid-row:span 2}
   /* 예배 안내 위쪽: 밝은 예배 그림이 보이다가 아래로 초록 바탕에 부드럽게 스며듭니다 */
   #worship.has-art{position:relative;padding-top:calc(clamp(300px,27vw,420px) - 90px);overflow:hidden}
@@ -832,20 +849,20 @@
       <div class="worship-grid">
         <div class="w-group reveal">
           <h3>주일</h3>
-          <div class="w-row"><span>주일 1부 예배</span><time>오전 9:00</time></div>
-          <div class="w-row"><span>주일 2부 예배</span><time>오전 10:30</time></div>
-          <div class="w-row"><span>주일 3부 예배<small>청소년 ~ 청년부</small></span><time>오후 1:00</time></div>
-          <div class="w-row"><span>주일 오후예배</span><time>오후 2:00</time></div>
+          <div class="w-row" data-svc="sun"><span>주일 1부 예배</span><time>오전 9:00</time></div>
+          <div class="w-row" data-svc="sun"><span>주일 2부 예배</span><time>오전 10:30</time></div>
+          <div class="w-row" data-svc="sun3"><span>주일 3부 예배<small>청소년 ~ 청년부</small></span><time>오후 1:00</time></div>
+          <div class="w-row" data-svc="pm"><span>주일 오후예배</span><time>오후 2:00</time></div>
         </div>
         <div class="w-group reveal">
           <h3>주중</h3>
-          <div class="w-row"><span>수요 예배<small>수요일</small></span><time>오후 8:00</time></div>
-          <div class="w-row"><span>새벽기도회<small>월 ~ 금</small></span><time>오전 5:30</time></div>
+          <div class="w-row" data-svc="wed"><span>수요 예배<small>수요일</small></span><time>오후 8:00</time></div>
+          <div class="w-row" data-svc="dawn"><span>새벽기도회<small>월 ~ 금</small></span><time>오전 5:30</time></div>
         </div>
         <div class="w-group reveal">
           <h3>특별</h3>
-          <div class="w-row"><span>세대통합예배<small>매달 넷째 주일</small></span><time>오후 2:00</time></div>
-          <div class="w-row"><span>금요성령집회<small>매달 둘째 주 금요일</small></span><time>오후 9:00</time></div>
+          <div class="w-row" data-svc="gen"><span>세대통합예배<small>매달 넷째 주일</small></span><time>오후 2:00</time></div>
+          <div class="w-row" data-svc="fri"><span>금요성령집회<small>매달 둘째 주 금요일</small></span><time>오후 9:00</time></div>
         </div>
       </div>
       <aside class="w-video reveal" aria-label="최근 설교 영상">
@@ -1571,20 +1588,59 @@
     if (!list || !box) return;
     const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const dot = d => d ? d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}. ${+m}. ${+dd}.`) : '';
-    let vids = [];
+    let vids = [], all = [];
+    const playV = (v, auto) => {
+      box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?rel=0&playsinline=1${auto ? '&autoplay=1' : ''}" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      ttl.innerHTML = `${esc(v.title)}<small>${dot(v.date)} ${SVC[v.cat] || '설교'}</small>`;
+      list.querySelectorAll('button').forEach(b => b.classList.toggle('on', vids[+b.dataset.i] === v));
+    };
+    const SVC = { sun: '주일 설교', sun3: '주일 3부 예배', pm: '주일 오후예배', wed: '수요 예배', dawn: '새벽기도회', gen: '세대통합예배', fri: '금요성령집회' };
     const play = (i, auto) => {
-      const v = vids[i]; if (!v) return;
+      const v = vids[i]; if (!v) return; return playV(v, auto);
       box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?rel=0&playsinline=1${auto ? '&autoplay=1' : ''}" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
       ttl.innerHTML = `${esc(v.title)}<small>${dot(v.date)} 설교</small>`;
       list.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
     };
     fetch('videos.json?t=' + Math.floor(Date.now() / 6e5)).then(r => r.json()).then(j => {
-      vids = (j.videos || []).filter(v => v && v.id).slice(0, 4);
+      all = (j.videos || []).filter(v => v && v.id);
+      vids = all.slice(0, 4);
       if (!vids.length) return;
+      svcLists();
       list.innerHTML = vids.map((v, i) => `<button type="button" data-i="${i}" aria-label="${esc(v.title)} 영상 보기"><span class="th"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy"></span><span class="tt">${esc(v.title)}</span><span class="td">${dot(v.date)}</span></button>`).join('');
       list.addEventListener('click', e => { const b = e.target.closest('button'); if (b) play(+b.dataset.i, true); });
       if (!box.closest('.w-video').classList.contains('live-on')) play(0, false);   // 실시간 예배 중이면 그대로 둡니다
     }).catch(() => {});
+
+    /* 왼쪽 예배 목록: 유튜브에 그 예배 영상이 있으면 줄을 눌러 최근 영상 목록을 펼치고, 고르면 오른쪽 '최근 설교 영상'에서 재생합니다.
+       (주일 1부·2부는 같은 주일 설교 영상입니다. 영상이 없는 예배는 그대로 둡니다. 새 영상이 올라오면 자동으로 생깁니다) */
+    const SHOW = 6;
+    function svcLists() {
+      document.querySelectorAll('#worship .w-row[data-svc]').forEach(row => {
+        const mine = all.filter(v => v.cat === row.dataset.svc);
+        if (!mine.length || row.classList.contains('has-vid')) return;
+        row.classList.add('has-vid'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-expanded', 'false');
+        const name = row.querySelector('span').firstChild.textContent.trim();
+        row.querySelector('span').insertAdjacentHTML('beforeend', `<em class="w-vtag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>영상 ${mine.length > SHOW ? SHOW + '+' : mine.length}</em>`);
+        const pane = document.createElement('div'); pane.className = 'w-vids'; pane.hidden = true;
+        pane.innerHTML = mine.slice(0, SHOW).map((v, k) => `<button type="button" data-k="${k}"><i><b>${dot(v.date) || ''}</b><span>${esc(v.title)}</span></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>`).join('')
+          + (mine.length > SHOW ? `<a href="news.html?t=sermon">${esc(name)} 영상 더 보기 →</a>` : '');
+        row.after(pane);
+        const toggle = () => {
+          const open = pane.hidden;
+          document.querySelectorAll('#worship .w-vids').forEach(p => { if (p !== pane) { p.hidden = true; p.previousElementSibling.setAttribute('aria-expanded', 'false'); p.previousElementSibling.classList.remove('open'); } });
+          pane.hidden = !open; row.setAttribute('aria-expanded', String(open)); row.classList.toggle('open', open);
+        };
+        row.addEventListener('click', toggle);
+        row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        pane.addEventListener('click', e => {
+          const b = e.target.closest('button'); if (!b) return;
+          pane.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+          playV(mine[+b.dataset.k], true);
+          const r = box.getBoundingClientRect();   // 휴대폰처럼 영상이 화면 밖에 있으면 영상 쪽으로 옮겨 줍니다
+          if (r.top < 60 || r.bottom > innerHeight) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
   })();
 </script>
 </body>
